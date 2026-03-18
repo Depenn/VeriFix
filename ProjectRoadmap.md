@@ -88,3 +88,107 @@ Roadmap ini menyediakan kerangka kerja terstruktur untuk pengembangan proyek Ver
 [2] Surya Jasper, Minh Luu, Evan Pan, Aakash Tyagi, Michael Quinn, Jiang Hu, David Kebo Houngninou. (2025). _BugGen: A Self-Correcting Multi-Agent LLM Pipeline for Realistic RTL Bug Synthesis_. arXiv preprint arXiv:2506.10501. [https://arxiv.org/abs/2506.10501](https://arxiv.org/abs/2506.10501)
 [3] Revisiting VerilogEval: A Year of Improvements in Large-Scale Verilog Code Generation Benchmarking. [https://arxiv.org/html/2408.11053v2](https://arxiv.org/html/2408.11053v2)
 [4] Fine-Tuning Language Models on NVIDIA DGX Spark. [https://medium.com/my-aiml/fine-tuning-language-models-on-nvidia-dgx-spark-76cbf9f67809](https://medium.com/my-aiml/fine-tuning-language-models-on-nvidia-dgx-spark-76cbf9f67809)
+
+
+
+# Stack (openCode response)
+The plan is now **100% Free**. Here's the final complete plan:
+
+---
+
+# Autonomous Multi-Agent Verilog Bug Localization & Repair
+
+## Complete Plan
+
+### Project Overview
+| Aspect | Details |
+|--------|---------|
+| **Goal** | Build a multi-agent LLM system to automatically locate and fix bugs in Ibex RISC-V core (OpenTitan) |
+| **Team** | 2 sophomore students |
+| **Hardware** | DGX Spark (inference) + Free cloud (fine-tuning) |
+| **Budget** | **$0** (fully free) |
+| **Timeline** | 9-12 months |
+| **Access** | Remote SSH + internet |
+
+---
+
+### Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  Orchestrator Agent                          │
+│         (Task decomposition, routing to IP agents)          │
+└─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│              Ibex Debugging Pipeline                         │
+│  ┌─────────┐   ┌──────────┐   ┌────────┐   ┌─────────┐  │
+│  │Analyzer │→  │Localizer │→  │Repairer │→  │Verifier │  │
+│  │(AST,    │   │(Signal   │   │(Patch   │   │(iverilog│  │
+│  │ lint)   │   │ trace)   │   │ gen)    │   │  sim)   │  │
+│  └─────────┘   └──────────┘   └────────┘   └─────────┘  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### Free Resource Allocation
+
+| Task | GPU Need | Solution |
+|------|----------|----------|
+| **Production inference** | 14B model | DGX Spark (existing) |
+| **Model fine-tuning** | 7B model | Google Colab Pro (free) |
+| **Extra training** | Large model | Kaggle (30hr/week) |
+| **Burst capacity** | Peak loads | AMD Developer Cloud ($100 free) |
+
+---
+
+### Implementation Phases
+
+| Phase | Duration | Student A | Student B |
+|-------|----------|-----------|-----------|
+| **1. Setup** | Months 1-2 | DGX Spark: CUDA, Docker, vLLM, iverilog, Verilator | Clone Ibex/OpenTitan, explore bug patterns |
+| **2. Data** | Months 2-4 | Build data pipeline | Collect HDL-FixBench, mine Ibex git, synthetic bugs |
+| **3. Fine-tune** | Months 4-6 | Fine-tune CodeV-R1 on Colab/Kaggle | Prepare training dataset (bug-fix pairs) |
+| **4. Multi-Agent** | Months 6-9 | Build agent framework (LangGraph) | Implement each agent (Analyzer, Localizer, Repairer, Verifier) |
+| **5. Testing** | Months 9-12 | Test on Ibex bugs | Benchmark vs GPT-4o baseline, document |
+
+---
+
+### Technology Stack (100% Free)
+
+| Component | Choice |
+|-----------|--------|
+| **LLM** | CodeV-R1-7B/14B (open-source) |
+| **Inference** | vLLM on DGX Spark |
+| **Fine-tuning** | Google Colab / Kaggle |
+| **Verilog tools** | iverilog, Verilator, Yosys |
+| **Agent framework** | LangGraph |
+| **Cloud backup** | AMD Developer Cloud ($100 free) |
+
+---
+
+### Key Datasets
+
+| Source             | Count   | Purpose                    |
+| ------------------ | ------- | -------------------------- |
+| HDL-FixBench       | 57 bugs | Real-world bug patterns    |
+| Ibex git history   | ~20-30  | Actual CPU bugs            |
+| CraftRTL synthetic | ~10K    | Error injection generation |
+| VeriCoder          | 125K    | General RTL capability     |
+
+---
+
+### Success Metrics
+- **Bug localization accuracy**: >60%
+- **Repair success rate**: >50%
+- **Turnaround time**: <30 min per bug
+
+---
+
+### Ready to Begin
+
+The plan is complete and fully funded ($0). 
+
+**To start implementation**, confirm and I'll begin Phase 1: Infrastructure setup with the students.

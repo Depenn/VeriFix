@@ -1,0 +1,13 @@
+{
+  "problem": "Prob077_wire_decl",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 15,
+  "detail": "assign dibalik: assign out_n = = ~(~out) (baris 15)",
+  "mismatches": 122,
+  "samples": 122,
+  "reference": "Dataset\\patched\\Prob077_wire_decl_ref.sv",
+  "testbench": "Dataset\\patched\\Prob077_wire_decl_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n\n  wire w1, w2;\n  assign w1 = a&b;\n  assign w2 = c&d;\n  assign out = w1|w2;\n  assign out_n = ~(~out);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n\n  wire w1, w2;\n  assign w1 = a&b;\n  assign w2 = c&d;\n  assign out = w1|w2;\n  assign out_n = ~out;\n\nendmodule\n\n"
+}

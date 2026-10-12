@@ -1,0 +1,13 @@
+{
+  "problem": "Prob008_m2014_q4h",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 7,
+  "detail": "assign dibalik: assign out = = ~(in) (baris 7)",
+  "mismatches": 100,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob008_m2014_q4h_ref.sv",
+  "testbench": "Dataset\\patched\\Prob008_m2014_q4h_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in,\n  output out\n);\n\n  assign out = ~(in);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in,\n  output out\n);\n\n  assign out = in;\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob018_mux256to1",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign out = = ~(in[sel]) (baris 8)",
+  "mismatches": 1999,
+  "samples": 2000,
+  "reference": "Dataset\\patched\\Prob018_mux256to1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob018_mux256to1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [255:0] in,\n  input [7:0] sel,\n  output  out\n);\n\n  assign out = ~(in[sel]);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [255:0] in,\n  input [7:0] sel,\n  output  out\n);\n\n  assign out = in[sel];\n\nendmodule\n\n"
+}

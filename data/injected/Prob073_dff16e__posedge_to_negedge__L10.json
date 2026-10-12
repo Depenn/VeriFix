@@ -1,0 +1,13 @@
+{
+  "problem": "Prob073_dff16e",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 10,
+  "detail": "posedge -> negedge (baris 10)",
+  "mismatches": 410,
+  "samples": 443,
+  "reference": "Dataset\\patched\\Prob073_dff16e_ref.sv",
+  "testbench": "Dataset\\patched\\Prob073_dff16e_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input resetn,\n  input [1:0] byteena,\n  input [15:0] d,\n  output reg [15:0] q\n);\n\n  always @(negedge clk) begin\n    if (!resetn)\n      q <= 0;\n    else begin\n      if (byteena[0])\n        q[7:0] <= d[7:0];\n      if (byteena[1])\n        q[15:8] <= d[15:8];\n    end\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input resetn,\n  input [1:0] byteena,\n  input [15:0] d,\n  output reg [15:0] q\n);\n\n  always @(posedge clk) begin\n    if (!resetn)\n      q <= 0;\n    else begin\n      if (byteena[0])\n        q[7:0] <= d[7:0];\n      if (byteena[1])\n        q[15:8] <= d[15:8];\n    end\n  end\n\nendmodule\n\n"
+}

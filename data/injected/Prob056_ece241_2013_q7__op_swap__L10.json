@@ -1,0 +1,13 @@
+{
+  "problem": "Prob056_ece241_2013_q7",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 10,
+  "detail": "operator & -> | (baris 10)",
+  "mismatches": 232,
+  "samples": 422,
+  "reference": "Dataset\\patched\\Prob056_ece241_2013_q7_ref.sv",
+  "testbench": "Dataset\\patched\\Prob056_ece241_2013_q7_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input j,\n  input k,\n  output reg Q\n);\n\n  always @(posedge clk)\n    Q <= j&~Q | ~k|Q;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input j,\n  input k,\n  output reg Q\n);\n\n  always @(posedge clk)\n    Q <= j&~Q | ~k&Q;\n\nendmodule\n\n"
+}

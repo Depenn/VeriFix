@@ -1,0 +1,13 @@
+{
+  "problem": "Prob062_bugs_mux2",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign out = = ~(sel ? a : b) (baris 10)",
+  "mismatches": 114,
+  "samples": 114,
+  "reference": "Dataset\\patched\\Prob062_bugs_mux2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob062_bugs_mux2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n\n  // assign out = (~sel & a) | (sel & b);\n  assign out = ~(sel ? a : b);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n\n  // assign out = (~sel & a) | (sel & b);\n  assign out = sel ? a : b;\n\nendmodule\n\n"
+}

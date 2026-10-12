@@ -1,0 +1,13 @@
+{
+  "problem": "Prob025_reduction",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 7,
+  "detail": "assign dibalik: assign parity = = ~(^in) (baris 7)",
+  "mismatches": 99,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob025_reduction_ref.sv",
+  "testbench": "Dataset\\patched\\Prob025_reduction_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] in,\n  output parity\n);\n\n  assign parity = ~(^in);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] in,\n  output parity\n);\n\n  assign parity = ^in;\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob013_m2014_q4e",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign out = = ~(~(in1 | in2)) (baris 8)",
+  "mismatches": 99,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob013_m2014_q4e_ref.sv",
+  "testbench": "Dataset\\patched\\Prob013_m2014_q4e_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = ~(~(in1 | in2));\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = ~(in1 | in2);\n\nendmodule\n\n"
+}

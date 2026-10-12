@@ -1,0 +1,13 @@
+{
+  "problem": "Prob093_ece241_2014_q3",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign mux_in[2] = = ~(~d) (baris 10)",
+  "mismatches": 60,
+  "samples": 60,
+  "reference": "Dataset\\patched\\Prob093_ece241_2014_q3_ref.sv",
+  "testbench": "Dataset\\patched\\Prob093_ece241_2014_q3_test.sv",
+  "buggy": "\nmodule TopModule (\n  input c,\n  input d,\n  output [3:0] mux_in\n);\n\n  assign mux_in[0] = c | d;\n  assign mux_in[1] = 0;\n  assign mux_in[2] = ~(~d);\n  assign mux_in[3] = c&d;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input c,\n  input d,\n  output [3:0] mux_in\n);\n\n  assign mux_in[0] = c | d;\n  assign mux_in[1] = 0;\n  assign mux_in[2] = ~d;\n  assign mux_in[3] = c&d;\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob084_ece241_2013_q12",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 13,
+  "detail": "posedge -> negedge (baris 13)",
+  "mismatches": 232,
+  "samples": 530,
+  "reference": "Dataset\\patched\\Prob084_ece241_2013_q12_ref.sv",
+  "testbench": "Dataset\\patched\\Prob084_ece241_2013_q12_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n\n  reg [7:0] q;\n  always @(negedge clk) begin\n    if (enable)\n      q <= {q[6:0], S};\n  end\n\n  assign Z = q[ {A, B, C} ];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n\n  reg [7:0] q;\n  always @(posedge clk) begin\n    if (enable)\n      q <= {q[6:0], S};\n  end\n\n  assign Z = q[ {A, B, C} ];\n\nendmodule\n\n"
+}

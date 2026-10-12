@@ -1,3 +1,13 @@
 
 # Added by ggshield
 .cache_ggshield
+
+# API keys - jangan pernah commit
+.env
+.env.*
+!.env.example
+
+# Artefak kerja
+work/
+__pycache__/
+*.pyc

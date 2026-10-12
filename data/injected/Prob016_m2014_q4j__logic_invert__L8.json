@@ -1,0 +1,13 @@
+{
+  "problem": "Prob016_m2014_q4j",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign sum = = ~(x+y) (baris 8)",
+  "mismatches": 99,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob016_m2014_q4j_ref.sv",
+  "testbench": "Dataset\\patched\\Prob016_m2014_q4j_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [3:0] x,\n  input [3:0] y,\n  output [4:0] sum\n);\n\n  assign sum = ~(x+y);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [3:0] x,\n  input [3:0] y,\n  output [4:0] sum\n);\n\n  assign sum = x+y;\n\nendmodule\n\n"
+}

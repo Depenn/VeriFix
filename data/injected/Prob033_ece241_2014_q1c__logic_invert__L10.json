@@ -1,0 +1,13 @@
+{
+  "problem": "Prob033_ece241_2014_q1c",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign s = = ~(sum[7:0]) (baris 10)",
+  "mismatches": 116,
+  "samples": 116,
+  "reference": "Dataset\\patched\\Prob033_ece241_2014_q1c_ref.sv",
+  "testbench": "Dataset\\patched\\Prob033_ece241_2014_q1c_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n\n  wire [8:0] sum = a+b;\n  assign s = ~(sum[7:0]);\n  assign overflow = !(a[7]^b[7]) && (a[7] != s[7]);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n\n  wire [8:0] sum = a+b;\n  assign s = sum[7:0];\n  assign overflow = !(a[7]^b[7]) && (a[7] != s[7]);\n\nendmodule\n\n"
+}

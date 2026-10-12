@@ -1,0 +1,13 @@
+{
+  "problem": "Prob032_vector0",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign outv = = ~(vec) (baris 10)",
+  "mismatches": 21,
+  "samples": 21,
+  "reference": "Dataset\\patched\\Prob032_vector0_ref.sv",
+  "testbench": "Dataset\\patched\\Prob032_vector0_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [2:0] vec,\n  output [2:0] outv,\n  output o2,\n  output o1,\n  output o0\n);\n\n  assign outv = ~(vec);\n  assign {o2, o1, o0} = vec;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [2:0] vec,\n  output [2:0] outv,\n  output o2,\n  output o1,\n  output o0\n);\n\n  assign outv = vec;\n  assign {o2, o1, o0} = vec;\n\nendmodule\n\n"
+}

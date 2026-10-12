@@ -1,0 +1,13 @@
+{
+  "problem": "Prob064_vector3",
+  "operator": "width_truncate",
+  "description": "literal biner dipotong satu digit",
+  "bug_line": 15,
+  "detail": "literal dipotong: 2'b11 -> 2'b1 (baris 15)",
+  "mismatches": 126,
+  "samples": 126,
+  "reference": "Dataset\\patched\\Prob064_vector3_ref.sv",
+  "testbench": "Dataset\\patched\\Prob064_vector3_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [4:0] a,\n  input [4:0] b,\n  input [4:0] c,\n  input [4:0] d,\n  input [4:0] e,\n  input [4:0] f,\n  output [7:0] w,\n  output [7:0] x,\n  output [7:0] y,\n  output [7:0] z\n);\n\n  assign { w,x,y,z} = {a,b,c,d,e,f,2'b1};\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [4:0] a,\n  input [4:0] b,\n  input [4:0] c,\n  input [4:0] d,\n  input [4:0] e,\n  input [4:0] f,\n  output [7:0] w,\n  output [7:0] x,\n  output [7:0] y,\n  output [7:0] z\n);\n\n  assign { w,x,y,z} = {a,b,c,d,e,f,2'b11};\n\nendmodule\n\n"
+}

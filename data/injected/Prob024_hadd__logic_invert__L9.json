@@ -1,0 +1,13 @@
+{
+  "problem": "Prob024_hadd",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 9,
+  "detail": "assign dibalik: assign {cout, sum} = = ~(a+b) (baris 9)",
+  "mismatches": 199,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob024_hadd_ref.sv",
+  "testbench": "Dataset\\patched\\Prob024_hadd_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = ~(a+b);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = a+b;\n\nendmodule\n\n"
+}

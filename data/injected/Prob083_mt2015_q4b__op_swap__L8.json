@@ -1,0 +1,13 @@
+{
+  "problem": "Prob083_mt2015_q4b",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 8,
+  "detail": "operator ^ -> & (baris 8)",
+  "mismatches": 89,
+  "samples": 110,
+  "reference": "Dataset\\patched\\Prob083_mt2015_q4b_ref.sv",
+  "testbench": "Dataset\\patched\\Prob083_mt2015_q4b_test.sv",
+  "buggy": "\nmodule TopModule (\n  input x,\n  input y,\n  output z\n);\n\n  assign z = ~(x&y);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input x,\n  input y,\n  output z\n);\n\n  assign z = ~(x^y);\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob099_m2014_q6c",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 9,
+  "detail": "assign dibalik: assign Y1 = = ~(y[0]&~w) (baris 9)",
+  "mismatches": 199,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob099_m2014_q6c_ref.sv",
+  "testbench": "Dataset\\patched\\Prob099_m2014_q6c_test.sv",
+  "buggy": "\nmodule TopModule (\n  input  [5:0] y,\n  input        w,\n  output       Y1,\n  output       Y3\n);\n\n  assign Y1 = ~(y[0]&~w);\n  assign Y3 = (y[1]|y[2]|y[4]|y[5]) & w;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input  [5:0] y,\n  input        w,\n  output       Y1,\n  output       Y3\n);\n\n  assign Y1 = y[0]&~w;\n  assign Y3 = (y[1]|y[2]|y[4]|y[5]) & w;\n\nendmodule\n\n"
+}

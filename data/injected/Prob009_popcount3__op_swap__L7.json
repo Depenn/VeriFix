@@ -1,0 +1,13 @@
+{
+  "problem": "Prob009_popcount3",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 7,
+  "detail": "operator + -> - (baris 7)",
+  "mismatches": 115,
+  "samples": 220,
+  "reference": "Dataset\\patched\\Prob009_popcount3_ref.sv",
+  "testbench": "Dataset\\patched\\Prob009_popcount3_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [2:0] in,\n  output [1:0] out\n);\n\n  assign out = in[0]-in[1]+in[2];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [2:0] in,\n  output [1:0] out\n);\n\n  assign out = in[0]+in[1]+in[2];\n\nendmodule\n\n"
+}

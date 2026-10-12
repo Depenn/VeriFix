@@ -1,0 +1,13 @@
+{
+  "problem": "Prob090_circuit1",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 8,
+  "detail": "operator & -> | (baris 8)",
+  "mismatches": 69,
+  "samples": 120,
+  "reference": "Dataset\\patched\\Prob090_circuit1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob090_circuit1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output q\n);\n\n  assign q = a|b;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output q\n);\n\n  assign q = a&b;\n\nendmodule\n\n"
+}

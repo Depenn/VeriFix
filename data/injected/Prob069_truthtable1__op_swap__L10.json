@@ -1,0 +1,13 @@
+{
+  "problem": "Prob069_truthtable1",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 10,
+  "detail": "operator & -> | (baris 10)",
+  "mismatches": 4,
+  "samples": 58,
+  "reference": "Dataset\\patched\\Prob069_truthtable1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob069_truthtable1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input x3,\n  input x2,\n  input x1,\n  output f\n);\n\n  assign f = ( ~x3 & x2 & ~x1 ) |\n        ( ~x3 | x2 & x1 ) |\n        ( x3 & ~x2 & x1 ) |\n        ( x3 & x2 & x1 ) ;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input x3,\n  input x2,\n  input x1,\n  output f\n);\n\n  assign f = ( ~x3 & x2 & ~x1 ) |\n        ( ~x3 & x2 & x1 ) |\n        ( x3 & ~x2 & x1 ) |\n        ( x3 & x2 & x1 ) ;\n\nendmodule\n\n"
+}

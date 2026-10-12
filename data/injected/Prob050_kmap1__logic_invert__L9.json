@@ -1,0 +1,13 @@
+{
+  "problem": "Prob050_kmap1",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 9,
+  "detail": "assign dibalik: assign out = = ~((a | b | c)) (baris 9)",
+  "mismatches": 219,
+  "samples": 219,
+  "reference": "Dataset\\patched\\Prob050_kmap1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob050_kmap1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n\n  assign out = ~((a | b | c));\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n\n  assign out = (a | b | c);\n\nendmodule\n\n"
+}

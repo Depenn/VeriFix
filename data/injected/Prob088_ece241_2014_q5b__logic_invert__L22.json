@@ -1,0 +1,13 @@
+{
+  "problem": "Prob088_ece241_2014_q5b",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 22,
+  "detail": "assign dibalik: assign z = = ~((state == A && x==1) | (state == B && x==0)) (baris 22)",
+  "mismatches": 436,
+  "samples": 436,
+  "reference": "Dataset\\patched\\Prob088_ece241_2014_q5b_ref.sv",
+  "testbench": "Dataset\\patched\\Prob088_ece241_2014_q5b_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n\n  parameter A=0,B=1;\n  reg state;\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      state <= A;\n    else begin\n      case (state)\n        A: state <= x ? B : A;\n        B: state <= B;\n      endcase\n    end\n  end\n\n  assign z = ~((state == A && x==1) | (state == B && x==0));\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n\n  parameter A=0,B=1;\n  reg state;\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      state <= A;\n    else begin\n      case (state)\n        A: state <= x ? B : A;\n        B: state <= B;\n      endcase\n    end\n  end\n\n  assign z = (state == A && x==1) | (state == B && x==0);\n\nendmodule\n\n"
+}

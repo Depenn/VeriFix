@@ -1,0 +1,13 @@
+{
+  "problem": "Prob114_bugs_case",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 17,
+  "detail": "label case 8'h16 -> 8'h17 (baris 17)",
+  "mismatches": 8,
+  "samples": 1041,
+  "reference": "Dataset\\patched\\Prob114_bugs_case_ref.sv",
+  "testbench": "Dataset\\patched\\Prob114_bugs_case_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] code,\n  output reg [3:0] out,\n  output reg valid\n);\n\n  // uhh.. make a case statement: maps scancode to 0-9, but accidentally\n  // infer a latch? and have one of the entries be wrong? (duplicate\n  // case, using different base!)\n\n  always @(*) begin\n    out = 0;\n    valid = 1;\n    case (code)\n      8'h45: out = 0;\n      8'h17: out = 1;\n      8'h1e: out = 2;\n      8'h26: out = 3;\n      8'h25: out = 4;\n      8'h2e: out = 5;\n      8'h36: out = 6;\n      8'h3d: out = 7;\n      8'h3e: out = 8;\n      8'h46: out = 9;\n      default: valid = 0;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] code,\n  output reg [3:0] out,\n  output reg valid\n);\n\n  // uhh.. make a case statement: maps scancode to 0-9, but accidentally\n  // infer a latch? and have one of the entries be wrong? (duplicate\n  // case, using different base!)\n\n  always @(*) begin\n    out = 0;\n    valid = 1;\n    case (code)\n      8'h45: out = 0;\n      8'h16: out = 1;\n      8'h1e: out = 2;\n      8'h26: out = 3;\n      8'h25: out = 4;\n      8'h2e: out = 5;\n      8'h36: out = 6;\n      8'h3d: out = 7;\n      8'h3e: out = 8;\n      8'h46: out = 9;\n      default: valid = 0;\n    endcase\n  end\n\nendmodule\n\n"
+}

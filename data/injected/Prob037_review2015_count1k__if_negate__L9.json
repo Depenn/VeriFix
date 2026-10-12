@@ -1,0 +1,13 @@
+{
+  "problem": "Prob037_review2015_count1k",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 9,
+  "detail": "kondisi if dibalik: reset || q == 999 -> !(reset || q == 999) (baris 9)",
+  "mismatches": 8026,
+  "samples": 8027,
+  "reference": "Dataset\\patched\\Prob037_review2015_count1k_ref.sv",
+  "testbench": "Dataset\\patched\\Prob037_review2015_count1k_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n\n  always @(posedge clk)\n    if (!(reset || q == 999))\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 999)\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

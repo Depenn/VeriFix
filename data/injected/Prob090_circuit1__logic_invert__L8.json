@@ -1,0 +1,13 @@
+{
+  "problem": "Prob090_circuit1",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign q = = ~(a&b) (baris 8)",
+  "mismatches": 120,
+  "samples": 120,
+  "reference": "Dataset\\patched\\Prob090_circuit1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob090_circuit1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output q\n);\n\n  assign q = ~(a&b);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output q\n);\n\n  assign q = a&b;\n\nendmodule\n\n"
+}

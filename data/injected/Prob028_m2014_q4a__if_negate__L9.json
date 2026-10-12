@@ -1,0 +1,13 @@
+{
+  "problem": "Prob028_m2014_q4a",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 9,
+  "detail": "kondisi if dibalik: ena -> !(ena) (baris 9)",
+  "mismatches": 48,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob028_m2014_q4a_ref.sv",
+  "testbench": "Dataset\\patched\\Prob028_m2014_q4a_test.sv",
+  "buggy": "\nmodule TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n\n  always@(*) begin\n    if (!(ena))\n      q = d;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n\n  always@(*) begin\n    if (ena)\n      q = d;\n  end\n\nendmodule\n\n"
+}

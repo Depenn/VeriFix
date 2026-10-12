@@ -1,0 +1,13 @@
+{
+  "problem": "Prob006_vectorr",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 7,
+  "detail": "assign dibalik: assign {out[0],out[1],out[2],out[3],out[4],out[5],out[6],out[7]} = = ~(in) (baris 7)",
+  "mismatches": 218,
+  "samples": 218,
+  "reference": "Dataset\\patched\\Prob006_vectorr_ref.sv",
+  "testbench": "Dataset\\patched\\Prob006_vectorr_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] in,\n  output [7:0] out\n);\n\n  assign {out[0],out[1],out[2],out[3],out[4],out[5],out[6],out[7]} = ~(in);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] in,\n  output [7:0] out\n);\n\n  assign {out[0],out[1],out[2],out[3],out[4],out[5],out[6],out[7]} = in;\n\nendmodule\n\n"
+}

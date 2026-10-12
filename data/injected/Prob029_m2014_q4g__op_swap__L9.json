@@ -1,0 +1,13 @@
+{
+  "problem": "Prob029_m2014_q4g",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 9,
+  "detail": "operator ^ -> & (baris 9)",
+  "mismatches": 78,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob029_m2014_q4g_ref.sv",
+  "testbench": "Dataset\\patched\\Prob029_m2014_q4g_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in1,\n  input in2,\n  input in3,\n  output logic out\n);\n\n  assign out = (~(in1 & in2)) ^ in3;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in1,\n  input in2,\n  input in3,\n  output logic out\n);\n\n  assign out = (~(in1 ^ in2)) ^ in3;\n\nendmodule\n\n"
+}

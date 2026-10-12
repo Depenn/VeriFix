@@ -1,0 +1,13 @@
+{
+  "problem": "Prob124_rule110",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 9,
+  "detail": "posedge -> negedge (baris 9)",
+  "mismatches": 3118,
+  "samples": 6283,
+  "reference": "Dataset\\patched\\Prob124_rule110_ref.sv",
+  "testbench": "Dataset\\patched\\Prob124_rule110_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n\n  always @(negedge clk) begin\n    if (load)\n      q <= data;\n    else begin\n      q <=\n      ~((q[$bits(q)-1:1] & q[$bits(q)-1:0] & {q[$bits(q)-2:0], 1'b0}) |\n      (~q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) |\n      (q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) )\n      ;\n    end\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input load,\n  input [511:0] data,\n  output reg [511:0] q\n);\n\n  always @(posedge clk) begin\n    if (load)\n      q <= data;\n    else begin\n      q <=\n      ~((q[$bits(q)-1:1] & q[$bits(q)-1:0] & {q[$bits(q)-2:0], 1'b0}) |\n      (~q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) |\n      (q[$bits(q)-1:1] & ~q[$bits(q)-1:0] & ~{q[$bits(q)-2:0], 1'b0}) )\n      ;\n    end\n  end\n\nendmodule\n\n"
+}

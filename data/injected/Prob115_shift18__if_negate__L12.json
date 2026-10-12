@@ -1,0 +1,13 @@
+{
+  "problem": "Prob115_shift18",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 12,
+  "detail": "kondisi if dibalik: load -> !(load) (baris 12)",
+  "mismatches": 4036,
+  "samples": 4041,
+  "reference": "Dataset\\patched\\Prob115_shift18_ref.sv",
+  "testbench": "Dataset\\patched\\Prob115_shift18_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input load,\n  input ena,\n  input [1:0] amount,\n  input [63:0] data,\n  output reg [63:0] q\n);\n\n  always @(posedge clk) begin\n    if (!(load))\n      q <= data;\n    else if (ena) case (amount)\n      2'b00: q <= {q[62:0], 1'b0};\n      2'b01: q <= {q[55:0], 8'b0};\n      2'b10: q <= {q[63], q[63:1]};\n      2'b11: q <= {{8{q[63]}}, q[63:8]};\n      default: q <= 64'hx;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input load,\n  input ena,\n  input [1:0] amount,\n  input [63:0] data,\n  output reg [63:0] q\n);\n\n  always @(posedge clk) begin\n    if (load)\n      q <= data;\n    else if (ena) case (amount)\n      2'b00: q <= {q[62:0], 1'b0};\n      2'b01: q <= {q[55:0], 8'b0};\n      2'b10: q <= {q[63], q[63:1]};\n      2'b11: q <= {{8{q[63]}}, q[63:8]};\n      default: q <= 64'hx;\n    endcase\n  end\n\nendmodule\n\n"
+}

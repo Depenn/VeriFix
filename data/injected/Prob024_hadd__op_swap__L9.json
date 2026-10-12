@@ -1,0 +1,13 @@
+{
+  "problem": "Prob024_hadd",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 9,
+  "detail": "operator + -> - (baris 9)",
+  "mismatches": 101,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob024_hadd_ref.sv",
+  "testbench": "Dataset\\patched\\Prob024_hadd_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = a-b;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = a+b;\n\nendmodule\n\n"
+}

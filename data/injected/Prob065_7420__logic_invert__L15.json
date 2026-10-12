@@ -1,0 +1,13 @@
+{
+  "problem": "Prob065_7420",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 15,
+  "detail": "assign dibalik: assign p1y = = ~(~&( {p1a, p1b, p1c, p1d} )) (baris 15)",
+  "mismatches": 239,
+  "samples": 239,
+  "reference": "Dataset\\patched\\Prob065_7420_ref.sv",
+  "testbench": "Dataset\\patched\\Prob065_7420_test.sv",
+  "buggy": "\nmodule TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n\n  assign p1y = ~(~&( {p1a, p1b, p1c, p1d} ));\n  assign p2y = ~&( {p2a, p2b, p2c, p2d} );\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input p1a,\n  input p1b,\n  input p1c,\n  input p1d,\n  output p1y,\n  input p2a,\n  input p2b,\n  input p2c,\n  input p2d,\n  output p2y\n);\n\n  assign p1y = ~&( {p1a, p1b, p1c, p1d} );\n  assign p2y = ~&( {p2a, p2b, p2c, p2d} );\n\nendmodule\n\n"
+}

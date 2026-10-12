@@ -1,0 +1,13 @@
+{
+  "problem": "Prob030_popcount255",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 10,
+  "detail": "operator + -> - (baris 10)",
+  "mismatches": 204,
+  "samples": 215,
+  "reference": "Dataset\\patched\\Prob030_popcount255_ref.sv",
+  "testbench": "Dataset\\patched\\Prob030_popcount255_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [254:0] in,\n  output reg [7:0] out\n);\n\n  always_comb  begin\n    out = 0;\n    for (int i=0;i<255;i++)\n      out = out - in[i];\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [254:0] in,\n  output reg [7:0] out\n);\n\n  always_comb  begin\n    out = 0;\n    for (int i=0;i<255;i++)\n      out = out + in[i];\n  end\n\nendmodule\n\n"
+}

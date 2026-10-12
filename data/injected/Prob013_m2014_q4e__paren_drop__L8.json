@@ -1,0 +1,13 @@
+{
+  "problem": "Prob013_m2014_q4e",
+  "operator": "paren_drop",
+  "description": "kurung dibuang, precedence berubah",
+  "bug_line": 8,
+  "detail": "kurung dibuang: ~(in1 | in2) -> ~in1 | in2 (baris 8)",
+  "mismatches": 56,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob013_m2014_q4e_ref.sv",
+  "testbench": "Dataset\\patched\\Prob013_m2014_q4e_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = ~in1 | in2;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = ~(in1 | in2);\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob021_mux256to1v",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 8,
+  "detail": "operator * -> / (baris 8)",
+  "mismatches": 986,
+  "samples": 2000,
+  "reference": "Dataset\\patched\\Prob021_mux256to1v_ref.sv",
+  "testbench": "Dataset\\patched\\Prob021_mux256to1v_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [1023:0] in,\n  input [7:0] sel,\n  output [3:0] out\n);\n\n  assign out = {in[sel/4+3], in[sel*4+2], in[sel*4+1], in[sel*4+0]};\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [1023:0] in,\n  input [7:0] sel,\n  output [3:0] out\n);\n\n  assign out = {in[sel*4+3], in[sel*4+2], in[sel*4+1], in[sel*4+0]};\n\nendmodule\n\n"
+}

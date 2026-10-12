@@ -1,0 +1,13 @@
+{
+  "problem": "Prob123_bugs_addsubz",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 12,
+  "detail": "operator + -> - (baris 12)",
+  "mismatches": 56,
+  "samples": 118,
+  "reference": "Dataset\\patched\\Prob123_bugs_addsubz_ref.sv",
+  "testbench": "Dataset\\patched\\Prob123_bugs_addsubz_test.sv",
+  "buggy": "\nmodule TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n\n  always @(*) begin\n    case (do_sub)\n      0: out = a - b;\n      1: out = a - b;\n    endcase\n    result_is_zero = (out == 0);\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n\n  always @(*) begin\n    case (do_sub)\n      0: out = a + b;\n      1: out = a - b;\n    endcase\n    result_is_zero = (out == 0);\n  end\n\nendmodule\n\n"
+}

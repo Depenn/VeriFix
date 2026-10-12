@@ -1,0 +1,13 @@
+{
+  "problem": "Prob045_edgedetect2",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 10,
+  "detail": "posedge -> negedge (baris 10)",
+  "mismatches": 206,
+  "samples": 228,
+  "reference": "Dataset\\patched\\Prob045_edgedetect2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob045_edgedetect2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] anyedge\n);\n\n  reg [7:0] d_last;\n\n  always @(negedge clk) begin\n    d_last <= in;\n    anyedge <= in ^ d_last;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] anyedge\n);\n\n  reg [7:0] d_last;\n\n  always @(posedge clk) begin\n    d_last <= in;\n    anyedge <= in ^ d_last;\n  end\n\nendmodule\n\n"
+}

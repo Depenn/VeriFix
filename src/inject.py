@@ -1,0 +1,439 @@
+"""Mesin suntik bug (mutation engine) untuk VeriFix.
+
+Tugasnya: dari satu `_ref.sv` yang benar, membuat versi rusak yang
+dibuktikan benar-benar rusak oleh testbench.
+
+Setiap mutasi harus menghasilkan **ground truth**: nomor baris tempat
+bug disisipkan. Angka itulah yang dipakai untuk mengukur Agent A.
+
+Aturan keras:
+  - Mutasi hanya boleh menyentuh 1 baris.
+  - Kalau baris tidak bisa diubah tanpa merusak sintaks, operator
+    considered gagal pada baris itu (coba operator lain).
+  - Hasil akhir harus di-validate: bisa dikompilasi DAN testbench
+    harus GAGAL. Kalau LOLOS, mutasi tidak dipakai (bukan bug nyata).
+
+Gaya kode yang harus ditangani ada dua:
+  - kontinu   : `assign out = ...;`
+  - sekuensial: `always @(posedge clk)` / `always @(*)`
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Callable
+
+# --------------------------------------------------------------------------
+# Struktur data
+# --------------------------------------------------------------------------
+
+
+@dataclass
+class Mutation:
+    """Satu kandidat bug."""
+
+    name: str
+    description: str
+    text: str
+    line: int  # 1-based, ground truth lokalisasi
+    detail: str
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def ok(self) -> bool:
+        return bool(self.detail)
+
+
+# --------------------------------------------------------------------------
+# Operator mutasi
+#
+# Setiap operator: (lines, index) -> (baris_baru, detail) atau None
+# `index` adalah 0-based. Baris hasil tetap 1-based saat disimpan.
+# --------------------------------------------------------------------------
+
+Operator = Callable[[list[str], int], "tuple[str, str] | None"]
+
+
+def _keep(line: str, n: int) -> bool:
+    """Abaikan baris kosong, komentar, dan pernyataan struct."""
+    s = line.strip()
+    if not s or s.startswith("//"):
+        return False
+    if re.match(r"^(typedef|struct|parameter|localparam)\b", s):
+        return False
+    return True
+
+
+def op_logic_invert(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`assign {..}/out[..]/X = RHS;` -> `~(...)`  (logika dibalik).
+
+    LHS boleh nama tunggal, bit-select (`out[3:0]`), atau konkat
+    (`{out_hi, out_lo}`).
+    """
+    m = re.match(r"^(\s*assign\s+[\w{}\[\]:,.\s]*?=\s*)(.+?);(\s*(?://.*)?)$", lines[i])
+    if not m:
+        return None
+    lhs = m.group(1)
+    rhs = m.group(2).strip()
+    if len(rhs) < 2:
+        return None
+    return f"{lhs}~({rhs});{m.group(3)}", f"assign dibalik: {lhs.strip()} = ~({rhs})"
+
+
+_OP_MAP = {"^": "&", "&": "|", "|": "^", "+": "-", "-": "+", "*": "/",
+           "<<": ">>", ">>": "<<"}
+
+
+def op_op_swap(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`a ^ b` -> `a & b`, `a << b` -> `a >> b`  (operator tertukar)"""
+    m = re.search(
+        r"[A-Za-z0-9_\]\)]\s*(<<|>>|[\^&*+\-])\s*[A-Za-z0-9_\(\[]",
+        lines[i],
+    )
+    if not m:
+        return None
+    old = m.group(1)
+    new = _OP_MAP.get(old)
+    if not new:
+        return None
+    out = lines[i][: m.start(1)] + new + lines[i][m.end(1) :]
+    return out, f"operator {old} -> {new}"
+
+
+def op_paren_drop(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`~(a ^ b)` -> `~a ^ b`  (precedence salah, bug klasik)"""
+    m = re.search(r"~\s*\(([^()]+)\)", lines[i])
+    if not m:
+        return None
+    inner = m.group(1).strip()
+    if not re.search(r"[\^&|+]", inner):
+        return None
+    out = lines[i][: m.start()] + "~" + inner + lines[i][m.end() :]
+    return out, f"kurung dibuang: ~({inner}) -> ~{inner}"
+
+
+_CMP_MAP = {"==": "!=", "!=": "==", "<": ">=", ">": "<=", "<=": ">", ">=": "<"}
+_LHS_ONLY = re.compile(r"\s*(?:[\w$]+\s*(?:\[[^\]]*\]\s*)?|\{[^{}]*\}\s*)(?:,.*)?")
+
+
+def op_cmp_flip(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`a == b` -> `a != b`  (perbandingan dibalik)
+
+    Hati-hati: `<=`/`>=` juga dipakai assignment (blocking/nonblocking).
+    `q <= d;` itu assignment, BUKAN perbandingan - jangan di-flip.
+    """
+    for old, new in _CMP_MAP.items():
+        m = re.search(rf"(?<![<>=!]){re.escape(old)}(?![=])", lines[i])
+        if not m:
+            continue
+        # Kalau `<=`/`>=` di posisi LHS assignment (ident tunggal/konkat di
+        # awal baris), anggap assignment, bukan perbandingan.
+        if old in ("<=", ">="):
+            pre = lines[i][: m.start()]
+            if re.fullmatch(_LHS_ONLY, pre):
+                continue
+        out = lines[i][: m.start()] + new + lines[i][m.end() :]
+        return out, f"perbandingan {old} -> {new}"
+    return None
+
+
+def op_width_truncate(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`8'b10101010` -> `8'b1010101`  (literal lebih sempit)"""
+    m = re.search(r"(\d+)'([bBdDhH])([01xXzZ_]+)", lines[i])
+    if not m:
+        return None
+    width, base, digits = m.group(1), m.group(2), m.group(3)
+    if len(digits) < 2 or "_" in digits or base.lower() != "b":
+        return None
+    out = lines[i][: m.start(3)] + digits[:-1] + lines[i][m.end(3) :]
+    return out, f"literal dipotong: {width}'b{digits} -> {width}'b{digits[:-1]}"
+
+
+def op_blocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
+    """Di dalam `always @(posedge ...)`: `=` -> `<=`  (blocking di clk)"""
+    if not _in_posedge(lines, i):
+        return None
+    m = re.match(r"^(\s*\w+\s*)=(?!=)(.*)$", lines[i])
+    if not m:
+        return None
+    return f"{m.group(1)}<={m.group(2)}", "blocking -> nonblocking di always posedge"
+
+
+def op_nonblocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
+    """Di dalam always kombinasional atau posedge: `<=` -> `=`.
+
+    Dua-duanya bug klasik: `<=` dipakai di logika kombinasional, atau
+    `<=` diganti `=` di sequential (mis. update berganda jadi memakai
+    nilai lama vs baru, racing).
+    """
+    if not (_in_combinational(lines, i) or _in_posedge(lines, i)):
+        return None
+    m = re.match(r"^(\s*\w+\s*)<=(?!=)(.*)$", lines[i])
+    if not m:
+        return None
+    return f"{m.group(1)}={m.group(2)}", "nonblocking -> blocking di always"
+
+
+def op_posedge_to_negedge(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`always @(posedge clk)` -> `always @(negedge clk)` (edge salah)"""
+    m = re.search(r"\bposedge\b", lines[i])
+    if not m:
+        return None
+    out = lines[i][: m.start()] + "negedge" + lines[i][m.end() :]
+    return out, "posedge -> negedge"
+
+
+_HEX_DIGIT = "0123456789abcdef"
+
+
+def _label_toggle(tok: str) -> str | None:
+    """Flip 1 bit label case: `4'h3` -> `4'h2`, `0:` -> `1:`. None kalau x/z."""
+    if "'" in tok:
+        left, right = tok.split("'", 1)
+        base = right[0].lower()
+        digits = right[1:]
+        if base not in ("h", "b", "d"):
+            return None
+        if re.search(r"[xXzZ_]", digits):
+            return None
+        try:
+            iv = int(digits, {"h": 16, "b": 2, "d": 10}[base]) ^ 1
+            nd = {
+                "h": format(iv, "x"),
+                "b": format(iv, "b"),
+                "d": str(iv),
+            }[base].zfill(len(digits))
+        except ValueError:
+            return None
+        return f"{left}'{base}{nd}"
+    if re.fullmatch(r"\d+", tok):
+        return str(int(tok) ^ 1)
+    return None
+
+
+def op_case_value(lines: list[str], i: int) -> tuple[str, str] | None:
+    """Ubah nilai label item case: `4'h3:` -> `4'h2:`, `0:` -> `1:`."""
+    m = re.match(r"^(\s*)(\d+'[hHdDbB][0-9a-fA-FxXzZ_]+|\d+)\s*:", lines[i])
+    if not m:
+        return None
+    tok = m.group(2)
+    if "x" in tok.lower() or "z" in tok.lower():
+        return None
+    new_tok = _label_toggle(tok)
+    if new_tok is None or new_tok == tok:
+        return None
+    return f"{m.group(1)}{new_tok}:" + lines[i][m.end():], f"label case {tok} -> {new_tok}"
+
+
+def _split_if_cond(line: str):
+    """`if (A) ...` -> (prefix_sampai_kurung_buka, kondisi, sisa_baris)"""
+    m = re.match(r"^(\s*(?:else\s+)?if\s*\()", line)
+    if not m:
+        return None
+    start = m.end() - 1
+    depth = 0
+    for k in range(start, len(line)):
+        if line[k] == "(":
+            depth += 1
+        elif line[k] == ")":
+            depth -= 1
+            if depth == 0:
+                return m.group(1), line[start + 1 : k], line[k + 1 :]
+    return None
+
+
+def op_if_negate(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`if (x)` -> `if (!(x))`  (kondisi dibalik - guard salah)"""
+    sp = _split_if_cond(lines[i])
+    if not sp:
+        return None
+    pre, cond, rest = sp
+    cond = cond.strip()
+    if not cond:
+        return None
+    return f"{pre}!({cond})){rest}", f"kondisi if dibalik: {cond} -> !({cond})"
+
+
+_SENSIBLE_IDENT = re.compile(r"\b([A-Za-z_]\w*)\b")
+
+
+def op_initial_value(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`initial out = 0;` -> `initial out = 1;`  (nilai reset awal salah).
+
+    Juga menangani pola dua baris: baris `initial` di atas, nilai di baris
+    sendiri. Beberapa testbench (mis. Prob053) cuma bisa menangkap mutasi
+    lewat nilai awal register karena state diamati pre-NBA.
+    """
+    m = re.match(r"^(\s*initial\s+[\w{}\[\]:,.\s]*?=\s*)([^;]+?)(;.*)$", lines[i])
+    if m:
+        val = m.group(2).strip()
+        nv = _label_toggle(val)
+        if nv and nv != val:
+            return f"{m.group(1)}{nv}{m.group(3)}", f"nilai initial {val} -> {nv}"
+        return None
+
+    # pola dua baris: `initial` (baris di atas) + `q = nilai;`
+    m = re.match(r"^(\s*[\w{}\[\]:,.\s]*?=\s*)([^;]+?)(;.*)$", lines[i])
+    if not m:
+        return None
+    j = i - 1
+    while j >= 0 and not lines[j].strip():
+        j -= 1
+    if j < 0 or not re.search(r"\binitial\b", lines[j]):
+        return None
+    val = m.group(2).strip()
+    nv = _label_toggle(val)
+    if nv is None or nv == val:
+        return None
+    return f"{m.group(1)}{nv}{m.group(3)}", f"nilai initial {val} -> {nv}"
+
+
+def op_sens_drop(lines: list[str], i: int) -> tuple[str, str] | None:
+    """`always @(*)` -> `always @(hanya 1 sinyal)` (sensitivity list kurang).
+
+    Block tidak lagi mengevaluasi ulang pada perubahan sinyal lain -> output
+    basi, kebarusan oleh testbench. Khusus `always @(*)`/`@*` biasa.
+    """
+    hdr = re.match(r"^(\s*always\s*@\s*\(\s*\*\s*\)\s*(?:begin\s*)?)", lines[i])
+    ndrop = re.match(r"^(\s*always\s*@\s*\*\s*(?:begin\s*)?)", lines[i])
+    m = hdr or ndrop
+    if not m:
+        return None
+    # ambil identifier pertama di baris berikutnya sebagai sinyal "yang
+    # masih dipantau" -> sisanya hilang.
+    j = i + 1
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j >= len(lines):
+        return None
+    idm = _SENSIBLE_IDENT.search(lines[j])
+    if not idm:
+        return None
+    sig = idm.group(1)
+    rest = lines[i][m.end():]
+    return f"{m.group(1).rstrip()}@({sig}){rest}", f"sensitivitas dipersempit ke {sig}"
+
+
+_ALWAYS_HDR = re.compile(r"\b(?:always|always_ff|always_latch|always_comb)\b")
+
+
+def _block_kind(lines: list[str], i: int) -> str | None:
+    """Macam blok always yang memuat baris i: 'posedge' | 'comb' | 'seq' | None.
+
+    Dipakai deteksi konteks berbasis stack begin/end - robust terhadap
+    blok if/case bersarang di dalam always (solusi lama berhenti di `end`
+    pertama, salah buat blok bertingkat).
+    """
+    stack: list[str] = []
+    cur: str | None = None
+    for ln in lines[: i + 1]:
+        s = ln.strip()
+        if _ALWAYS_HDR.search(s):
+            kind = None
+            if re.search(r"\b(?:always|always_ff)\s*@\s*\(\s*(?:posedge|negedge)", s, re.I):
+                kind = "posedge"
+            elif re.search(r"\balways_comb\b|\b(?:always|always_latch)\s*@\s*\(?\s*\*", s):
+                kind = "comb"
+            elif re.match(r"\b(?:always|always_latch|always_ff)\b", s):
+                kind = "seq"
+            if kind is not None:
+                if "begin" in s:
+                    stack.append(kind)
+                else:
+                    cur = kind
+            continue
+        if "begin" in s:
+            stack.append(stack[-1] if stack else cur)
+            continue
+        if re.match(r"^\s*end\s", s) or s == "end":
+            if stack:
+                stack.pop()
+            cur = stack[-1] if stack else None
+
+    return stack[-1] if stack else cur
+
+
+def _in_posedge(lines: list[str], i: int) -> bool:
+    return _block_kind(lines, i) == "posedge"
+
+
+def _in_combinational(lines: list[str], i: int) -> bool:
+    return _block_kind(lines, i) == "comb"
+
+
+OPERATORS: dict[str, tuple[str, Operator]] = {
+    "logic_invert": ("assign dibalik dengan operator NOT", op_logic_invert),
+    "op_swap": ("operator bitwise/aritmetik/shift tertukar", op_op_swap),
+    "paren_drop": ("kurung dibuang, precedence berubah", op_paren_drop),
+    "cmp_flip": ("operator perbandingan dibalik", op_cmp_flip),
+    "width_truncate": ("literal biner dipotong satu digit", op_width_truncate),
+    "blocking_to_nonblocking": ("blocking dipakai di always posedge", op_blocking_swap),
+    "nonblocking_to_blocking": ("nonblocking dipakai di always kombi/posedge", op_nonblocking_swap),
+    "posedge_to_negedge": ("edge clock dibalik posedge/negedge", op_posedge_to_negedge),
+    "case_value": ("nilai label case diubah", op_case_value),
+    "if_negate": ("kondisi if dibalik", op_if_negate),
+    "sens_drop": ("sensitivity list dipersempit", op_sens_drop),
+    "initial_value": ("nilai inisialisasi register diubah", op_initial_value),
+}
+
+
+# --------------------------------------------------------------------------
+# Mesin
+# --------------------------------------------------------------------------
+
+
+def to_candidate(ref_text: str) -> str:
+    """`_ref.sv` berisi module RefModule; kandidat harus bernama TopModule."""
+    return re.sub(r"\bmodule\s+RefModule\b", "module TopModule", ref_text)
+
+
+def mutate(text: str, only: list[str] | None = None) -> list[Mutation]:
+    """Khasilkan semua kandidat mutasi untuk satu teks sumber.
+
+    Setiap operator dicoba pada semua baris, jadi 1 sumber bisa
+    menghasilkan banyak pasangan bug.
+    """
+    lines = text.split("\n")
+    names = only or list(OPERATORS)
+    out: list[Mutation] = []
+
+    for name in names:
+        if name not in OPERATORS:
+            raise KeyError(f"operator tidak dikenal: {name}")
+        desc, fn = OPERATORS[name]
+        for i, line in enumerate(lines):
+            if not _keep(line, i):
+                continue
+            try:
+                res = fn(lines, i)
+            except Exception:
+                res = None
+            if res is None:
+                continue
+            new_line, detail = res
+            if new_line == line:
+                continue
+            patched = list(lines)
+            patched[i] = new_line
+            out.append(
+                Mutation(
+                    name=name,
+                    description=desc,
+                    text="\n".join(patched),
+                    line=i + 1,
+                    detail=f"{detail} (baris {i + 1})",
+                )
+            )
+    return out
+
+
+def diff_line(original: str, mutated: str) -> int | None:
+    """Nomor baris yang berbeda antara dua teks (1-based), atau None."""
+    a, b = original.split("\n"), mutated.split("\n")
+    if len(a) != len(b):
+        return None
+    for i, (x, y) in enumerate(zip(a, b)):
+        if x != y:
+            return i + 1
+    return None

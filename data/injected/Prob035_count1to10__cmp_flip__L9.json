@@ -1,0 +1,13 @@
+{
+  "problem": "Prob035_count1to10",
+  "operator": "cmp_flip",
+  "description": "operator perbandingan dibalik",
+  "bug_line": 9,
+  "detail": "perbandingan == -> != (baris 9)",
+  "mismatches": 386,
+  "samples": 439,
+  "reference": "Dataset\\patched\\Prob035_count1to10_ref.sv",
+  "testbench": "Dataset\\patched\\Prob035_count1to10_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q != 10)\n      q <= 1;\n    else\n      q <= q+1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 10)\n      q <= 1;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

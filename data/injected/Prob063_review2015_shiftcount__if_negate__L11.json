@@ -1,0 +1,13 @@
+{
+  "problem": "Prob063_review2015_shiftcount",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 11,
+  "detail": "kondisi if dibalik: shift_ena -> !(shift_ena) (baris 11)",
+  "mismatches": 1946,
+  "samples": 2071,
+  "reference": "Dataset\\patched\\Prob063_review2015_shiftcount_ref.sv",
+  "testbench": "Dataset\\patched\\Prob063_review2015_shiftcount_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk) begin\n    if (!(shift_ena))\n      q <= { q[2:0], data };\n    else if (count_ena)\n      q <= q - 1'b1;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk) begin\n    if (shift_ena)\n      q <= { q[2:0], data };\n    else if (count_ena)\n      q <= q - 1'b1;\n  end\n\nendmodule\n\n"
+}

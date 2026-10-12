@@ -1,0 +1,13 @@
+{
+  "problem": "Prob042_vector4",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 7,
+  "detail": "assign dibalik: assign out = = ~({ {24{in[7]}}, in }) (baris 7)",
+  "mismatches": 99,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob042_vector4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob042_vector4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] in,\n  output [31:0] out\n);\n\n  assign out = ~({ {24{in[7]}}, in });\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] in,\n  output [31:0] out\n);\n\n  assign out = { {24{in[7]}}, in };\n\nendmodule\n\n"
+}

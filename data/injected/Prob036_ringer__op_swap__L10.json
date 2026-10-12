@@ -1,0 +1,13 @@
+{
+  "problem": "Prob036_ringer",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 10,
+  "detail": "operator & -> | (baris 10)",
+  "mismatches": 8,
+  "samples": 19,
+  "reference": "Dataset\\patched\\Prob036_ringer_ref.sv",
+  "testbench": "Dataset\\patched\\Prob036_ringer_test.sv",
+  "buggy": "\nmodule TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n\n  assign ringer = ring & ~vibrate_mode;\n  assign motor = ring | vibrate_mode;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n\n  assign ringer = ring & ~vibrate_mode;\n  assign motor = ring & vibrate_mode;\n\nendmodule\n\n"
+}

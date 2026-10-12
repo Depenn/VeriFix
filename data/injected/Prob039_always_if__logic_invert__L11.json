@@ -1,0 +1,13 @@
+{
+  "problem": "Prob039_always_if",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 11,
+  "detail": "assign dibalik: assign out_assign = = ~((sel_b1 & sel_b2) ? b : a) (baris 11)",
+  "mismatches": 114,
+  "samples": 114,
+  "reference": "Dataset\\patched\\Prob039_always_if_ref.sv",
+  "testbench": "Dataset\\patched\\Prob039_always_if_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n\n  assign out_assign = ~((sel_b1 & sel_b2) ? b : a);\n  always @(*) out_always = (sel_b1 & sel_b2) ? b : a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n\n  assign out_assign = (sel_b1 & sel_b2) ? b : a;\n  always @(*) out_always = (sel_b1 & sel_b2) ? b : a;\n\nendmodule\n\n"
+}

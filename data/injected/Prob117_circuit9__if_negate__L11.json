@@ -1,0 +1,13 @@
+{
+  "problem": "Prob117_circuit9",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 11,
+  "detail": "kondisi if dibalik: q == 6 -> !(q == 6) (baris 11)",
+  "mismatches": 186,
+  "samples": 245,
+  "reference": "Dataset\\patched\\Prob117_circuit9_ref.sv",
+  "testbench": "Dataset\\patched\\Prob117_circuit9_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input a,\n  output reg [2:0] q\n);\n\n  always @(posedge clk)\n    if (a)\n      q <= 4;\n    else if (!(q == 6))\n      q <= 0;\n    else\n      q <= q + 1'b1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input a,\n  output reg [2:0] q\n);\n\n  always @(posedge clk)\n    if (a)\n      q <= 4;\n    else if (q == 6)\n      q <= 0;\n    else\n      q <= q + 1'b1;\n\nendmodule\n\n"
+}

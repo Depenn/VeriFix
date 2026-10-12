@@ -1,0 +1,13 @@
+{
+  "problem": "Prob020_mt2015_eq2",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign z = = ~(A[1:0]==B[1:0]) (baris 8)",
+  "mismatches": 1999,
+  "samples": 2000,
+  "reference": "Dataset\\patched\\Prob020_mt2015_eq2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob020_mt2015_eq2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [1:0] A,\n  input [1:0] B,\n  output z\n);\n\n  assign z = ~(A[1:0]==B[1:0]);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [1:0] A,\n  input [1:0] B,\n  output z\n);\n\n  assign z = A[1:0]==B[1:0];\n\nendmodule\n\n"
+}

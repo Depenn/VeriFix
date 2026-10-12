@@ -1,0 +1,13 @@
+{
+  "problem": "Prob037_review2015_count1k",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 12,
+  "detail": "operator + -> - (baris 12)",
+  "mismatches": 8000,
+  "samples": 8027,
+  "reference": "Dataset\\patched\\Prob037_review2015_count1k_ref.sv",
+  "testbench": "Dataset\\patched\\Prob037_review2015_count1k_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 999)\n      q <= 0;\n    else\n      q <= q-1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [9:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 999)\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

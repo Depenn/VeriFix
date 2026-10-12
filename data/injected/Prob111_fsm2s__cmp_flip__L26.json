@@ -1,0 +1,13 @@
+{
+  "problem": "Prob111_fsm2s",
+  "operator": "cmp_flip",
+  "description": "operator perbandingan dibalik",
+  "bug_line": 26,
+  "detail": "perbandingan == -> != (baris 26)",
+  "mismatches": 240,
+  "samples": 241,
+  "reference": "Dataset\\patched\\Prob111_fsm2s_ref.sv",
+  "testbench": "Dataset\\patched\\Prob111_fsm2s_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input j,\n  input k,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = j ? B : A;\n      B: next = k ? A : B;\n    endcase\n    end\n\n    always @(posedge clk) begin\n    if (reset) state <= A;\n        else state <= next;\n  end\n\n  assign out = (state!=B);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input j,\n  input k,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = j ? B : A;\n      B: next = k ? A : B;\n    endcase\n    end\n\n    always @(posedge clk) begin\n    if (reset) state <= A;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n"
+}

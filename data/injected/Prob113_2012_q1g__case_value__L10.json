@@ -1,0 +1,13 @@
+{
+  "problem": "Prob113_2012_q1g",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 10,
+  "detail": "label case 4'h1 -> 4'h0 (baris 10)",
+  "mismatches": 4,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob113_2012_q1g_ref.sv",
+  "testbench": "Dataset\\patched\\Prob113_2012_q1g_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [3:0] x,\n  output logic f\n);\n\n  always_comb begin\n    case (x)\n      4'h0: f = 1;\n      4'h0: f = 1;\n      4'h2: f = 0;\n      4'h3: f = 0;\n      4'h4: f = 1;\n      4'h5: f = 1;\n      4'h6: f = 1;\n      4'h7: f = 0;\n      4'h8: f = 0;\n      4'h9: f = 0;\n      4'ha: f = 0;\n      4'hb: f = 0;\n      4'hc: f = 1;\n      4'hd: f = 0;\n      4'he: f = 1;\n      4'hf: f = 1;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [3:0] x,\n  output logic f\n);\n\n  always_comb begin\n    case (x)\n      4'h0: f = 1;\n      4'h1: f = 1;\n      4'h2: f = 0;\n      4'h3: f = 0;\n      4'h4: f = 1;\n      4'h5: f = 1;\n      4'h6: f = 1;\n      4'h7: f = 0;\n      4'h8: f = 0;\n      4'h9: f = 0;\n      4'ha: f = 0;\n      4'hb: f = 0;\n      4'hc: f = 1;\n      4'hd: f = 0;\n      4'he: f = 1;\n      4'hf: f = 1;\n    endcase\n  end\n\nendmodule\n\n"
+}

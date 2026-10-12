@@ -1,0 +1,13 @@
+{
+  "problem": "Prob078_dualedge",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 13,
+  "detail": "posedge -> negedge (baris 13)",
+  "mismatches": 41,
+  "samples": 224,
+  "reference": "Dataset\\patched\\Prob078_dualedge_ref.sv",
+  "testbench": "Dataset\\patched\\Prob078_dualedge_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n\n  /*always @(posedge clk, negedge clk) begin\n    q <= d;\n  end*/\n\n  reg qp, qn;\n  always @(negedge clk)\n    qp <= d;\n  always @(negedge clk)\n    qn <= d;\n\n  // This causes q to change too early when clk changes. Need delay by\n  // delta cycle\n  // assign q = clk ? qp : qn;\n  always @(*)\n    q <= clk ? qp : qn;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input d,\n  output reg q\n);\n\n  /*always @(posedge clk, negedge clk) begin\n    q <= d;\n  end*/\n\n  reg qp, qn;\n  always @(posedge clk)\n    qp <= d;\n  always @(negedge clk)\n    qn <= d;\n\n  // This causes q to change too early when clk changes. Need delay by\n  // delta cycle\n  // assign q = clk ? qp : qn;\n  always @(*)\n    q <= clk ? qp : qn;\n\nendmodule\n\n"
+}

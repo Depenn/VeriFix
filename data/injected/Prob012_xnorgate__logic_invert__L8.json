@@ -1,0 +1,13 @@
+{
+  "problem": "Prob012_xnorgate",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign out = = ~(~(a^b)) (baris 8)",
+  "mismatches": 219,
+  "samples": 219,
+  "reference": "Dataset\\patched\\Prob012_xnorgate_ref.sv",
+  "testbench": "Dataset\\patched\\Prob012_xnorgate_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = ~(~(a^b));\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = ~(a^b);\n\nendmodule\n\n"
+}

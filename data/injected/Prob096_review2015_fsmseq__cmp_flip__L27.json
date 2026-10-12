@@ -1,0 +1,13 @@
+{
+  "problem": "Prob096_review2015_fsmseq",
+  "operator": "cmp_flip",
+  "description": "operator perbandingan dibalik",
+  "bug_line": 27,
+  "detail": "perbandingan == -> != (baris 27)",
+  "mismatches": 642,
+  "samples": 643,
+  "reference": "Dataset\\patched\\Prob096_review2015_fsmseq_ref.sv",
+  "testbench": "Dataset\\patched\\Prob096_review2015_fsmseq_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input data,\n  output start_shifting\n);\n\n  parameter S=0, S1=1, S11=2, S110=3, Done=4;\n\n  reg [2:0] state, next;\n\n  always_comb begin\n    case (state)\n      S: next = data ? S1: S;\n      S1: next = data ? S11: S;\n      S11: next = data ? S11 : S110;\n      S110: next = data ? Done : S;\n      Done: next = Done;\n    endcase\n  end\n\n  always @(posedge clk)\n    if (reset) state <= S;\n    else state <= next;\n\n  assign start_shifting = state != Done;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input data,\n  output start_shifting\n);\n\n  parameter S=0, S1=1, S11=2, S110=3, Done=4;\n\n  reg [2:0] state, next;\n\n  always_comb begin\n    case (state)\n      S: next = data ? S1: S;\n      S1: next = data ? S11: S;\n      S11: next = data ? S11 : S110;\n      S110: next = data ? Done : S;\n      Done: next = Done;\n    endcase\n  end\n\n  always @(posedge clk)\n    if (reset) state <= S;\n    else state <= next;\n\n  assign start_shifting = state == Done;\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob027_fadd",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign {cout, sum} = = ~(a+b+cin) (baris 10)",
+  "mismatches": 213,
+  "samples": 214,
+  "reference": "Dataset\\patched\\Prob027_fadd_ref.sv",
+  "testbench": "Dataset\\patched\\Prob027_fadd_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input cin,\n  output cout,\n  output sum\n);\n\n  assign {cout, sum} = ~(a+b+cin);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input cin,\n  output cout,\n  output sum\n);\n\n  assign {cout, sum} = a+b+cin;\n\nendmodule\n\n"
+}

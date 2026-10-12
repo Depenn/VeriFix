@@ -1,0 +1,13 @@
+{
+  "problem": "Prob075_counter_2bc",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 11,
+  "detail": "kondisi if dibalik: areset -> !(areset) (baris 11)",
+  "mismatches": 770,
+  "samples": 1051,
+  "reference": "Dataset\\patched\\Prob075_counter_2bc_ref.sv",
+  "testbench": "Dataset\\patched\\Prob075_counter_2bc_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input train_valid,\n  input train_taken,\n  output logic [1:0] state\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (!(areset))\n      state <= 1;\n    else if (train_valid) begin\n      if(state < 3 && train_taken)\n        state <= state + 1;\n      else if(state > 0 && !train_taken)\n        state <= state - 1;\n    end\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input train_valid,\n  input train_taken,\n  output logic [1:0] state\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      state <= 1;\n    else if (train_valid) begin\n      if(state < 3 && train_taken)\n        state <= state + 1;\n      else if(state > 0 && !train_taken)\n        state <= state - 1;\n    end\n  end\n\nendmodule\n\n"
+}

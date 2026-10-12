@@ -1,0 +1,13 @@
+{
+  "problem": "Prob034_dff8",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 11,
+  "detail": "posedge -> negedge (baris 11)",
+  "mismatches": 38,
+  "samples": 41,
+  "reference": "Dataset\\patched\\Prob034_dff8_ref.sv",
+  "testbench": "Dataset\\patched\\Prob034_dff8_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n\n  initial\n    q = 8'h0;\n\n  always @(negedge clk)\n    q <= d;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n\n  initial\n    q = 8'h0;\n\n  always @(posedge clk)\n    q <= d;\n\nendmodule\n\n"
+}

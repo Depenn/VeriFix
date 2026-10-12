@@ -1,0 +1,13 @@
+{
+  "problem": "Prob040_count10",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 8,
+  "detail": "posedge -> negedge (baris 8)",
+  "mismatches": 316,
+  "samples": 439,
+  "reference": "Dataset\\patched\\Prob040_count10_ref.sv",
+  "testbench": "Dataset\\patched\\Prob040_count10_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(negedge clk)\n    if (reset || q == 9)\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 9)\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

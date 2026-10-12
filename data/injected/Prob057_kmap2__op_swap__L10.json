@@ -1,0 +1,13 @@
+{
+  "problem": "Prob057_kmap2",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 10,
+  "detail": "operator & -> | (baris 10)",
+  "mismatches": 67,
+  "samples": 232,
+  "reference": "Dataset\\patched\\Prob057_kmap2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob057_kmap2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out\n);\n\n  assign out = (~c & ~b) | (~d&~a) | (a|c&d) | (b&c&d);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out\n);\n\n  assign out = (~c & ~b) | (~d&~a) | (a&c&d) | (b&c&d);\n\nendmodule\n\n"
+}

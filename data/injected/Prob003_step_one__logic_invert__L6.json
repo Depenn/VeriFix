@@ -1,0 +1,13 @@
+{
+  "problem": "Prob003_step_one",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 6,
+  "detail": "assign dibalik: assign one = = ~(1'b1) (baris 6)",
+  "mismatches": 20,
+  "samples": 20,
+  "reference": "Dataset\\patched\\Prob003_step_one_ref.sv",
+  "testbench": "Dataset\\patched\\Prob003_step_one_test.sv",
+  "buggy": "\nmodule TopModule (\n  output one\n);\n\n  assign one = ~(1'b1);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  output one\n);\n\n  assign one = 1'b1;\n\nendmodule\n\n"
+}

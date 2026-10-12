@@ -1,0 +1,13 @@
+{
+  "problem": "Prob107_fsm1s",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 21,
+  "detail": "kondisi if dibalik: reset -> !(reset) (baris 21)",
+  "mismatches": 153,
+  "samples": 230,
+  "reference": "Dataset\\patched\\Prob107_fsm1s_ref.sv",
+  "testbench": "Dataset\\patched\\Prob107_fsm1s_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : A;\n    endcase\n    end\n\n    always @(posedge clk) begin\n    if (!(reset)) state <= B;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : A;\n    endcase\n    end\n\n    always @(posedge clk) begin\n    if (reset) state <= B;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n"
+}

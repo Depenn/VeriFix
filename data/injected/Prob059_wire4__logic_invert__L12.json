@@ -1,0 +1,13 @@
+{
+  "problem": "Prob059_wire4",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 12,
+  "detail": "assign dibalik: assign {w,x,y,z} = = ~({a,b,b,c}) (baris 12)",
+  "mismatches": 217,
+  "samples": 218,
+  "reference": "Dataset\\patched\\Prob059_wire4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob059_wire4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output w,\n  output x,\n  output y,\n  output z\n);\n\n  assign {w,x,y,z} = ~({a,b,b,c});\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output w,\n  output x,\n  output y,\n  output z\n);\n\n  assign {w,x,y,z} = {a,b,b,c};\n\nendmodule\n\n"
+}

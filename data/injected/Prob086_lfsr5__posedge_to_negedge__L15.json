@@ -1,0 +1,13 @@
+{
+  "problem": "Prob086_lfsr5",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 15,
+  "detail": "posedge -> negedge (baris 15)",
+  "mismatches": 4315,
+  "samples": 4443,
+  "reference": "Dataset\\patched\\Prob086_lfsr5_ref.sv",
+  "testbench": "Dataset\\patched\\Prob086_lfsr5_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n\n  logic [4:0] q_next;\n  always @(q) begin\n    q_next = q[4:1];\n    q_next[4] = q[0];\n    q_next[2] ^= q[0];\n  end\n\n  always @(negedge clk) begin\n    if (reset)\n      q <= 5'h1;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n\n  logic [4:0] q_next;\n  always @(q) begin\n    q_next = q[4:1];\n    q_next[4] = q[0];\n    q_next[2] ^= q[0];\n  end\n\n  always @(posedge clk) begin\n    if (reset)\n      q <= 5'h1;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n"
+}

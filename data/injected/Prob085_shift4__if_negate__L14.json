@@ -1,0 +1,13 @@
+{
+  "problem": "Prob085_shift4",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 14,
+  "detail": "kondisi if dibalik: load -> !(load) (baris 14)",
+  "mismatches": 369,
+  "samples": 427,
+  "reference": "Dataset\\patched\\Prob085_shift4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob085_shift4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      q <= 0;\n    else if (!(load))\n      q <= data;\n    else if (ena)\n      q <= q[3:1];\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      q <= 0;\n    else if (load)\n      q <= data;\n    else if (ena)\n      q <= q[3:1];\n  end\n\nendmodule\n\n"
+}

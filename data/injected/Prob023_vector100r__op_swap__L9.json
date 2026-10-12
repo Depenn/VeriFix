@@ -1,0 +1,13 @@
+{
+  "problem": "Prob023_vector100r",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 9,
+  "detail": "operator - -> + (baris 9)",
+  "mismatches": 199,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob023_vector100r_ref.sv",
+  "testbench": "Dataset\\patched\\Prob023_vector100r_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [99:0] in,\n  output reg [99:0] out\n);\n\n  always_comb\n    for (int i=0;i<$bits(out);i++)\n      out[i] = in[$bits(out)+i-1];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [99:0] in,\n  output reg [99:0] out\n);\n\n  always_comb\n    for (int i=0;i<$bits(out);i++)\n      out[i] = in[$bits(out)-i-1];\n\nendmodule\n\n"
+}

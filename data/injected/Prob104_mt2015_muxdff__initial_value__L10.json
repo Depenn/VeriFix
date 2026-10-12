@@ -1,0 +1,13 @@
+{
+  "problem": "Prob104_mt2015_muxdff",
+  "operator": "initial_value",
+  "description": "nilai inisialisasi register diubah",
+  "bug_line": 10,
+  "detail": "nilai initial 0 -> 1 (baris 10)",
+  "mismatches": 1,
+  "samples": 199,
+  "reference": "Dataset\\patched\\Prob104_mt2015_muxdff_ref.sv",
+  "testbench": "Dataset\\patched\\Prob104_mt2015_muxdff_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=1;\n  always @(posedge clk)\n    Q <= L ? r_in : q_in;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=0;\n  always @(posedge clk)\n    Q <= L ? r_in : q_in;\n\nendmodule\n\n"
+}

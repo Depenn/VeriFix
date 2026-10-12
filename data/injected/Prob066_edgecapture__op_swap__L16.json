@@ -1,0 +1,13 @@
+{
+  "problem": "Prob066_edgecapture",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 16,
+  "detail": "operator & -> | (baris 16)",
+  "mismatches": 117,
+  "samples": 266,
+  "reference": "Dataset\\patched\\Prob066_edgecapture_ref.sv",
+  "testbench": "Dataset\\patched\\Prob066_edgecapture_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input [31:0] in,\n  output reg [31:0] out\n);\n\n  reg [31:0] d_last;\n\n  always @(posedge clk) begin\n    d_last <= in;\n    if (reset)\n      out <= '0;\n    else\n      out <= out | (~in | d_last);\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input [31:0] in,\n  output reg [31:0] out\n);\n\n  reg [31:0] d_last;\n\n  always @(posedge clk) begin\n    d_last <= in;\n    if (reset)\n      out <= '0;\n    else\n      out <= out | (~in & d_last);\n  end\n\nendmodule\n\n"
+}

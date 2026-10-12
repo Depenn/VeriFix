@@ -1,0 +1,13 @@
+{
+  "problem": "Prob098_circuit7",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 8,
+  "detail": "posedge -> negedge (baris 8)",
+  "mismatches": 46,
+  "samples": 123,
+  "reference": "Dataset\\patched\\Prob098_circuit7_ref.sv",
+  "testbench": "Dataset\\patched\\Prob098_circuit7_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input a,\n  output reg q\n);\n\n  always @(negedge clk)\n    q <= ~a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input a,\n  output reg q\n);\n\n  always @(posedge clk)\n    q <= ~a;\n\nendmodule\n\n"
+}

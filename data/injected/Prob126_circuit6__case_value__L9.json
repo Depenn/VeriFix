@@ -1,0 +1,13 @@
+{
+  "problem": "Prob126_circuit6",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 9,
+  "detail": "label case 0 -> 1 (baris 9)",
+  "mismatches": 22,
+  "samples": 113,
+  "reference": "Dataset\\patched\\Prob126_circuit6_ref.sv",
+  "testbench": "Dataset\\patched\\Prob126_circuit6_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [2:0] a,\n  output reg [15:0] q\n);\n\n  always @(*)\n    case (a)\n      1: q = 4658;\n      1: q = 44768;\n      2: q = 10196;\n      3: q = 23054;\n      4: q = 8294;\n      5: q = 25806;\n      6: q = 50470;\n      7: q = 12057;\n    endcase\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [2:0] a,\n  output reg [15:0] q\n);\n\n  always @(*)\n    case (a)\n      0: q = 4658;\n      1: q = 44768;\n      2: q = 10196;\n      3: q = 23054;\n      4: q = 8294;\n      5: q = 25806;\n      6: q = 50470;\n      7: q = 12057;\n    endcase\n\nendmodule\n\n"
+}

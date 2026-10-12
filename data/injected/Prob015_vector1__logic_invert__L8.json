@@ -1,0 +1,13 @@
+{
+  "problem": "Prob015_vector1",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign {out_hi, out_lo} = = ~(in) (baris 8)",
+  "mismatches": 217,
+  "samples": 218,
+  "reference": "Dataset\\patched\\Prob015_vector1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob015_vector1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [15:0] in,\n  output [7:0] out_hi,\n  output [7:0] out_lo\n);\n\n  assign {out_hi, out_lo} = ~(in);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [15:0] in,\n  output [7:0] out_hi,\n  output [7:0] out_lo\n);\n\n  assign {out_hi, out_lo} = in;\n\nendmodule\n\n"
+}

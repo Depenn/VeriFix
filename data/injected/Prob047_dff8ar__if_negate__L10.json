@@ -1,0 +1,13 @@
+{
+  "problem": "Prob047_dff8ar",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 10,
+  "detail": "kondisi if dibalik: areset -> !(areset) (baris 10)",
+  "mismatches": 436,
+  "samples": 436,
+  "reference": "Dataset\\patched\\Prob047_dff8ar_ref.sv",
+  "testbench": "Dataset\\patched\\Prob047_dff8ar_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  input areset,\n  output reg [7:0] q\n);\n\n  always @(posedge clk, posedge areset)\n    if (!(areset))\n      q <= 0;\n    else\n      q <= d;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  input areset,\n  output reg [7:0] q\n);\n\n  always @(posedge clk, posedge areset)\n    if (areset)\n      q <= 0;\n    else\n      q <= d;\n\nendmodule\n\n"
+}

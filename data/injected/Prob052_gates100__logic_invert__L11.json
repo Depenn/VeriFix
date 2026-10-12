@@ -1,0 +1,13 @@
+{
+  "problem": "Prob052_gates100",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 11,
+  "detail": "assign dibalik: assign out_xor = = ~(^in) (baris 11)",
+  "mismatches": 433,
+  "samples": 433,
+  "reference": "Dataset\\patched\\Prob052_gates100_ref.sv",
+  "testbench": "Dataset\\patched\\Prob052_gates100_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [99:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n\n  assign out_and = &in;\n  assign out_or = |in;\n  assign out_xor = ~(^in);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [99:0] in,\n  output out_and,\n  output out_or,\n  output out_xor\n);\n\n  assign out_and = &in;\n  assign out_or = |in;\n  assign out_xor = ^in;\n\nendmodule\n\n"
+}

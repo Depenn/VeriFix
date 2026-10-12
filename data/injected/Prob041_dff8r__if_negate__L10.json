@@ -1,0 +1,13 @@
+{
+  "problem": "Prob041_dff8r",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 10,
+  "detail": "kondisi if dibalik: reset -> !(reset) (baris 10)",
+  "mismatches": 431,
+  "samples": 432,
+  "reference": "Dataset\\patched\\Prob041_dff8r_ref.sv",
+  "testbench": "Dataset\\patched\\Prob041_dff8r_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n\n  always @(posedge clk)\n    if (!(reset))\n      q <= 0;\n    else\n      q <= d;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  input reset,\n  output reg [7:0] q\n);\n\n  always @(posedge clk)\n    if (reset)\n      q <= 0;\n    else\n      q <= d;\n\nendmodule\n\n"
+}

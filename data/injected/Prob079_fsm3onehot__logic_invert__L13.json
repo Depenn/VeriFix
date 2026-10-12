@@ -1,0 +1,13 @@
+{
+  "problem": "Prob079_fsm3onehot",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 13,
+  "detail": "assign dibalik: assign next_state[C] = = ~((state[B] | state[D]) & ~in) (baris 13)",
+  "mismatches": 199,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob079_fsm3onehot_ref.sv",
+  "testbench": "Dataset\\patched\\Prob079_fsm3onehot_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in,\n  input [3:0] state,\n  output reg [3:0] next_state,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n\n  assign next_state[A] = (state[A] | state[C]) & ~in;\n  assign next_state[B] = (state[A] | state[B] | state[D]) & in;\n  assign next_state[C] = ~((state[B] | state[D]) & ~in);\n  assign next_state[D] = state[C] & in;\n\n  assign out = (state[D]);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in,\n  input [3:0] state,\n  output reg [3:0] next_state,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n\n  assign next_state[A] = (state[A] | state[C]) & ~in;\n  assign next_state[B] = (state[A] | state[B] | state[D]) & in;\n  assign next_state[C] = (state[B] | state[D]) & ~in;\n  assign next_state[D] = state[C] & in;\n\n  assign out = (state[D]);\n\nendmodule\n\n"
+}

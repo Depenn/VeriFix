@@ -1,0 +1,13 @@
+{
+  "problem": "Prob049_m2014_q4b",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 10,
+  "detail": "kondisi if dibalik: ar -> !(ar) (baris 10)",
+  "mismatches": 40,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob049_m2014_q4b_ref.sv",
+  "testbench": "Dataset\\patched\\Prob049_m2014_q4b_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n\n  always@(posedge clk or posedge ar) begin\n    if (!(ar))\n      q <= 0;\n    else\n      q <= d;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n\n  always@(posedge clk or posedge ar) begin\n    if (ar)\n      q <= 0;\n    else\n      q <= d;\n  end\n\nendmodule\n\n"
+}

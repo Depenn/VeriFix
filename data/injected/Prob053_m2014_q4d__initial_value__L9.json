@@ -1,0 +1,13 @@
+{
+  "problem": "Prob053_m2014_q4d",
+  "operator": "initial_value",
+  "description": "nilai inisialisasi register diubah",
+  "bug_line": 9,
+  "detail": "nilai initial 0 -> 1 (baris 9)",
+  "mismatches": 1,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob053_m2014_q4d_ref.sv",
+  "testbench": "Dataset\\patched\\Prob053_m2014_q4d_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  output logic out\n);\n\n  initial\n    out = 1;\n\n  always@(posedge clk) begin\n    out <= in ^ out;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  output logic out\n);\n\n  initial\n    out = 0;\n\n  always@(posedge clk) begin\n    out <= in ^ out;\n  end\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob106_always_nolatches",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 16,
+  "detail": "label case 16'he075 -> 16'he074 (baris 16)",
+  "mismatches": 2,
+  "samples": 30020,
+  "reference": "Dataset\\patched\\Prob106_always_nolatches_ref.sv",
+  "testbench": "Dataset\\patched\\Prob106_always_nolatches_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [15:0] scancode,\n  output reg left,\n  output reg down,\n  output reg right,\n  output reg up\n);\n\n  always @(*) begin\n    {up, left, down, right} = 0;\n    case (scancode)\n      16'he06b: left = 1;\n      16'he072: down = 1;\n      16'he074: right = 1;\n      16'he074: up = 1;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [15:0] scancode,\n  output reg left,\n  output reg down,\n  output reg right,\n  output reg up\n);\n\n  always @(*) begin\n    {up, left, down, right} = 0;\n    case (scancode)\n      16'he06b: left = 1;\n      16'he072: down = 1;\n      16'he074: right = 1;\n      16'he075: up = 1;\n    endcase\n  end\n\nendmodule\n\n"
+}

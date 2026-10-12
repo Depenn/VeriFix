@@ -1,0 +1,13 @@
+{
+  "problem": "Prob070_ece241_2013_q2",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 12,
+  "detail": "assign dibalik: assign out_sop = = ~(c&d | ~a&~b&c) (baris 12)",
+  "mismatches": 106,
+  "samples": 107,
+  "reference": "Dataset\\patched\\Prob070_ece241_2013_q2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob070_ece241_2013_q2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out_sop,\n  output out_pos\n);\n\n  wire pos0, pos1;\n  assign out_sop = ~(c&d | ~a&~b&c);\n  assign pos0 = c & (~b|d)&(~a|b);\n  assign pos1 = c & (~b|d)&(~a|d);\n\n  assign out_pos = (pos0 == pos1) ? pos0 : 1'bx;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out_sop,\n  output out_pos\n);\n\n  wire pos0, pos1;\n  assign out_sop = c&d | ~a&~b&c;\n  assign pos0 = c & (~b|d)&(~a|b);\n  assign pos1 = c & (~b|d)&(~a|d);\n\n  assign out_pos = (pos0 == pos1) ? pos0 : 1'bx;\n\nendmodule\n\n"
+}

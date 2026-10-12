@@ -1,0 +1,13 @@
+{
+  "problem": "Prob102_circuit3",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 10,
+  "detail": "assign dibalik: assign q = = ~((a|b) & (c|d)) (baris 10)",
+  "mismatches": 121,
+  "samples": 121,
+  "reference": "Dataset\\patched\\Prob102_circuit3_ref.sv",
+  "testbench": "Dataset\\patched\\Prob102_circuit3_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n\n  assign q = ~((a|b) & (c|d));\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n\n  assign q = (a|b) & (c|d);\n\nendmodule\n\n"
+}

@@ -1,0 +1,13 @@
+{
+  "problem": "Prob061_2014_q4a",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 14,
+  "detail": "kondisi if dibalik: E -> !(E) (baris 14)",
+  "mismatches": 56,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob061_2014_q4a_ref.sv",
+  "testbench": "Dataset\\patched\\Prob061_2014_q4a_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n\n  always @(posedge clk)\n    if (L)\n      Q <= R;\n    else if (!(E))\n      Q <= w;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n\n  always @(posedge clk)\n    if (L)\n      Q <= R;\n    else if (E)\n      Q <= w;\n\nendmodule\n\n"
+}

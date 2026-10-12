@@ -1,0 +1,13 @@
+{
+  "problem": "Prob049_m2014_q4b",
+  "operator": "posedge_to_negedge",
+  "description": "edge clock dibalik posedge/negedge",
+  "bug_line": 9,
+  "detail": "posedge -> negedge (baris 9)",
+  "mismatches": 15,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob049_m2014_q4b_ref.sv",
+  "testbench": "Dataset\\patched\\Prob049_m2014_q4b_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n\n  always@(negedge clk or posedge ar) begin\n    if (ar)\n      q <= 0;\n    else\n      q <= d;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input d,\n  input ar,\n  output logic q\n);\n\n  always@(posedge clk or posedge ar) begin\n    if (ar)\n      q <= 0;\n    else\n      q <= d;\n  end\n\nendmodule\n\n"
+}

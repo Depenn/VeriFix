@@ -1,0 +1,13 @@
+{
+  "problem": "Prob080_timer",
+  "operator": "op_swap",
+  "description": "operator bitwise/aritmetik/shift tertukar",
+  "bug_line": 13,
+  "detail": "operator - -> + (baris 13)",
+  "mismatches": 3798,
+  "samples": 7127,
+  "reference": "Dataset\\patched\\Prob080_timer_ref.sv",
+  "testbench": "Dataset\\patched\\Prob080_timer_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input load,\n  input [9:0] data,\n  output tc\n);\n\n  logic [9:0] count_value;\n\n  always @(posedge clk)\n    if(load) count_value <= data;\n    else if(count_value != 0) count_value <= count_value + 1;\n\n  assign tc = count_value == 0;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input load,\n  input [9:0] data,\n  output tc\n);\n\n  logic [9:0] count_value;\n\n  always @(posedge clk)\n    if(load) count_value <= data;\n    else if(count_value != 0) count_value <= count_value - 1;\n\n  assign tc = count_value == 0;\n\nendmodule\n\n"
+}

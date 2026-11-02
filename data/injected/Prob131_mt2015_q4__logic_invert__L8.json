@@ -1,0 +1,13 @@
+{
+  "problem": "Prob131_mt2015_q4",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 8,
+  "detail": "assign dibalik: assign z = = ~(x|~y) (baris 8)",
+  "mismatches": 199,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob131_mt2015_q4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob131_mt2015_q4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input x,\n  input y,\n  output z\n);\n\n  assign z = ~(x|~y);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input x,\n  input y,\n  output z\n);\n\n  assign z = x|~y;\n\nendmodule\n\n"
+}

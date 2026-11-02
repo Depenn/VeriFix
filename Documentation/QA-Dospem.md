@@ -1,0 +1,155 @@
+# Bank Tanya-Jawab VeriFix (persiapan bimbingan/sidang)
+
+Semua angka diambil dari `VERIFIX-FACTS.md` (verifikasi 2 Nov 2026).
+Cara pakai: baca pertanyaannya, jawab dulu **pakai kata-kata sendiri**, baru
+cocokkan dengan jawaban di sini. Jawaban di sini adalah poin inti, bukan
+naskah hafalan.
+
+---
+
+## A. Gambaran besar
+
+**1. VeriFix itu apa?**
+Program yang memperbaiki kode Verilog yang salah secara otomatis. Agent A
+menunjuk baris yang dicurigai, Agent B (AI) memperbaiki baris itu saja,
+lalu Agent C menjalankan simulasi untuk membuktikan perbaikannya benar.
+Kalau belum benar, B dan C diulang, maksimal 5 kali.
+
+**2. Masalah apa yang diselesaikan?**
+Debugging hardware memakan sebagian besar waktu desain chip. LLM bagus
+untuk *menulis* Verilog baru, tapi sering merusak kode kalau disuruh
+*memperbaiki*: patch-nya kebesaran atau kelihatan benar tapi salah fungsi.
+
+**3. Apa bedanya dengan langsung tanya ChatGPT "tolong perbaiki kode ini"?**
+Ada tiga hal. (a) AI hanya boleh mengubah baris yang ditunjuk Agent A, jadi
+patch-nya kecil. (b) Hasilnya dibuktikan oleh simulator, bukan dipercaya
+begitu saja. (c) Kalau gagal, AI diberi feedback dari simulator lalu
+mencoba lagi, dan kalau hasilnya memburuk, sistem rollback ke versi terbaik.
+
+**4. Kenapa harus 3 agent? Kenapa tidak satu AI saja?**
+Tiap agent punya tugas yang bisa diukur sendiri-sendiri. Agent A diukur
+lewat akurasi lokalisasi, Agent B lewat tingkat perbaikan, Agent C bersifat
+deterministik. Dengan begitu kita tahu bagian mana yang lemah. Ini juga
+didukung paper HDL-FixBench: perbaikan yang berhasil cenderung kecil dan
+terarah.
+
+## B. Data & eksperimen
+
+**5. Datanya dari mana?**
+Dari VerilogEval v2, 156 soal. Tiap soal punya spesifikasi, jawaban benar,
+dan testbench yang memeriksa dirinya sendiri. Kami **menyuntikkan bug**
+secara otomatis ke jawaban yang benar, jadi kami tahu persis baris mana
+yang rusak (kunci jawaban).
+
+**6. Kenapa bug-nya dibuat sendiri, bukan bug asli?**
+Supaya ada kunci jawaban dan jumlah datanya banyak. Bug asli dengan kunci
+jawaban sangat langka. HDL-FixBench cuma punya 57 kasus, dan itu pun butuh
+Docker serta proyek besar yang tidak bisa dijalankan Icarus. Ini sekaligus
+keterbatasan yang kami akui.
+
+**7. Bagaimana memastikan bug suntikan itu benar-benar bug?**
+Mutan hanya disimpan kalau bisa dikompilasi **dan** testbench-nya gagal
+(mismatch > 0). Mutan yang tetap lolos testbench dibuang (118 dibuang di
+build 7 Okt).
+
+**8. Berapa banyak pasangan bug?**
+737 pasangan dari 156 soal (semua soal VerilogEval tercakup).
+
+**9. Contoh jenis bug-nya?**
+`logic_invert` (menambah `~`), `if_negate` (membalik kondisi if),
+`case_value` (mengubah label case), `cmp_flip` (`<` jadi `>`), `op_swap`
+(`&` jadi `|`), `posedge_to_negedge`, dll. Totalnya 12 operator.
+
+**10. Eksperimen utamanya apa?**
+Membandingkan pipeline **dengan** Agent A vs **tanpa** Agent A (AI
+diberi seluruh file), masing-masing pada 40 pasangan. Kalau "dengan A"
+lebih sering berhasil, ide "cari dulu, baru perbaiki" terbukti.
+
+## C. Angka
+
+**11. Seberapa akurat Agent A?**
+Top-1 61,5%, Top-3 82,9%, MRR 0,737 pada 737 pasangan. Artinya, di sekitar
+8 dari 10 kasus, baris bug ada di 3 tebakan teratas.
+
+**12. Apa itu MRR?**
+Rata-rata dari 1/peringkat. Kalau jawaban benar ada di peringkat 1, skornya
+1. Peringkat 2 dapat 0,5, peringkat 4 dapat 0,25. Makin dekat ke 1 makin
+bagus.
+
+**13. Itu angka yang tinggi. Tidak curiga terlalu bagus?** *(pertanyaan jebakan, siapkan baik-baik)*
+Ya, dan kami mengakuinya. Aturan Agent A dirancang dengan melihat jenis
+bug yang kami buat sendiri, jadi ini akurasi *in-distribution*. Contohnya,
+aturan "if dengan `!`" cocok sekali dengan bug `if_negate`. Pada bug dunia
+nyata, akurasinya hampir pasti lebih rendah. Operator yang lebih "halus"
+seperti `cmp_flip` sudah memperlihatkan itu (Top-1 hanya 9%).
+
+**14. Berapa tingkat keberhasilan perbaikannya?**
+Sejauh ini 3/3 PASS pada uji end-to-end, tapi itu sampel sangat kecil.
+Angka resmi baru akan ada setelah GATE 2 (30 pasangan) dan eksperimen
+fase 8–9. Target realistis 30–50%.
+
+**15. Kenapa targetnya cuma 30–50%?**
+Di HDL-FixBench, sistem terbaik dunia (Claude Sonnet 4 + agent framework)
+hanya 40,3%. Bug kami lebih mudah, tapi model kami gratis dan kecil.
+
+## D. Desain & anti-curang
+
+**16. Bagaimana kalau AI curang, misalnya mengubah testbench?**
+Semua 156 testbench diberi hash SHA-256 sebelum dan sesudah pipeline. Kalau
+ada yang berubah, hasilnya `TAMPERED` dan ditolak. AI juga tidak pernah
+menulis file sendiri. Pipeline yang menulis kandidat, dan AI dijalankan di
+folder terpisah di luar repo.
+
+**17. Bagaimana kalau AI mengubah baris lain?**
+Line guard membandingkan kode lama dan baru (diff). Perubahan di luar
+baris curiga (toleransi ±1 baris) membuat jawabannya ditolak.
+
+**18. Apa itu rollback, dan kenapa perlu?**
+Setiap kandidat diberi skor (PASS < mismatch sedikit < mismatch banyak <
+gagal compile). Kalau percobaan baru lebih buruk dari yang terbaik
+sebelumnya, kita kembali ke yang terbaik. Ide ini diambil dari paper MEIC.
+
+**19. Kenapa Agent A tidak pakai AI?**
+Supaya gratis, cepat (ratusan kasus dalam hitungan detik), deterministik, dan
+hasilnya bisa dijelaskan ("baris 8 karena aturan X").
+
+## E. Teknologi & keputusan scope
+
+**20. Model AI apa yang dipakai?**
+`opencode/big-pickle`, gratis, dipanggil lewat `opencode run`. Endpoint
+HTTP-nya menolak panggilan dari luar OpenCode, jadi kami pakai CLI.
+
+**21. Kenapa tidak fine-tune model sendiri (LoRA) seperti di proposal awal?**
+Waktunya 11 minggu, sedangkan fine-tuning butuh 1–2 bulan dan GPU. Selain
+itu, paper HWFixBench menemukan model Verilog hasil fine-tune kadang malah
+lebih buruk dari base model-nya. Jadi kami fokus pada arsitektur dan
+lokalisasi.
+
+**22. Kenapa Icarus, bukan Verilator?**
+Icarus sudah terpasang, cukup untuk modul kecil, dan testbench VerilogEval
+bisa jalan di Icarus setelah 2 penyesuaian (flag `-g2012` dan memindahkan
+blok `$dumpvars`).
+
+**23. Apa kontribusi kalian dibanding paper yang sudah ada?**
+(a) Pipeline 3 agent yang ringan, jalan di laptop dengan model gratis.
+(b) Dataset 737 pasangan bug yang tervalidasi simulasi dari VerilogEval.
+(c) Eksperimen pembanding yang mengukur seberapa besar lokalisasi membantu
+perbaikan.
+(d) Mekanisme anti-curang yang sederhana tapi terbukti (tes tamper).
+
+## F. Keterbatasan & ke depan
+
+**24. Apa kelemahan terbesar proyek ini?**
+Bug-nya sintetis dan modulnya kecil. Agent A diukur in-distribution.
+Model gratis via CLI tidak deterministik. Feedback dari Agent C juga
+masih minim.
+
+**25. Apa langkah berikutnya?**
+Pertama, beres-beres: bangun ulang dataset dan perbaiki spesifikasi yang
+dikirim ke Agent B. Lalu GATE 2 (30 pasangan), eksperimen dengan vs tanpa
+Agent A, dan terakhir penulisan laporan.
+
+**26. Kalau ada waktu lebih, apa yang akan ditambah?**
+Uji Agent A pada bug yang tidak dibuat oleh mesin suntik. Perkaya feedback
+Agent C, misalnya nilai sinyal di titik mismatch pertama. Tambah eskalasi
+ke Agent A setelah 5 iterasi gagal. Bandingkan beberapa model gratis.

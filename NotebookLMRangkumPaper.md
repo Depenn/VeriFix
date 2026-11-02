@@ -1,3 +1,7 @@
+> **Catatan (2 Nov 2026):** bagian *Relevansi* di bawah ditulis berdasarkan proposal awal
+> (Verilog-Llama, LoRA, Docker, contrastive embedding). Itu **sudah di luar scope**.
+> Ringkasan paper-nya tetap berguna sebagai tinjauan pustaka. Acuan scope: `VERIFIX-FACTS.md`.
+
 # 1. AutoVeriFix+
 - **Rangkuman:** _Paper_ ini mengusulkan framework 3-tahap untuk generasi RTL dengan tingkat kebenaran fungsional yang tinggi. Tahapannya meliputi: (1) Menggunakan LLM untuk membuat model referensi berbasis Python, (2) Membuat kandidat RTL awal dan memperbaiki error sintaksis, (3) Melakukan pengujian _Concolic_ (simulasi konkrit dan simbolik) dan _trace-aware feedback_ untuk menangkap eksekusi _cycle-by-cycle_ dan status register guna menemukan bug fungsional tersembunyi serta memangkas logika redundan.
 - **Relevansi untuk VeriFix:**

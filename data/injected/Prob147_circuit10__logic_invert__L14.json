@@ -1,0 +1,13 @@
+{
+  "problem": "Prob147_circuit10",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 14,
+  "detail": "assign dibalik: assign q = = ~(a^b^c) (baris 14)",
+  "mismatches": 229,
+  "samples": 232,
+  "reference": "Dataset\\patched\\Prob147_circuit10_ref.sv",
+  "testbench": "Dataset\\patched\\Prob147_circuit10_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input a,\n  input b,\n  output q,\n  output state\n);\n\n  reg c;\n  always @(posedge clk)\n    c <= a&b | a&c | b&c;\n\n  assign q = ~(a^b^c);\n  assign state = c;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input a,\n  input b,\n  output q,\n  output state\n);\n\n  reg c;\n  always @(posedge clk)\n    c <= a&b | a&c | b&c;\n\n  assign q = a^b^c;\n  assign state = c;\n\nendmodule\n\n"
+}

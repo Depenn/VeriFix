@@ -1,0 +1,13 @@
+{
+  "problem": "Prob145_circuit8",
+  "operator": "if_negate",
+  "description": "kondisi if dibalik",
+  "bug_line": 13,
+  "detail": "kondisi if dibalik: clock -> !(clock) (baris 13)",
+  "mismatches": 113,
+  "samples": 240,
+  "reference": "Dataset\\patched\\Prob145_circuit8_ref.sv",
+  "testbench": "Dataset\\patched\\Prob145_circuit8_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n\n  always @(negedge clock)\n    q <= a;\n\n  always @(*)\n    if (!(clock))\n      p = a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n\n  always @(negedge clock)\n    q <= a;\n\n  always @(*)\n    if (clock)\n      p = a;\n\nendmodule\n\n"
+}

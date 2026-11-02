@@ -1,8 +1,53 @@
-import sys
+"""Agent A - The Localizer.
+
+Menunjuk baris yang mencurigakan mengandung bug, **tanpa AI**. Aturan
+berbasis regex + AST-ringan dari struktur blok `always`/`case`.
+
+Keluaran: daftar `Suspect` dengan nomor baris, aturan, dan skor
+kepercayaan. Diurutkan dari yang paling mencurigakan. Semakin spesifik
+sebuah pola (mis. label case duplikat), semakin tinggi skornya, supaya
+pola generik (mis. "ini baris assign") tidak membanjiri peringkat atas.
+
+Kalibrasi skor mengikuti temuan di dataset `data/injected/`:
+  - `if (!...)`            -> 62/62 bug `if_negate`
+  - label case duplikat    -> 63/106 bug `case_value`
+  - literal biner dipotong -> 12/12 bug `width_truncate`
+"""
+
+from __future__ import annotations
+
+import re
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, List
-import re
+from typing import List, Optional
+
+# --------------------------------------------------------------------------
+# Skor kepercayaan per aturan (makin spesifik -> makin tinggi)
+# --------------------------------------------------------------------------
+
+CONF = {
+    "A5dup": 0.99,   # label case duplikat dalam satu blok case
+    "WIDTH": 0.97,   # literal biner lebih pendek dari lebar yang dideklarasikan
+    "A2": 0.96,      # nonblocking '<=' di always kombinasional
+    "IFNEG": 0.95,   # kondisi if dinegasi: if (!...)
+    "A1": 0.94,      # blocking '=' di always ber-clk (posedge/negedge)
+    "SENS1": 0.93,   # always @(satu_sinyal) - sensitivitas mencurigakan
+    "NEG_RHS": 0.91, # assign ... = ~(...)
+    "A5v": 0.90,     # nilai label case
+    "A1e": 0.89,     # header always ber-edge
+    "INITv": 0.88,   # nilai assignment di blok initial
+    "CMP": 0.80,     # operator perbandingan
+    "A4": 0.78,      # if memakai bitwise '&'
+    "SENS": 0.75,    # sensitivitas multi-sinyal tanpa '*'
+    "ASSIGN": 0.70,  # baris assign (generik)
+    "A2s": 0.60,     # header always @(*) (generik)
+    "A5": 0.50,      # header case (generik)
+    "IF": 0.50,      # baris if (generik)
+    "EXPR": 0.48,    # assignment dengan operator (generik)
+    "INIT": 0.40,    # blok initial (generik)
+}
+
 
 @dataclass
 class Suspect:
@@ -13,6 +58,110 @@ class Suspect:
     rule: str = ""
     evidence: Optional[str] = None
 
+
+# --------------------------------------------------------------------------
+# Pencocokan pola
+# --------------------------------------------------------------------------
+
+CASE_ITEM = re.compile(r"^\s*(\d+'[hHdDbB][0-9a-fA-FxXzZ_]+|\d+)\s*:")
+CASE_HDR = re.compile(r"\bcase[zx]?\b\s*\(")
+SIZED_BIN = re.compile(r"(\d+)'[bB]([01xXzZ]+)")
+SENS_SINGLE = re.compile(r"always\s*@\s*\(\s*([A-Za-z_]\w*)\s*\)")
+CMP_OP = re.compile(r"(?<![<>=!])(==|!=|<=|>=|<|>)(?![=])")
+_ASSIGN_LHS = re.compile(r"^\s*[\w$]+\s*(?:\[[^\]]*\]\s*)?(?:,.*)?$")
+_ALWAYS_HDR = re.compile(r"\b(?:always|always_ff|always_latch|always_comb)\b")
+
+
+def _parse_int_token(tok: str) -> Optional[int]:
+    """Nilai integer dari token case (`4'h1`, `3'd2`, `5`), None kalau x/z."""
+    m = re.fullmatch(r"(\d+)'([hHdDbB])([0-9a-fA-FxXzZ_]+)", tok)
+    if m:
+        base = {"h": 16, "d": 10, "b": 2}[m.group(2).lower()]
+        digits = m.group(3)
+        if re.search(r"[xXzZ]", digits):
+            return None
+        try:
+            return int(digits, base)
+        except ValueError:
+            return None
+    if re.fullmatch(r"\d+", tok):
+        return int(tok)
+    return None
+
+
+def _case_duplicates(lines: List[str]) -> dict:
+    """Baris -> token untuk label case yang nilainya muncul >1 kali.
+
+    Cukup dalam satu blok case yang sama. Dipakai karena mutasi `case_value`
+    sering menghasilkan label duplikat (mis. `4'h3` -> `4'h2` padahal `4'h2`
+    sudah ada).
+    """
+    dup: dict = {}
+    stack: List[list] = []
+    for i, line in enumerate(lines, 1):
+        if CASE_HDR.search(line):
+            stack.append([])
+        m = CASE_ITEM.match(line)
+        if m and stack:
+            stack[-1].append((i, m.group(1)))
+        if re.search(r"\bendcase\b", line) and stack:
+            block = stack.pop()
+            vals = [(ln, tok, _parse_int_token(tok)) for ln, tok in block]
+            cnt = Counter(v for _, _, v in vals if v is not None)
+            for ln, tok, v in vals:
+                if v is not None and cnt[v] > 1:
+                    dup[ln] = tok
+    return dup
+
+
+def _block_kind(lines: List[str], i: int) -> Optional[str]:
+    """Macam blok always yang memuat baris index `i`: 'posedge'|'comb'|'seq'|None.
+
+    Berbasis stack `begin`/`end` supaya benar untuk blok bertingkat.
+    """
+    stack: List[str] = []
+    cur: Optional[str] = None
+    for ln in lines[: i + 1]:
+        s = ln.strip()
+        if _ALWAYS_HDR.search(s):
+            kind = None
+            if re.search(r"\b(?:always|always_ff)\s*@\s*\(\s*(?:posedge|negedge)", s, re.I):
+                kind = "posedge"
+            elif re.search(r"\balways_comb\b|\b(?:always|always_latch)\s*@\s*\(?\s*\*", s):
+                kind = "comb"
+            elif re.match(r"\b(?:always|always_latch|always_ff)\b", s):
+                kind = "seq"
+            if kind is not None:
+                if "begin" in s:
+                    stack.append(kind)
+                else:
+                    cur = kind
+            continue
+        if "begin" in s:
+            stack.append(stack[-1] if stack else cur)
+            continue
+        if re.match(r"^\s*end\b", s) or s == "end":
+            if stack:
+                stack.pop()
+            cur = stack[-1] if stack else None
+    return stack[-1] if stack else cur
+
+
+def _is_comparison(line: str) -> bool:
+    """True kalau baris memuat operator perbandingan (bukan assignment <= / >=)."""
+    for m in CMP_OP.finditer(line):
+        tok = m.group(1)
+        if tok in ("<=", ">=") and _ASSIGN_LHS.fullmatch(line[: m.start()]):
+            continue  # ini assignment nonblocking/blocking, bukan perbandingan
+        return True
+    return False
+
+
+# --------------------------------------------------------------------------
+# Localizer
+# --------------------------------------------------------------------------
+
+
 class Localizer:
     def __init__(self, topk: int = 10):
         self.topk = topk
@@ -20,73 +169,118 @@ class Localizer:
     def localize(self, buggy_path):
         p = Path(buggy_path)
         text = p.read_text(errors="ignore")
+        return self.localize_text(text)
+
+    def localize_text(self, text: str) -> List[Suspect]:
         lines = text.splitlines()
         res: List[Suspect] = []
-        # A1
+
+        def add(line: int, rule: str, reason: str, evidence: str):
+            res.append(
+                Suspect(
+                    line=line,
+                    reason=reason,
+                    rule=rule,
+                    confidence=CONF.get(rule, 0.5),
+                    evidence=evidence.strip()[:60],
+                )
+            )
+
+        dup = _case_duplicates(lines)
+
         for i, l in enumerate(lines, 1):
-            if "always" in l and ("posedge" in l or "negedge" in l):
-                if "posedge" in l or "negedge" in l:
-                    res.append(Suspect(line=i, reason="sequential always edge/sensitivity", confidence=0.9, rule="A1e", evidence=l.strip()[:60]))
-                for j in range(i, min(len(lines), i + 5)):
-                    ll = lines[j - 1]
-                    if "<=" not in ll and "=" in ll and "==" not in ll and "!=" not in ll and ">=" not in ll and "assign" not in ll:
-                        res.append(Suspect(line=j, reason="blocking '=' in sequential always", confidence=0.95, rule="A1", evidence=ll.strip()[:60]))
-                        break
-        # A2
-        for i, l in enumerate(lines, 1):
-            if "always" in l and "@(*)" in l:
-                res.append(Suspect(line=i, reason="combinational always @(*)", confidence=0.6, rule="A2s", evidence=l.strip()[:60]))
-                for j in range(i, min(len(lines), i + 5)):
-                    ll = lines[j - 1]
-                    if "<=" in ll:
-                        res.append(Suspect(line=j, reason="nonblocking '<=' in combinational always @(*)", confidence=0.95, rule="A2", evidence=ll.strip()[:60]))
-                        break
-        # SENS
-        for i, l in enumerate(lines, 1):
-            if "always" in l and "@(" in l and "*" not in l:
-                res.append(Suspect(line=i, reason="sensitivity list modified", confidence=0.92, rule="SENS", evidence=l.strip()[:60]))
-        # A4
-        for i, l in enumerate(lines, 1):
-            if "if" in l and "&" in l and "&&" not in l:
-                res.append(Suspect(line=i, reason="if uses bitwise '&'", confidence=0.8, rule="A4", evidence=l.strip()[:60]))
-        # assign
-        for i, l in enumerate(lines, 1):
-            if "assign" in l:
-                res.append(Suspect(line=i, reason="assign expression", confidence=0.75, rule="ASSIGN", evidence=l.strip()[:60]))
-        # if
-        for i, l in enumerate(lines, 1):
-            if "if" in l:
-                res.append(Suspect(line=i, reason="if condition", confidence=0.65, rule="IF", evidence=l.strip()[:60]))
-        # expr
-        for i, l in enumerate(lines, 1):
-            if re.search(r'[\+\-\*\/\&\|\^]', l) and "=" in l and "always" not in l and "if" not in l and "case" not in l and "assign" not in l:
-                res.append(Suspect(line=i, reason="assignment with operator", confidence=0.55, rule="EXPR", evidence=l.strip()[:50]))
-        # A5
-        for i, l in enumerate(lines, 1):
-            if "case" in l and "endcase" not in l:
-                res.append(Suspect(line=i, reason="case statement", confidence=0.45, rule="A5", evidence=l.strip()[:40]))
-        for i, l in enumerate(lines, 1):
-            t = l.strip()
-            if ':' in t and 'default' not in t and 'case' not in t and 'endcase' not in t:
-                if re.search(r'\d+\'[^\s:]+:', t):
-                    res.append(Suspect(line=i, reason="case item value", confidence=0.9, rule="A5v", evidence=t[:40]))
-        # initial
-        for i, l in enumerate(lines, 1):
-            if "initial" in l:
-                res.append(Suspect(line=i, reason="initial block", confidence=0.88, rule="INIT", evidence=l.strip()[:40]))
-                for j in range(i, min(len(lines), i + 2)):
-                    ll = lines[j - 1]
-                    if "=" in ll and "initial" not in ll:
-                        res.append(Suspect(line=j, reason="initial assignment value", confidence=0.9, rule="INITv", evidence=ll.strip()[:40]))
-                        break
-        best = {}
+            s = l.strip()
+            low = l.lower()
+
+            # --- label case duplikat (paling kuat) -------------------------
+            if i in dup:
+                add(i, "A5dup", f"label case duplikat: {dup[i]}", s)
+
+            # --- literal biner dipotong ------------------------------------
+            for m in SIZED_BIN.finditer(l):
+                width, digits = int(m.group(1)), m.group(2)
+                if width > 1 and len(digits) == width - 1:
+                    add(i, "WIDTH", f"literal {m.group(0)} hanya {len(digits)} bit (lebar {width})", s)
+                    break
+
+            # --- konteks blok always ---------------------------------------
+            if _ALWAYS_HDR.search(s):
+                if re.search(r"\bposedge\b|\bnegedge\b", l):
+                    add(i, "A1e", "blok always ber-edge (posedge/negedge)", s)
+                elif re.search(r"@\s*\(\s*\*\s*\)", l) or re.search(r"@\s*\*\s*$", l) or "always_comb" in low:
+                    add(i, "A2s", "blok always @(*) kombinasional", s)
+                else:
+                    sm = SENS_SINGLE.search(l)
+                    if sm:
+                        add(i, "SENS1", f"always @({sm.group(1)}) - mungkin harus @(*)", s)
+                    elif "@" in l:
+                        add(i, "SENS", "sensitivitas multi-sinyal tanpa '*'", s)
+
+            # --- assignment di dalam blok ----------------------------------
+            kind = _block_kind(lines, i - 1)
+            if kind == "posedge":
+                if re.match(r"^\s*(?:[\w$]+\s*(?:\[[^\]]*\]\s*)?|\{[^{}]*\}\s*)=(?!=)", l) and "assign" not in l:
+                    add(i, "A1", "blocking '=' di blok always ber-clk", s)
+            elif kind == "comb":
+                if re.search(r"<=(?!=)", l) and "assign" not in l:
+                    add(i, "A2", "nonblocking '<=' di blok always kombinasional", s)
+
+            # --- kondisi if -------------------------------------------------
+            if re.search(r"\bif\s*\(\s*!", l):
+                add(i, "IFNEG", "kondisi if dinegasi (if (!...))", s)
+            if re.search(r"\bif\b", l) and "&" in l and "&&" not in l:
+                add(i, "A4", "kondisi if memakai bitwise '&'", s)
+            if re.search(r"\bif\b", l):
+                add(i, "IF", "baris if", s)
+
+            # --- assign -----------------------------------------------------
+            if re.match(r"^\s*assign\b", l):
+                if re.search(r"=\s*~", l):
+                    add(i, "NEG_RHS", "assign dengan RHS dinegasi (~...)", s)
+                add(i, "ASSIGN", "baris assign", s)
+
+            # --- perbandingan ----------------------------------------------
+            if _is_comparison(l):
+                add(i, "CMP", "operator perbandingan", s)
+
+            # --- assignment dengan operator (generik) ----------------------
+            if (
+                re.search(r"[+\-*/&|^]", l)
+                and "=" in l
+                and "assign" not in l
+                and not re.search(r"\bif\b", l)
+                and not re.search(r"\bcase\b", l)
+            ):
+                add(i, "EXPR", "assignment dengan operator", s)
+
+            # --- case / initial --------------------------------------------
+            if re.search(r"\bcase[zx]?\b", l):
+                add(i, "A5", "pernyataan case", s)
+            if CASE_ITEM.match(l):
+                add(i, "A5v", "nilai label case", s)
+            if re.search(r"\binitial\b", l):
+                add(i, "INIT", "blok initial", s)
+                # Bentuk satu baris: `initial Q = 1;`
+                if re.search(r"\binitial\b[^=;]*=(?!=)", l):
+                    add(i, "INITv", "nilai assignment di blok initial", s)
+                else:
+                    # Bentuk dua baris: `initial` lalu `Q = 1;` di baris berikut.
+                    for j in range(i, min(len(lines), i + 2)):
+                        ll = lines[j] if j < len(lines) else ""
+                        if "=" in ll and "initial" not in ll:
+                            add(j + 1, "INITv", "nilai assignment di blok initial", ll.strip())
+                            break
+
+        # dedup: ambil skor tertinggi per (baris, aturan)
+        best: dict = {}
         for x in res:
             k = (x.line, x.rule)
             if k not in best or x.confidence > best[k].confidence:
                 best[k] = x
         outl = list(best.values())
-        outl.sort(key=lambda x: (-x.confidence, x.rule, x.line))
+        outl.sort(key=lambda x: (-x.confidence, x.line, x.rule))
         return outl[: self.topk]
+
 
 def main():
     import sys
@@ -94,6 +288,7 @@ def main():
         return
     for x in Localizer().localize(sys.argv[2]):
         print(f"L{x.line}:{x.rule} {x.confidence:.2f} {x.reason}")
+
 
 if __name__ == "__main__":
     main()

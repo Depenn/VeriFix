@@ -1,0 +1,21 @@
+dataset          : D:\My\_Academic\College\VERIFIX\VeriFix\data\injected
+pasangan bug     : 737
+top-k            : 10
+
+found (top-10)   : 703/737  (95.4%)
+top-1            : 453/737  (61.5%)
+top-3            : 611/737  (82.9%)
+MRR              : 0.737
+
+per operator (found top-k | top-1 | top-3 | MRR):
+  case_value                 n=137  found=136  top1=70   top3=128  mrr=0.730
+  cmp_flip                   n=96   found=85   top1=9    top3=29   mrr=0.302
+  if_negate                  n=131  found=131  top1=114  top3=131  mrr=0.925
+  initial_value              n=3    found=3    top1=0    top3=3    mrr=0.500
+  logic_invert               n=169  found=169  top1=153  top3=169  mrr=0.941
+  nonblocking_to_blocking    n=7    found=7    top1=4    top3=7    mrr=0.762
+  op_swap                    n=94   found=72   top1=24   top3=47   mrr=0.413
+  paren_drop                 n=4    found=4    top1=3    top3=4    mrr=0.875
+  posedge_to_negedge         n=75   found=75   top1=58   top3=72   mrr=0.865
+  sens_drop                  n=4    found=4    top1=4    top3=4    mrr=1.000
+  width_truncate             n=17   found=17   top1=14   top3=17   mrr=0.912

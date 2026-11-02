@@ -294,12 +294,20 @@ def op_sens_drop(lines: list[str], i: int) -> tuple[str, str] | None:
 
     Block tidak lagi mengevaluasi ulang pada perubahan sinyal lain -> output
     basi, kebarusan oleh testbench. Khusus `always @(*)`/`@*` biasa.
+
+    Catatan: `@(*)` harus **diganti**, bukan disambung. Versi lama append
+    `@(sig)` sehingga menghasilkan `always @(*) begin@(out)` - bukan
+    sensitivity drop, melainkan event control liar.
     """
-    hdr = re.match(r"^(\s*always\s*@\s*\(\s*\*\s*\)\s*(?:begin\s*)?)", lines[i])
-    ndrop = re.match(r"^(\s*always\s*@\s*\*\s*(?:begin\s*)?)", lines[i])
-    m = hdr or ndrop
+    m = re.match(
+        r"^(\s*)always\s*@\s*(?:\(\s*\*\s*\)|\*)\s*(begin\b\s*)?",
+        lines[i],
+    )
     if not m:
         return None
+    indent = m.group(1)
+    begin = m.group(2) or ""
+    rest = lines[i][m.end():]
     # ambil identifier pertama di baris berikutnya sebagai sinyal "yang
     # masih dipantau" -> sisanya hilang.
     j = i + 1
@@ -311,8 +319,10 @@ def op_sens_drop(lines: list[str], i: int) -> tuple[str, str] | None:
     if not idm:
         return None
     sig = idm.group(1)
-    rest = lines[i][m.end():]
-    return f"{m.group(1).rstrip()}@({sig}){rest}", f"sensitivitas dipersempit ke {sig}"
+    head = f"{indent}always @({sig})"
+    if begin:
+        head += " begin"
+    return f"{head}{rest}", f"sensitivitas dipersempit ke {sig}"
 
 
 _ALWAYS_HDR = re.compile(r"\b(?:always|always_ff|always_latch|always_comb)\b")

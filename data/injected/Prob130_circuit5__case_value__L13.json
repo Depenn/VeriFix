@@ -1,0 +1,13 @@
+{
+  "problem": "Prob130_circuit5",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 13,
+  "detail": "label case 0 -> 1 (baris 13)",
+  "mismatches": 19,
+  "samples": 141,
+  "reference": "Dataset\\patched\\Prob130_circuit5_ref.sv",
+  "testbench": "Dataset\\patched\\Prob130_circuit5_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [3:0] a,\n  input [3:0] b,\n  input [3:0] c,\n  input [3:0] d,\n  input [3:0] e,\n  output reg [3:0] q\n);\n\n  always @(*)\n    case (c)\n      1: q = b;\n      1: q = e;\n      2: q = a;\n      3: q = d;\n      default: q = 4'hf;\n    endcase\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [3:0] a,\n  input [3:0] b,\n  input [3:0] c,\n  input [3:0] d,\n  input [3:0] e,\n  output reg [3:0] q\n);\n\n  always @(*)\n    case (c)\n      0: q = b;\n      1: q = e;\n      2: q = a;\n      3: q = d;\n      default: q = 4'hf;\n    endcase\n\nendmodule\n\n"
+}

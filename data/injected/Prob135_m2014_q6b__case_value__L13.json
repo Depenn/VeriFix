@@ -1,0 +1,13 @@
+{
+  "problem": "Prob135_m2014_q6b",
+  "operator": "case_value",
+  "description": "nilai label case diubah",
+  "bug_line": 13,
+  "detail": "label case 4'h3 -> 4'h2 (baris 13)",
+  "mismatches": 6,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob135_m2014_q6b_ref.sv",
+  "testbench": "Dataset\\patched\\Prob135_m2014_q6b_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [2:0] y,\n  input w,\n  output reg Y1\n);\n\n  always_comb begin\n    case ({y, w})\n      4'h0: Y1 = 1'b0;\n      4'h1: Y1 = 1'b0;\n      4'h2: Y1 = 1'b1;\n      4'h2: Y1 = 1'b1;\n      4'h4: Y1 = 1'b0;\n      4'h5: Y1 = 1'b1;\n      4'h6: Y1 = 1'b0;\n      4'h7: Y1 = 1'b0;\n      4'h8: Y1 = 1'b0;\n      4'h9: Y1 = 1'b1;\n      4'ha: Y1 = 1'b1;\n      4'hb: Y1 = 1'b1;\n      default: Y1 = 1'bx;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [2:0] y,\n  input w,\n  output reg Y1\n);\n\n  always_comb begin\n    case ({y, w})\n      4'h0: Y1 = 1'b0;\n      4'h1: Y1 = 1'b0;\n      4'h2: Y1 = 1'b1;\n      4'h3: Y1 = 1'b1;\n      4'h4: Y1 = 1'b0;\n      4'h5: Y1 = 1'b1;\n      4'h6: Y1 = 1'b0;\n      4'h7: Y1 = 1'b0;\n      4'h8: Y1 = 1'b0;\n      4'h9: Y1 = 1'b1;\n      4'ha: Y1 = 1'b1;\n      4'hb: Y1 = 1'b1;\n      default: Y1 = 1'bx;\n    endcase\n  end\n\nendmodule\n\n"
+}

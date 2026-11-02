@@ -1,0 +1,13 @@
+{
+  "problem": "Prob150_review2015_fsmonehot",
+  "operator": "logic_invert",
+  "description": "assign dibalik dengan operator NOT",
+  "bug_line": 20,
+  "detail": "assign dibalik: assign S_next = = ~(state[S]&~d | state[S1]&~d | state[S110]&~d | state[Wait]&ack) (baris 20)",
+  "mismatches": 300,
+  "samples": 300,
+  "reference": "Dataset\\patched\\Prob150_review2015_fsmonehot_ref.sv",
+  "testbench": "Dataset\\patched\\Prob150_review2015_fsmonehot_test.sv",
+  "buggy": "\nmodule TopModule (\n  input d,\n  input done_counting,\n  input ack,\n  input [9:0] state, // 10-bit one-hot current state\n  output B3_next,\n  output S_next,\n  output S1_next,\n  output Count_next,\n  output Wait_next,\n  output done,\n  output counting,\n  output shift_ena\n);\n\n  parameter S=0, S1=1, S11=2, S110=3, B0=4, B1=5, B2=6, B3=7, Count=8, Wait=9;\n\n  assign B3_next = state[B2];\n  assign S_next = ~(state[S]&~d | state[S1]&~d | state[S110]&~d | state[Wait]&ack);\n  assign S1_next = state[S]&d;\n  assign Count_next = state[B3] | state[Count]&~done_counting;\n  assign Wait_next = state[Count]&done_counting | state[Wait]&~ack;\n\n  assign done = state[Wait];\n  assign counting = state[Count];\n  assign shift_ena = |state[B3:B0];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input d,\n  input done_counting,\n  input ack,\n  input [9:0] state, // 10-bit one-hot current state\n  output B3_next,\n  output S_next,\n  output S1_next,\n  output Count_next,\n  output Wait_next,\n  output done,\n  output counting,\n  output shift_ena\n);\n\n  parameter S=0, S1=1, S11=2, S110=3, B0=4, B1=5, B2=6, B3=7, Count=8, Wait=9;\n\n  assign B3_next = state[B2];\n  assign S_next = state[S]&~d | state[S1]&~d | state[S110]&~d | state[Wait]&ack;\n  assign S1_next = state[S]&d;\n  assign Count_next = state[B3] | state[Count]&~done_counting;\n  assign Wait_next = state[Count]&done_counting | state[Wait]&~ack;\n\n  assign done = state[Wait];\n  assign counting = state[Count];\n  assign shift_ena = |state[B3:B0];\n\nendmodule\n\n"
+}

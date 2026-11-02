@@ -1,3 +1,6 @@
+> **HISTORIS — TIDAK BERLAKU.** Ini proposal awal (Llama + LoRA, Verilator, Docker, 9 bulan).
+> Scope sudah dipangkas pada 5 Okt 2026. Acuan yang berlaku: `VERIFIX-FACTS.md`.
+
 # VeriFix: Autonomous Multi-Agent System for Verilog Bug Localization and Functional Repair
 
 ## Project Details

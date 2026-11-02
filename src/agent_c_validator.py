@@ -1,3 +1,4 @@
+import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,6 +18,9 @@ class ValidationResult:
     compile_log: Optional[str] = None
     sim_log: Optional[str] = None
     reason: Optional[str] = None
+    # Mg6: dipakai Orchestrator untuk scoring/rollback.
+    mismatches: Optional[int] = None
+    first_divergence: Optional[int] = None
 
     def __post_init__(self):
         if self.trace_lines is None:
@@ -71,21 +75,27 @@ class Validator:
 
         mismatch_time = vp.find_first_mismatch_time()
         if mismatch_time is None:
-            import re
             m = re.search(r"First mismatch occurred at time (\d+)", logtxt)
             if m:
                 mismatch_time = int(m.group(1))
 
+        # Mg6: jumlah mismatch (log testbench) + titik divergensi pertama,
+        # dipakai Orchestrator untuk scoring / rollback.
+        mismatches = None
+        mm = re.search(r"Mismatches:\s*(\d+)", logtxt)
+        if mm:
+            mismatches = int(mm.group(1))
+
         # check if actually passed
         if "no mismatches" in logtxt.lower() or "mismatches: 0" in logtxt.lower():
-            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time, trace_lines=[], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="ok")
+            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time, trace_lines=[], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="ok", mismatches=0 if mismatches is None else mismatches)
 
         if mismatch_time is not None:
             trace = [f"mismatch detected at time #{mismatch_time}"][:10]
-            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="mismatch")
+            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time)
 
         if "mismatch" in logtxt.lower() or "failed" in logtxt.lower():
             trace = ["simulation indicates mismatch (log)"][:10]
-            return ValidationResult(status="FAIL", mismatch=True, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="log-mismatch")
+            return ValidationResult(status="FAIL", mismatch=True, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="log-mismatch", mismatches=mismatches)
 
-        return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time, trace_lines=[], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="ok")
+        return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time, trace_lines=[], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="ok", mismatches=0 if mismatches is None else mismatches)

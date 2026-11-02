@@ -1,0 +1,49 @@
+{
+  "key": "Prob010_mt2015_q4a__op_swap__L8",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 105,
+      "first_divergence": 20,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\e2e_specfix\\Prob010_mt2015_q4a__op_swap__L8\\baseline_buggy.v"
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        8
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\e2e_specfix\\Prob010_mt2015_q4a__op_swap__L8\\iter01.v"
+    }
+  ],
+  "api_calls": 1,
+  "rollbacks": 0,
+  "elapsed_seconds": 3.82,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\e2e_specfix\\Prob010_mt2015_q4a__op_swap__L8\\iter01.v",
+  "best_changed_lines": [
+    8
+  ]
+}

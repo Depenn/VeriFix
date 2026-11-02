@@ -8,11 +8,14 @@
 > - "Minggu 1–6" = fase kerja, bukan minggu kalender.
 > - Dataset **737 pasangan / 156 soal** (sempat tinggal 460 karena Prob128–Prob156 tidak ter-commit,
 >   lalu dibangun ulang 2 Nov).
-> - Agent A setelah perbaikan aturan: **Top-1 61,5%, Top-3 82,9%, MRR 0,737 (N=737)**.
+> - Agent A, angka resmi pada soal yang tidak dipakai menyusun aturan (Prob128–156, N=272):
+>   **Top-1 48,9%, Top-3 71,7%, MRR 0,620**.
 >   Angka 33,3% di bawah adalah hasil awal (N=30). Akurasi ini *in-distribution*
 >   (aturan dirancang dengan melihat jenis bug buatan sendiri).
-> - Spesifikasi yang dikirim ke Agent B saat ini berisi deskripsi bug (bocoran), bukan
->   spesifikasi soal. Hasil 3/3 PASS di Minggu 6 perlu diulang setelah ini diperbaiki.
+> - Audit validitas 2 Nov menemukan dan memperbaiki 3 masalah: bocoran spec ke Agent B,
+>   Agent A diuji pada data yang dipakai menyusunnya, dan PASS palsu Agent C pada modul
+>   multi-output (221/737). Hasil 3/3 PASS Minggu 6 tetap sah setelah diuji ulang.
+>   Lihat `Documentation/Perbaikan Validitas/Pelaksanaan.md`.
 
 ---
 
@@ -181,7 +184,7 @@ Satu miss-case: `Prob125_kmap3__case_value__L26`. Strategi sengaja mengutamakan 
 | Soal VerilogEval yang tercakup | 156 |
 | Pasangan bug/fix tervalidasi | **737 (156 soal)** |
 | Operator mutasi aktif | 12 (11 menghasilkan bug) |
-| Akurasi lokalisasi (Top-1 / Top-3 / MRR) | **61,5% / 82,9% / 0,737 (N=737, terbaru)**; awal: 33,3% / 73,3% / 0,554 (N=30) |
+| Akurasi lokalisasi (Top-1 / Top-3 / MRR) | **48,9% / 71,7% / 0,620 (heldout N=272, resmi)**; semua 737: 61,5% / 82,9% / 0,737; awal: 33,3% / 73,3% / 0,554 (N=30) |
 | Perbaikan otomatis E2E | 3/3 PASS (sampel kecil) |
 | Unit test Orchestrator | 7/7 hijau |
 | Anti-curang Lapis 1 | Aktif, teruji tamper |
@@ -190,8 +193,8 @@ Satu miss-case: `Prob125_kmap3__case_value__L26`. Strategi sengaja mengutamakan 
 
 ## 5. Keterbatasan & Catatan Jujur
 
-1. **Top-1 Agent A awalnya 33,3%, di bawah target 40%.** Setelah aturan diperbaiki, Top-1 naik menjadi 61,5% (N=737). Catatannya, skor aturan dikalibrasi pada dataset yang sama (*in-distribution*).
-1b. **Spesifikasi untuk Agent B bocor.** Yang dikirim adalah deskripsi bug dari mesin suntik, bukan isi `_prompt.txt`. Ini wajib diperbaiki sebelum GATE 2.
+1. **Top-1 Agent A awalnya 33,3%, di bawah target 40%.** Setelah aturan diperbaiki, Top-1 pada soal yang belum pernah dilihat (heldout) adalah 48,9%.
+1b. **Spesifikasi untuk Agent B sempat bocor** (deskripsi bug, bukan `_prompt.txt`). Sudah diperbaiki 2 Nov.
 2. **Evaluasi perbaikan masih sampel sangat kecil** (3 pasangan, dipilih operator-nya). Angka 3/3 PASS belum mewakili 737 pasangan. Itulah tujuan GATE 2.
 3. **`temperature=0` tidak bisa dipaksakan lewat backend CLI**, jadi keluaran model gratis bersifat non-deterministik. Kasus no-op atau tanpa blok kode sempat muncul. Penjaga no-op, retry, dan Agent C sebagai penentu akhir meredam masalah ini.
 4. **Token tidak terekam** di backend CLI (`usage=None`). Batas kuota dihitung dari jumlah panggilan, bukan token.

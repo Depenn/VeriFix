@@ -8,10 +8,16 @@ kepercayaan. Diurutkan dari yang paling mencurigakan. Semakin spesifik
 sebuah pola (mis. label case duplikat), semakin tinggi skornya, supaya
 pola generik (mis. "ini baris assign") tidak membanjiri peringkat atas.
 
-Kalibrasi skor mengikuti temuan di dataset `data/injected/`:
+Kalibrasi skor mengikuti temuan di dataset `data/injected/` versi 460
+pasangan (Prob001-Prob127 = split **dev**):
   - `if (!...)`            -> 62/62 bug `if_negate`
   - label case duplikat    -> 63/106 bug `case_value`
   - literal biner dipotong -> 12/12 bug `width_truncate`
+
+ATURAN DIBEKUKAN (2 Nov 2026). Prob128-Prob156 adalah split **heldout**
+untuk mengukur akurasi secara jujur (`eval/localizer_eval.py`). Jangan
+menambah/menyetel aturan dengan melihat hasil heldout; kalau aturan diubah,
+laporkan bahwa angka heldout lama tidak berlaku lagi.
 """
 
 from __future__ import annotations

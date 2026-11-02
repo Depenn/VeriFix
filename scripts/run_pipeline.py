@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from src.orchestrator import Orchestrator  # noqa: E402
+from src.spec import load_spec  # noqa: E402
 
 
 def resolve_path(value: str) -> Path:
@@ -48,7 +49,8 @@ def run_pair(orch: Orchestrator, name: str) -> dict:
         buggy=d["buggy"],
         tb_path=str(tb),
         ref_path=str(ref) if ref.exists() else None,
-        spec=d.get("description", ""),
+        # Spec asli soal, BUKAN d["description"] (itu deskripsi bug = kunci jawaban).
+        spec=load_spec(d["problem"]),
         problem_id=d.get("problem", name),
         operator=d.get("operator", ""),
         bug_line=d.get("bug_line"),

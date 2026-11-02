@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT))
 from src.agent_a_localizer import Localizer
 from src.agent_b_fixer import Fixer, build_messages, line_guard, parse_code
 from src.agent_c_validator import Validator
+from src.spec import load_spec
 
 WORK = ROOT / "work" / "fixer_e2e"
 WORK.mkdir(parents=True, exist_ok=True)
@@ -68,7 +69,7 @@ def e2e():
     print(f"Agent A suspects: {[(s.line, s.rule, s.confidence) for s in suspects[:6]]}")
 
     fixer = Fixer(results_dir=str(ROOT / "results"))
-    r1 = fixer.fix(data["buggy"], suspects, spec=data.get("description", ""))
+    r1 = fixer.fix(data["buggy"], suspects, spec=load_spec(data["problem"]))
     print(f"Agent B (call 1): guard_ok={r1.guard_ok} cached={r1.cached} attempts={r1.attempts} changed={r1.changed_lines} viol={r1.guard_violation} err={r1.error}")
     if r1.error or not r1.candidate:
         print("E2E: API call failed, stopping here (see error above)")
@@ -86,7 +87,7 @@ def e2e():
     res = v.validate(str(cand), str(tb), ref_v_path=str(ref) if ref.exists() else None)
     print(f"Agent C: {res.status} mismatch={res.mismatch} reason={res.reason} trace={res.trace_lines}")
 
-    r2 = fixer.fix(data["buggy"], suspects, spec=data.get("description", ""))
+    r2 = fixer.fix(data["buggy"], suspects, spec=load_spec(data["problem"]))
     print(f"Agent B (call 2, replay): cached={r2.cached} (must be True = 0 API quota)")
     assert r2.cached, "replay cache failed"
 

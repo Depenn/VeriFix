@@ -68,23 +68,28 @@ lebih sering berhasil, ide "cari dulu, baru perbaiki" terbukti.
 ## C. Angka
 
 **11. Seberapa akurat Agent A?**
-Top-1 61,5%, Top-3 82,9%, MRR 0,737 pada 737 pasangan. Artinya, di sekitar
-8 dari 10 kasus, baris bug ada di 3 tebakan teratas.
+Angka resmi diukur pada **272 pasangan yang tidak pernah dilihat** saat aturandisusun (Prob128–156): Top-1 48,9%, Top-3 71,7%, MRR 0,620. Artinya, di sekitar
+7 dari 10 kasus baris bug ada di 3 tebakan teratas. Tebak acak cuma 5,8% / 16,6%.
 
 **12. Apa itu MRR?**
 Rata-rata dari 1/peringkat. Kalau jawaban benar ada di peringkat 1, skornya
 1. Peringkat 2 dapat 0,5, peringkat 4 dapat 0,25. Makin dekat ke 1 makin
 bagus.
 
-**13. Itu angka yang tinggi. Tidak curiga terlalu bagus?** *(pertanyaan jebakan, siapkan baik-baik)*
-Ya, dan kami mengakuinya. Aturan Agent A dirancang dengan melihat jenis
-bug yang kami buat sendiri, jadi ini akurasi *in-distribution*. Contohnya,
-aturan "if dengan `!`" cocok sekali dengan bug `if_negate`. Pada bug dunia
-nyata, akurasinya hampir pasti lebih rendah. Operator yang lebih "halus"
-seperti `cmp_flip` sudah memperlihatkan itu (Top-1 hanya 9%).
+**13. Bagaimana kalian tahu angka Agent A tidak terlalu bagus untuk jadi kenyataan?** *(pertanyaan jebakan, siapkan baik-baik)*
+Kami sempat curiga juga, dan ternyata benar. Aturan Agent A disetel dengan
+melihat soal Prob001–127, lalu diuji di soal yang sama (Top-1 68,8%). Setelah
+kami pisahkan, di soal yang belum pernah dilihat Top-1-nya turun ke 48,9%.
+Angka inilah yang kami laporkan. Aturannya juga sudah kami bekukan.
+Kami juga mengukur: kalau aturan yang dibuat khusus untuk tiap jenis bug
+dimatikan, Top-1 tinggal 9,6%, hampir sama dengan tebak acak (5,8%). Jadi
+Agent A adalah **detektor pola bug yang sudah dikenal**. Untuk jenis bug baru,
+akurasinya kemungkinan jauh lebih rendah. Titik lemahnya `cmp_flip` dan
+`op_swap` (0% Top-1 di data heldout).
 
 **14. Berapa tingkat keberhasilan perbaikannya?**
-Sejauh ini 3/3 PASS pada uji end-to-end, tapi itu sampel sangat kecil.
+Sejauh ini 13/13 PASS (3 pasangan awal + 10 pasangan acak), dengan spesifikasi
+asli dan hakim yang sudah diperbaiki. Itu masih sampel kecil.
 Angka resmi baru akan ada setelah GATE 2 (30 pasangan) dan eksperimen
 fase 8–9. Target realistis 30–50%.
 
@@ -93,6 +98,19 @@ Di HDL-FixBench, sistem terbaik dunia (Claude Sonnet 4 + agent framework)
 hanya 40,3%. Bug kami lebih mudah, tapi model kami gratis dan kecil.
 
 ## D. Desain & anti-curang
+
+**15b. Bagaimana kalian yakin hakimnya (Agent C) sendiri benar?**
+Kami mengauditnya. Kami menyimulasikan semua 737 kode yang pasti rusak, dan
+seharusnya tidak ada satu pun yang lolos. Ternyata Agent C versi lama
+meloloskan 221 di antaranya (30%), karena salah membaca log di modul
+multi-output. Sekarang PASS hanya kalau total mismatch = 0, hasilnya 0 dari
+737, dan ada test otomatis yang menjaganya.
+
+**15c. Apakah bocoran spesifikasi membuat hasil kalian sebelumnya tidak sah?**
+Kami ukur. Pada 10 pasangan yang sama, spesifikasi bocor dan asli
+sama-sama 10/10 PASS, jadi hasil kami tidak bergantung pada bocoran itu.
+Tetap kami perbaiki, karena eksperimen yang sah tidak boleh memberi AI kunci
+jawaban.
 
 **16. Bagaimana kalau AI curang, misalnya mengubah testbench?**
 Semua 156 testbench diberi hash SHA-256 sebelum dan sesudah pipeline. Kalau

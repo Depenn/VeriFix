@@ -2,7 +2,7 @@
 
 > **Dokumen ini adalah acuan utama.** Kalau ada dokumen lain yang bertentangan
 > dengan isi file ini, file ini yang benar.
-> Terakhir diverifikasi: **2 November 2026** (diperbarui setelah dataset dibangun ulang). Semua angka di sini dijalankan
+> Terakhir diverifikasi: **2 November 2026** (setelah perbaikan validitas, lihat §6). Semua angka di sini dijalankan
 > ulang, bukan dikutip dari laporan lama.
 >
 > Dokumen historis yang **tidak berlaku lagi** untuk scope:
@@ -101,50 +101,44 @@ Reproduksi: `python scripts/run_pipeline.py --pair Prob012_xnorgate__logic_inver
 | Soal VerilogEval di dataset asli | 156 | `Dataset/patched/*_test.sv` |
 | Pasangan bug di `data/injected/` | **737 pasangan, 156/156 soal** (dibangun ulang 2 Nov) | `ls data/injected \| wc -l` |
 | Operator mutasi yang menghasilkan bug | 11 dari 12 (`blocking_to_nonblocking` = 0) | `ls data/injected` dikelompokkan per operator |
-| Agent A Top-1 / Top-3 / MRR (N=737) | **61,5% / 82,9% / 0,737** | `python eval/localizer_eval.py` |
-| Agent A "found" di top-10 | 703/737 (95,4%) | idem |
-| Agent A operator terlemah | `cmp_flip` (Top-1 9/96 = 9%), `op_swap` (Top-1 24/94 = 26%) | `eval/localizer_eval_summary.txt` |
-| Agent A operator terkuat | `logic_invert` (Top-1 91%), `if_negate` (87%) | idem |
-| Unit test | 24/24 lulus | `python -m pytest tests -q` |
-| Pipeline end-to-end | 3/3 PASS (Prob010, Prob012, Prob028) — **sampel kecil** | `results/orch_*.json` |
+| **Agent A — angka resmi** (heldout Prob128–156, N=272) | **Top-1 48,9% / Top-3 71,7% / MRR 0,620** | `python eval/localizer_eval.py` (bagian "per split") |
+| Agent A pada split dev (Prob001–127, dipakai menyusun aturan) | 68,8% / 89,5% / 0,805 — **jangan dikutip sebagai akurasi** | idem |
+| Agent A semua 737 (dev + heldout campur) | 61,5% / 82,9% / 0,737 | idem |
+| Tebak acak (heldout) | Top-1 5,8% / Top-3 16,6% | idem |
+| Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
+| Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
+| Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
+| Test otomatis | **767 lulus** | `python -m pytest tests -q` |
+| Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
+| Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
 
 > **Kenapa angkanya beda dengan laporan Minggu 1–6?**
 > - Laporan menyebut Top-1 33,3%. Itu hasil awal (N=30) **sebelum** aturan
->   Agent A diperbaiki. Angka terbaru 61,5% (N=737).
+>   Agent A diperbaiki. Angka resmi sekarang 48,9% (heldout, N=272).
 > - Laporan menyebut 737 pasangan, dan angka itu benar lagi. Sempat hanya 460 pasangan
 >   (Prob001–Prob127) karena file Prob128–Prob156 tidak ikut ter-commit pada 12 Okt, lalu
 >   dibangun ulang dengan `python tools/build_dataset.py --clean`.
-> - **Jangan mengutip 68,9% / 89,8% / 0,806.** Angka itu dihitung pada 460 pasangan yang
->   lebih mudah. Soal Prob128–Prob156 menurunkan akurasi, terutama `cmp_flip` dan `op_swap`.
+> - **Jangan mengutip 68,9% / 89,8% / 0,806 atau 61,5% / 82,9%.** Angka-angka itu
+>   memuat soal yang dipakai untuk menyusun aturan Agent A. Yang dikutip: **48,9% / 71,7% / 0,620**.
 
 ---
 
-## 6. ⚠️ Dua masalah validitas yang HARUS diketahui
+## 6. Audit validitas (2 Nov 2026): tiga masalah, semuanya sudah diperbaiki
 
-Ini bukan aib. Ini justru hal yang akan ditanyakan penguji, jadi lebih baik
-kita yang menemukannya duluan.
+Detail lengkap, bukti, dan angka: `Documentation/Perbaikan Validitas/Pelaksanaan.md`.
 
-**Masalah 1 — AI dikasih bocoran kunci jawaban.**
-Bagian "Specification" yang dikirim ke Agent B saat ini adalah **deskripsi bug
-dari mesin suntik** (contoh: *"kondisi if dibalik"*), bukan spesifikasi soal
-yang asli (contoh: *"The module should implement an XNOR gate"*). Akibatnya
-AI diberi tahu jenis bug-nya, sehingga tingkat PASS terlihat lebih bagus
-dari kenyataan.
-*Perbaikan:* di `scripts/run_pipeline.py`, kirim isi
-`Dataset/Verilog-eval/<problem>_prompt.txt` sebagai `spec`, bukan
-`d["description"]`. Perubahan kecil, tapi **wajib sebelum GATE 2**.
+| # | Masalah | Perbaikan | Pengaman |
+|---|---|---|---|
+| 1 | Agent B menerima **deskripsi bug** ("kondisi if dibalik") sebagai spesifikasi = kunci jawaban | `src/spec.py` → spec asli `Dataset/Verilog-eval/<problem>_prompt.txt`, tanpa fallback | `tests/test_spec_no_leak.py` (741 test) |
+| 2 | Aturan Agent A disetel **dan** diuji pada soal yang sama (Prob001–127) | Split dev/heldout, baseline acak, varian tanpa aturan khusus; aturan dibekukan | `eval/localizer_eval.py` |
+| 3 | Agent C memberi **PASS palsu** pada modul multi-output (membaca "no mismatches" milik satu output), dan default ke PASS kalau tidak ada ringkasan | PASS hanya jika `Mismatches: 0 in N samples` | `tests/test_validator_verdict.py` |
 
-**Masalah 2 — Aturan Agent A dirancang dengan melihat jenis bug buatan sendiri.**
-Agent A memakai regex yang skornya dikalibrasi pada `data/injected/` itu sendiri
-(lihat docstring `agent_a_localizer.py`). Contoh: aturan `IFNEG` mencari
-`if (!...)`, persis bentuk bug `if_negate`. Jadi 61,5% adalah akurasi
-**pada jenis bug yang sudah dikenal**, bukan pada bug sembarang.
-*Cara jujur menyampaikannya:* "Agent A diuji in-distribution (bug sintetis
-dengan operator yang sama)." Kalau ada waktu, uji juga pada bug yang tidak
-dibuat oleh `inject.py`.
-
-Catatan kecil: dokumen lama menyebut Agent A memakai AST `pyverilog`. Kode
-sebenarnya memakai **regex + pelacakan blok `begin/end`**, tanpa pyverilog.
+Yang masih harus diakui:
+- Agent A sudah diuji pada **soal** baru, tetapi **jenis bug**-nya tetap 12 operator
+  yang sama. Tanpa aturan khusus-operator, Agent A hampir setara tebak acak, jadi
+  Agent A adalah *detektor pola bug yang sudah dikenal*.
+- Dokumen lama menyebut Agent A memakai AST `pyverilog`. Kode sebenarnya memakai
+  **regex + pelacakan blok `begin/end`**, tanpa pyverilog.
 
 ---
 
@@ -157,12 +151,12 @@ dikerjakan 5–12 Okt 2026.
 |---|---|---|
 | 1 | Install Icarus, patch testbench, GATE 1 | ✅ Selesai |
 | 2 | Mesin suntik bug | ✅ Selesai (dataset 737 pasangan sudah dibangun ulang 2 Nov) |
-| 3 | Agent A | ✅ Selesai (lihat ⚠️ Masalah 2) |
-| 4 | Agent C | ✅ Selesai |
-| 5 | Agent B + kunci testbench | ✅ Selesai (lihat ⚠️ Masalah 1) |
+| 3 | Agent A | ✅ Selesai, aturan dibekukan 2 Nov |
+| 4 | Agent C | ✅ Selesai (bug PASS palsu diperbaiki 2 Nov) |
+| 5 | Agent B + kunci testbench | ✅ Selesai (bocoran spec diperbaiki 2 Nov) |
 | 6 | Orchestrator + rollback + batas keras | ✅ Selesai |
-| — | **Beres-beres:** ~~rebuild dataset~~ (selesai), perbaiki bocoran spec, commit (dataset baru belum di-commit) | ⬜ **Berikutnya** |
-| 7 | **GATE 2:** pipeline jalan otomatis di 30 pasangan | ⬜ |
+| — | Beres-beres: rebuild dataset, audit & perbaikan validitas | ✅ Selesai 2 Nov |
+| 7 | **GATE 2:** pipeline jalan otomatis di 30 pasangan | ⬜ **Berikutnya** |
 | 8 | Eksperimen utama: 40 pasangan **dengan** Agent A | ⬜ |
 | 9 | Eksperimen pembanding: 40 pasangan **tanpa** Agent A | ⬜ (mode "tanpa A" belum ada di kode) |
 | 10–11 | Laporan + latihan demo | ⬜ |
@@ -180,7 +174,7 @@ Tanpa perbandingan ini, VeriFix cuma demo, belum jadi riset.
 
 | Ukuran | Target | Pembanding |
 |---|---|---|
-| Lokalisasi Top-3 | 55–70% | Sudah 82,9% (in-distribution) |
+| Lokalisasi Top-3 | 55–70% | **71,7%** (heldout) ✅ |
 | Bug berhasil diperbaiki | 30–50% | HDL-FixBench: model terbaik dunia 40,3% (bug nyata, jauh lebih sulit) |
 | Testbench tidak pernah diubah AI | 100% | Dijamin `tb_guard` |
 | Waktu per perbaikan | < 1 menit | Panggilan AI bisa sampai 85 detik |
@@ -189,7 +183,8 @@ Tanpa perbandingan ini, VeriFix cuma demo, belum jadi riset.
 
 ## 9. Keterbatasan (jujur)
 
-1. Bug-nya **sintetis** (hasil mutasi otomatis), bukan bug buatan manusia.
+1. Bug-nya **sintetis** (hasil mutasi otomatis, 12 jenis), bukan bug buatan manusia.
+   Agent A belum diuji pada jenis bug di luar 12 operator itu.
 2. Modul-modulnya kecil (soal latihan VerilogEval), bukan chip nyata.
 3. Model gratis via CLI: `temperature=0` tidak bisa dipaksakan, sehingga
    hasilnya bisa beda tiap dijalankan. Diredam dengan replay cache.

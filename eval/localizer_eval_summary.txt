@@ -19,3 +19,23 @@ per operator (found top-k | top-1 | top-3 | MRR):
   posedge_to_negedge         n=75   found=75   top1=58   top3=72   mrr=0.865
   sens_drop                  n=4    found=4    top1=4    top3=4    mrr=1.000
   width_truncate             n=17   found=17   top1=14   top3=17   mrr=0.912
+
+per split (dev = Prob001-127 dipakai menyusun aturan; heldout = sisanya):
+  Agent A [dev]                      n=465  top1= 68.8%  top3= 89.5%  mrr=0.805
+  tanpa aturan khusus-operator [dev] n=465  top1= 30.3%  top3= 61.3%  mrr=0.465
+  baseline acak [dev]                n=465  top1= 27.0%  top3= 54.3%  mrr=0.458
+  Agent A [heldout]                  n=272  top1= 48.9%  top3= 71.7%  mrr=0.620
+  tanpa aturan khusus-operator [heldout] n=272  top1=  9.6%  top3= 29.8%  mrr=0.243
+  baseline acak [heldout]            n=272  top1=  5.8%  top3= 16.6%  mrr=0.188
+
+heldout per operator (top-1 | top-3):
+  case_value                 n=31   top1=15   top3=30   mrr=0.726
+  cmp_flip                   n=59   top1=0    top3=7    mrr=0.182
+  if_negate                  n=68   top1=53   top3=68   mrr=0.870
+  logic_invert               n=54   top1=43   top3=54   mrr=0.867
+  nonblocking_to_blocking    n=4    top1=1    top3=4    mrr=0.583
+  op_swap                    n=25   top1=0    top3=3    mrr=0.086
+  posedge_to_negedge         n=26   top1=16   top3=24   mrr=0.763
+  width_truncate             n=5    top1=5    top3=5    mrr=1.000
+
+aturan khusus-operator (dimatikan di varian di atas): IFNEG->if_negate, NEG_RHS->logic_invert, A5dup->case_value, A5v->case_value, CMP->cmp_flip, WIDTH->width_truncate, INITv->initial_value, SENS1->sens_drop

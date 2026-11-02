@@ -1,0 +1,4 @@
+pair,status,reason,passed,api_calls,iterations,rollbacks,elapsed
+Prob012_xnorgate__logic_invert__L8,PASS,ok,True,1,2,0,12.3
+Prob028_m2014_q4a__if_negate__L9,PASS,ok,True,1,2,0,4.24
+Prob010_mt2015_q4a__op_swap__L8,PASS,ok,True,1,2,0,3.82

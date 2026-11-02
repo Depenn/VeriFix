@@ -1,4 +1,4 @@
-# Kerangka Presentasi Progress VeriFix (±10 slide)
+# Kerangka Presentasi Progress VeriFix (±14 slide)
 
 Angka diambil dari `VERIFIX-FACTS.md` (2 Nov 2026). Tiap slide berisi
 **judul**, **isi slide** (singkat, untuk ditaruh di slide), dan **yang
@@ -43,22 +43,51 @@ diucapkan** (catatan pembicara).
 - **Ucapkan:** Tanpa ini, cara termudah bagi AI untuk "lolos" adalah mengubah
   testbench-nya. Ini sudah diuji dengan tes tamper.
 
-### 8. Hasil sejauh ini
+### 8. Audit validitas: kenapa kami mengaudit pipeline sendiri
+- **Slide:** Sebelum eksperimen resmi, kami cek 3 syarat:
+  (1) AI tidak tahu jawabannya · (2) Agent A diuji pada data baru · (3) hakim menilai dengan benar
+  → **ketiganya ternyata bermasalah, dan ketiganya sudah diperbaiki**
+- **Ucapkan:** Klaim riset kami cuma sah kalau tiga syarat ini terpenuhi. Kami lebih
+  memilih menemukan masalahnya sendiri sekarang daripada ditemukan saat sidang.
+
+### 9. Temuan #1: spesifikasi membocorkan jenis bug
+- **Slide:** sebelum/sesudah. `"kondisi if dibalik"` → `"The module should implement an XNOR gate."`
+  · hasil eksperimen terkontrol (10 pasangan): bocor 10/10 vs asli 10/10 PASS (tidak ada efek pada sampel ini, tapi wajib diperbaiki demi validitas)
+- **Ucapkan:** AI dulu diberi deskripsi bug dari mesin suntik. Sekarang AI diberi
+  spesifikasi asli soal, dan 741 test otomatis menjaga supaya bocoran ini tidak
+  kembali.
+
+### 10. Temuan #2: Agent A diuji pada data yang dipakai menyusunnya
+- **Slide:** tabel 4 baris (dev / **heldout** / tanpa aturan khusus / tebak acak)
+  - Agent A heldout: **Top-1 48,9% · Top-3 71,7% · MRR 0,620** (272 pasangan)
+  - Tebak acak: 5,8% · 16,6%
+  - Tanpa aturan khusus-operator: 9,6% · 29,8%
+- **Ucapkan:** Angka lama 68,8% turun jadi 48,9% di soal yang belum pernah dilihat.
+  Itu angka jujurnya, dan masih 8× lebih baik dari menebak. Tapi kalau aturan
+  khusus-bug dimatikan, hasilnya hampir sama dengan acak. Jadi Agent A itu detektor
+  pola bug yang sudah dikenal.
+
+### 11. Temuan #3: hakim (Agent C) bisa memberi PASS palsu
+- **Slide:** potongan log Prob058 (output 1 salah 219×, output 2–3 "no mismatches")
+  · dampak: aturan lama memberi PASS palsu pada **221 dari 737 kode rusak (30%)**, di 47 soal multi-output; aturan baru: **0**
+- **Ucapkan:** Agent C dulu menganggap lolos kalau ada tulisan "no mismatches" di
+  log, padahal itu hanya untuk satu output. Sekarang PASS hanya kalau total
+  mismatch = 0. Kami menemukannya justru saat menguji perbaikan #1.
+
+### 12. Hasil setelah perbaikan
 - **Slide:**
-  - Agent A: Top-1 61,5% · Top-3 82,9% · MRR 0,737 (N=737)
-  - Pipeline: 3/3 PASS (uji awal)
-  - 24/24 unit test lulus
-- **Ucapkan:** Akurasi Agent A ini *in-distribution*, karena aturannya dirancang
-  dengan mengetahui jenis bug yang kami suntikkan. 3/3 masih sampel kecil.
-  Angka resmi datang dari eksperimen berikutnya.
+  - Agent A (heldout): Top-1 48,9% · Top-3 71,7%
+  - Pipeline: 13/13 PASS dengan spec asli + hakim yang benar (3 pasangan Minggu 6 + 10 pasangan acak), sampel kecil
+  - Test otomatis: 24 → **767** lulus
+- **Ucapkan:** Ini angka yang sekarang bisa kami pertanggungjawabkan. Sampel
+  perbaikan masih kecil. Angka resmi dari GATE 2 dan eksperimen fase 8–9.
 
-### 9. Keterbatasan & perbaikan yang sedang dikerjakan
-- **Slide:** bug sintetis · modul kecil · model gratis tidak deterministik · spesifikasi untuk AI sedang diperbaiki
-- **Ucapkan:** Kami menemukan bahwa spesifikasi yang dikirim ke AI masih memuat
-  petunjuk jenis bug. Ini sedang diperbaiki sebelum eksperimen resmi, supaya
-  hasilnya adil.
+### 13. Keterbatasan
+- **Slide:** bug sintetis (12 jenis) · modul kecil · Agent A belum diuji pada jenis bug baru · model gratis tidak deterministik
+- **Ucapkan:** Kami jujur soal batasnya. Agent A sudah diuji pada soal baru, tapi
+  jenis bug-nya masih sama.
 
-### 10. Rencana ke depan
+### 14. Rencana ke depan
 - **Slide:** timeline fase 7–11 (dari FACTS §7)
 - **Ucapkan:** Pertanyaan riset utamanya: *apakah lokalisasi (Agent A) membuat
   AI lebih sering berhasil?* Jawabannya dari eksperimen 40 pasangan dengan vs

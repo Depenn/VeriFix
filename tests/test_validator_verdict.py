@@ -42,3 +42,64 @@ def test_correct_module_is_pass(tmp_path):
     r = _validate(tmp_path, d["fixed"])
     assert r.status == "PASS"
     assert r.mismatches == 0
+
+
+# --- regresi audit 5 Nov 2026 ----------------------------------------------
+
+MULTI = ROOT / "data" / "injected" / "Prob155_lemmings4__cmp_flip__L33.json"
+
+
+def test_fail_feedback_names_the_wrong_outputs(tmp_path):
+    """Feedback ke Agent B memuat petunjuk per-output dari testbench,
+    bukan hanya 'mismatch detected at time #T'."""
+    d = json.loads(MULTI.read_text(encoding="utf-8"))
+    src = tmp_path / "dut.v"
+    src.write_text(d["buggy"], encoding="utf-8")
+    p = ROOT / "Dataset" / "patched"
+    r = Validator(workdir=tmp_path / "sim").validate(str(src), str(p / "Prob155_lemmings4_test.sv"), ref_v_path=str(p / "Prob155_lemmings4_ref.sv"))
+    assert r.status == "FAIL" and r.mismatches == 103
+    joined = "\n".join(r.trace_lines)
+    assert "Output 'walk_right' has 40 mismatches" in joined
+    assert "Mismatches: 103 in 1003 samples" in joined
+    assert len(r.trace_lines) <= 10
+
+
+def test_compile_error_is_fail_with_message(tmp_path):
+    r = _validate(tmp_path, "module TopModule(input in, output out);\n  assign out = in +;\nendmodule\n")
+    assert r.status == "FAIL" and r.mismatches is None
+    assert r.reason == "iverilog compile failed"
+    assert r.trace_lines and "compile error" in r.trace_lines[0]
+    assert not any(":/" in t or ":\\" in t for t in r.trace_lines), "path absolut tidak perlu dikirim ke model"
+
+
+def test_simulation_timeout_is_fail_not_crash(tmp_path, monkeypatch):
+    import subprocess
+
+    import src.agent_c_validator as vc
+
+    real_run = vc._run
+
+    def fake_run(cmd, cwd, timeout=60):
+        if "vvp" in Path(cmd[0]).name.lower():
+            raise subprocess.TimeoutExpired(cmd, timeout)
+        return real_run(cmd, cwd, timeout)
+
+    monkeypatch.setattr(vc, "_run", fake_run)
+    d = json.loads(PAIR.read_text(encoding="utf-8"))
+    r = _validate(tmp_path, d["fixed"])
+    assert r.status == "FAIL" and r.reason == "simulation timeout"
+
+
+def test_stale_artifacts_are_not_reused(tmp_path):
+    """Run kedua yang gagal compile tidak boleh membaca log/VCD run pertama."""
+    d = json.loads(PAIR.read_text(encoding="utf-8"))
+    v = Validator(workdir=tmp_path / "sim")
+    good = tmp_path / "good.v"
+    good.write_text(d["fixed"], encoding="utf-8")
+    assert v.validate(str(good), str(TB), ref_v_path=str(REF)).status == "PASS"
+    assert (tmp_path / "sim" / "wave.vcd").exists()
+    bad = tmp_path / "bad.v"
+    bad.write_text("module TopModule(; endmodule\n", encoding="utf-8")
+    r = v.validate(str(bad), str(TB), ref_v_path=str(REF))
+    assert r.status == "FAIL"
+    assert not (tmp_path / "sim" / "wave.vcd").exists()

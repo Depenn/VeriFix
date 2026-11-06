@@ -41,7 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from agent_a_localizer import Localizer  # noqa: E402
+from agent_a_localizer import Localizer, unique_by_line  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "injected"
@@ -144,7 +144,10 @@ def main() -> None:
         bug_line = int(rec["bug_line"])
         suspects = loc.localize_text(rec["buggy"])
         rk = rank_of(suspects, bug_line)
-        generic = [s for s in loc_all.localize_text(rec["buggy"]) if s.rule not in TAILORED_RULES][:TOPK]
+        # Filter aturan khusus DULU, baru satukan per baris: kalau dibalik,
+        # baris yang juga cocok aturan generik ikut hilang (tidak adil).
+        raw = loc_all.localize_text(rec["buggy"], unique_lines=False)
+        generic = unique_by_line([s for s in raw if s.rule not in TAILORED_RULES])[:TOPK]
         cl = code_lines(rec["buggy"])
         rows.append(
             {

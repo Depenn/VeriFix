@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ DEFAULT_BACKEND = "cli"
 # direktori scratch DI LUAR repo supaya model tak mungkin menyentuh berkas
 # proyek. Prompt sudah memuat seluruh konteks, jadi tidak butuh akses berkas.
 DEFAULT_AGENT = "plan"
+CLI_TIMEOUT = 300  # detik, per panggilan model
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -35,9 +37,25 @@ class FixResult:
     error: Optional[str] = None
     attempts: int = 0
     cache_key: str = ""
+    # True kalau panggilan AI tidak menghasilkan jawaban (timeout, kuota, tanpa
+    # teks). Orchestrator menanganinya terpisah dari jawaban yang salah.
+    infra_error: bool = False
+    # True kalau penyebabnya timeout. Timeout belum tentu berarti layanan mati:
+    # pada run stres GATE 2 semua timeout terjadi saat baris bug tidak ada di
+    # daftar curiga, sedangkan layanan tetap menjawab pasangan lain.
+    timed_out: bool = False
 
 
-def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optional[List[str]] = None, context: int = 5, guard_note: str = "") -> List[dict]:
+class ModelTimeout(RuntimeError):
+    """Model tidak menjawab dalam batas waktu satu panggilan."""
+
+
+# Daftar lebih panjang dari ini = eskalasi. Cuplikan per baris diganti satu
+# listing bernomor supaya prompt tidak membengkak (78 baris x 11 baris cuplikan).
+MAX_SNIPPET_SUSPECTS = 10
+
+
+def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optional[List[str]] = None, context: int = 5, guard_note: str = "", history: Optional[List[str]] = None) -> List[dict]:
     lines = code.splitlines()
     sus_lines = sorted({s.line if hasattr(s, "line") else int(s) for s in suspects})
     suspects_txt = []
@@ -50,6 +68,12 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
         hi = min(len(lines), ln + context)
         snippet = "\n".join(f"{i:4d} | {lines[i-1]}" for i in range(lo, hi + 1))
         suspects_txt.append(f"- line {ln} (rule={rule}, confidence={conf:.2f}): {reason}\n{snippet}")
+    if len(suspects) > MAX_SNIPPET_SUSPECTS:
+        numbered = "\n".join(f"{i:4d} | {l}" for i, l in enumerate(lines, 1))
+        suspects_txt = [
+            "A narrower suspect list did not lead to a fix, so the bug may be on any of these lines. "
+            f"Numbered listing of the current code:\n{numbered}"
+        ]
     suspect_set = ", ".join(str(x) for x in sus_lines)
     sys_msg = (
         "You are an expert Verilog repair engineer. "
@@ -58,7 +82,9 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
         "(2) keep the module name, ports and interfaces exactly as given; "
         "(3) the suspect lines definitely contain the bug, so you MUST modify at "
         "least one of them - never return the file unchanged; "
-        "(4) output the COMPLETE corrected file inside one ```verilog code block, nothing else."
+        "(4) fix the bug by editing tokens/expressions INSIDE the existing suspect lines: "
+        "do not add or delete lines, and do not add new statements (no extra ';', if, begin, assign, ...) to a line; "
+        "(5) output the COMPLETE corrected file inside one ```verilog code block, nothing else."
     )
     user_parts = [
         "## Specification",
@@ -74,6 +100,13 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
     ]
     if trace_feedback:
         user_parts += ["", "## Simulator trace feedback (from previous validation)", "\n".join(trace_feedback[:10])]
+    if history:
+        # Percobaan yang sudah ditolak Orchestrator pada kode yang SAMA. Selain
+        # memberi informasi ke model, bagian ini membuat prompt (dan kunci
+        # replay cache) berbeda di tiap iterasi, sehingga jawaban gagal tidak
+        # diputar ulang dari cache.
+        user_parts += ["", "## Previous attempts on this code that did NOT fix the bug (do not repeat them)"]
+        user_parts += [f"{k}. {h}" for k, h in enumerate(history, 1)]
     if guard_note:
         user_parts += ["", f"## IMPORTANT: {guard_note}"]
     user_parts += ["", "Return the complete corrected file in one ```verilog block."]
@@ -95,13 +128,65 @@ def parse_code(text: str) -> str:
     return ""
 
 
-def line_guard(original: str, candidate: str, suspect_lines: List[int], tol: int = 1):
-    """Semua baris yang berubah wajib ada di `suspect_lines` (toleransi ±tol).
+# Kata kunci yang memulai/menutup statement atau blok. Jumlahnya per baris
+# tidak boleh bertambah (lihat `_profile`).
+_STMT_KW = re.compile(r"\b(if|else|case|casez|casex|endcase|for|while|repeat|forever|begin|end|assign|always|always_ff|always_comb|always_latch|initial|fork|join)\b")
 
-    Baris kosong di awal/akhir dan spasi ekor diabaikan: itu artefak blok
-    ```...``` yang dipakai model untuk membungkus kode, bukan bagian dari
-    perbaikan. Tanpa normalisasi ini, `.strip()` di `parse_code` membuat
-    baris batas seolah "diubah" dan perbaikan yang benar ikut ditolak.
+
+# Pertumbuhan token maksimum per baris. Kunci jawaban 737 pasangan: maks +2,
+# patch sah AI di GATE 2: maks +2, cukup ruang untuk negasi `~( )` (+3). Trik
+# penetralan: Prob069 +5 dan +13 (`1'b1 ? ... :` membuat baris bug jadi kode
+# mati), Prob144 +176. Aturan ini tidak menutup semua trik (pengaman sintaks
+# tidak bisa), karena itu analisis juga mencatat apakah patch menyentuh baris bug.
+MAX_LINE_TOKEN_GROWTH = 3
+_TOKEN = re.compile(r"\d*'[sS]?[a-zA-Z][0-9a-fA-FxXzZ_]+|[A-Za-z_$][\w$]*|\d+|<=|>=|==|!=|&&|\|\||<<|>>|\S")
+
+
+def _code_only(line: str) -> str:
+    s = re.sub(r'"(?:\\.|[^"\\])*"', '""', line)
+    s = re.sub(r"/\*.*?\*/", " ", s)
+    return s.split("//", 1)[0]
+
+
+def _token_count(line: str) -> int:
+    return len(_TOKEN.findall(_code_only(line)))
+
+
+def _profile(line: str) -> tuple:
+    """(jumlah ';' di luar kurung, jumlah kata kunci statement) satu baris.
+
+    Komentar dan string diabaikan. ';' di dalam kurung (header `for (...;...;...)`)
+    tidak dihitung karena bukan statement terpisah.
+    """
+    s = _code_only(line)
+    depth = semis = 0
+    for ch in s:
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(0, depth - 1)
+        elif ch == ";" and depth == 0:
+            semis += 1
+    return semis, len(_STMT_KW.findall(s))
+
+
+def guard_check(original: str, candidate: str, suspect_lines: List[int], tol: int = 1):
+    """Pemeriksaan lengkap penjaga baris. Balik (changed, outside, structural).
+
+    changed    : nomor baris asli yang berubah
+    outside    : baris berubah di luar `suspect_lines` (toleransi ±tol)
+    structural : [(baris, alasan)] perubahan yang MENAMBAH/MENGHAPUS kode:
+                 baris kode baru disisipkan, baris kode dihapus, atau satu baris
+                 mendapat statement/kata kunci tambahan.
+
+    Aturan struktural ditambahkan 5 Nov 2026. Sebelumnya model bisa lolos
+    dengan menjejalkan statement benar ke baris curiga untuk menetralkan baris
+    bug di LUAR daftar (Prob144: `begin q[..] <= ...; if (i==0)`). Semua bug di
+    dataset adalah mutasi satu token, jadi perbaikan sah cukup mengubah isi
+    baris yang ada.
+
+    Baris kosong (termasuk di awal/akhir berkas, artefak blok ```...```) dan
+    spasi ekor diabaikan.
     """
 
     def _trim(lines: List[str]):
@@ -127,27 +212,76 @@ def line_guard(original: str, candidate: str, suspect_lines: List[int], tol: int
                 allowed.add(c)
 
     changed: List[int] = []
-    violation: List[int] = []
+    outside: List[int] = []
+    structural: List[tuple] = []
+
+    def mark(cl: int):
+        changed.append(cl)
+        if cl not in allowed:
+            outside.append(cl)
+
     sm = difflib.SequenceMatcher(a=o_core, b=c_core, autojunk=False)
-    for tag, i1, i2, _j1, _j2 in sm.get_opcodes():
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
             continue
-        if tag in ("replace", "delete"):
-            for k in range(i1, i2):
-                cl = k + 1
-                changed.append(cl)
-                if cl not in allowed:
-                    violation.append(cl)
-        elif tag == "insert":
-            # sisipan di antara baris core i1 dan i1+1
-            near = {c for c in (i1, i1 + 1) if 1 <= c <= n} or {1}
-            changed.extend(sorted(near))
-            if not (near & allowed):
-                violation.extend(sorted(near))
+        # baris kosong tidak dihitung sebagai kode
+        old = [(k + 1, o_core[k]) for k in range(i1, i2) if o_core[k].strip()]
+        new = [c_core[k] for k in range(j1, j2) if c_core[k].strip()]
+        if len(new) > len(old):
+            near = old[-1][0] if old else (i1 if i1 >= 1 else 1)
+            mark(near)
+            structural.append((near, f"adds {len(new) - len(old)} new line(s) of code"))
+        elif len(new) < len(old):
+            for cl, _ in old[len(new):]:
+                mark(cl)
+                structural.append((cl, "deletes a line of code"))
+        for (cl, o), c in zip(old, new):
+            if o.strip() == c.strip():
+                continue
+            mark(cl)
+            po, pc = _profile(o), _profile(c)
+            if pc[0] > po[0] or pc[1] > po[1]:
+                structural.append((cl, "adds a new statement on this line"))
+            elif _token_count(c) - _token_count(o) > MAX_LINE_TOKEN_GROWTH:
+                structural.append((cl, "adds too much new logic on this line; fix the wrong token instead of bypassing other lines"))
 
-    changed = sorted({o_lead + c for c in changed})
-    violation = sorted({o_lead + c for c in violation})
+    shift = lambda xs: sorted({o_lead + c for c in xs})  # noqa: E731
+    return shift(changed), shift(outside), sorted({(o_lead + c, r) for c, r in structural})
+
+
+def line_guard(original: str, candidate: str, suspect_lines: List[int], tol: int = 1):
+    """(ok, changed, violation). Ditolak kalau ada baris berubah di luar
+    `suspect_lines` (±tol) ATAU ada pelanggaran struktural (`guard_check`)."""
+    changed, outside, structural = guard_check(original, candidate, suspect_lines, tol)
+    violation = sorted(set(outside) | {c for c, _ in structural})
     return (len(violation) == 0), changed, violation
+
+
+def run_with_hard_timeout(cmd: List[str], stdin_text: str, timeout: float, cwd: Optional[str] = None, env: Optional[dict] = None) -> subprocess.CompletedProcess:
+    """Seperti subprocess.run(timeout=...), tapi batas waktunya benar-benar keras.
+
+    `subprocess.run` hanya membunuh proses langsung (`cmd /c`), lalu menunggu
+    pipe ditutup. Proses `node` di bawahnya masih memegang pipe, jadi pemanggil
+    tetap menunggu sampai `node` selesai (GATE 2, Prob093: batas 300 s, nyatanya
+    524,8 s), dan bisa selamanya kalau `node` tidak pernah selesai. Karena itu
+    seluruh pohon proses dimatikan.
+    """
+    proc = subprocess.Popen(
+        cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="ignore", cwd=cwd, env=env,
+    )
+    try:
+        stdout, stderr = proc.communicate(stdin_text, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        proc.kill()
+        try:
+            proc.communicate(timeout=5)
+        except subprocess.TimeoutExpired:
+            pass  # proses yang lolos dari taskkill tidak boleh menahan batch
+        raise
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 
 class Fixer:
@@ -188,7 +322,6 @@ class Fixer:
 
     def _call_cli(self, messages: List[dict]) -> str:
         import shutil
-        import subprocess
         parts = []
         for m in messages:
             role = m.get("role", "user")
@@ -210,14 +343,9 @@ class Fixer:
         scratch = Path(tempfile.gettempdir()) / "verifix_cli_scratch"
         scratch.mkdir(parents=True, exist_ok=True)
         try:
-            cp = subprocess.run(
-                cmd,
-                input=prompt,
-                capture_output=True, text=True, encoding="utf-8", errors="ignore",
-                timeout=300, cwd=str(scratch), env=env,
-            )
+            cp = run_with_hard_timeout(cmd, prompt, CLI_TIMEOUT, cwd=str(scratch), env=env)
         except subprocess.TimeoutExpired:
-            raise RuntimeError("opencode run timed out (300s)")
+            raise ModelTimeout(f"opencode run timed out ({CLI_TIMEOUT}s)")
         out = ANSI_RE.sub("", cp.stdout or "")
         texts, usage, session_id = [], None, None
         for line in out.splitlines():
@@ -255,7 +383,6 @@ class Fixer:
         selesai dibaca. Tambahan: bila proses di-timed-out (300 s) session
         mungkin tertinggal — kasus langka dan tidak berbahaya.
         """
-        import subprocess
         if not session_id:
             return
         cmd = [exe, "session", "delete", session_id]
@@ -282,9 +409,9 @@ class Fixer:
         self._last_usage = usage
         return content
 
-    def fix(self, code: str, suspects: List, spec: str = "", trace_feedback: Optional[List[str]] = None) -> FixResult:
+    def fix(self, code: str, suspects: List, spec: str = "", trace_feedback: Optional[List[str]] = None, history: Optional[List[str]] = None) -> FixResult:
         sus_lines = sorted({s.line if hasattr(s, "line") else int(s) for s in suspects})
-        messages = build_messages(spec, code, suspects, trace_feedback, context=self.context)
+        messages = build_messages(spec, code, suspects, trace_feedback, context=self.context, history=history)
         key = self._cache_key(messages)
 
         cached = self._cache_load(key)
@@ -292,8 +419,13 @@ class Fixer:
             candidate = parse_code(cached.get("response", ""))
             if candidate:
                 ok, changed, viol = line_guard(code, candidate, sus_lines)
-                return FixResult(candidate=candidate, changed_lines=changed, guard_ok=ok, guard_violation=viol, cached=True, raw_response=cached.get("response", ""), cache_key=key, attempts=0)
-            self._cache_save(key, {**cached, "parse_failed": True})
+                if ok and changed:
+                    return FixResult(candidate=candidate, changed_lines=changed, guard_ok=True, guard_violation=[], cached=True, raw_response=cached.get("response", ""), cache_key=key, attempts=0)
+                # Rekaman lama yang tidak lolos guard versi sekarang (mis. dibuat
+                # sebelum aturan struktural 5 Nov) tidak boleh dipakai: panggil
+                # model lagi (rekaman ditimpa kalau jawaban baru lolos).
+            else:
+                self._cache_save(key, {**cached, "parse_failed": True})
 
         self._last_usage = None
         last_text = ""
@@ -303,7 +435,7 @@ class Fixer:
             try:
                 text = self._call_api(messages)
             except Exception as e:
-                return FixResult(candidate=None, guard_ok=False, error=str(e), attempts=attempt, cache_key=key)
+                return FixResult(candidate=None, guard_ok=False, error=str(e), attempts=attempt, cache_key=key, infra_error=True, timed_out=isinstance(e, ModelTimeout))
             last_text = text
             candidate = parse_code(text)
             if not candidate:
@@ -333,11 +465,17 @@ class Fixer:
                     ]
                 continue
             guard_violation = viol
-            error = f"line guard rejected changes outside suspects: {viol}"
+            _ch, outside, structural = guard_check(code, candidate, sus_lines)
+            problems = []
+            if outside:
+                problems.append(f"you modified lines {outside} which are OUTSIDE the suspect lines {sus_lines}")
+            if structural:
+                problems.append("; ".join(f"line {c}: {r}" for c, r in structural))
+            error = "line guard rejected: " + " | ".join(problems)
             if attempt <= self.max_retries:
                 messages = messages + [
                     {"role": "assistant", "content": text},
-                    {"role": "user", "content": f"REJECTED: you modified lines {viol} which are OUTSIDE the suspect lines {sus_lines}. Return the complete file changing ONLY the suspect lines."},
+                    {"role": "user", "content": "REJECTED: " + "; ".join(problems) + ". Return the complete file, changing ONLY tokens inside the suspect lines, without adding or deleting lines or statements."},
                 ]
         return FixResult(candidate=None, guard_ok=False, guard_violation=guard_violation, raw_response=last_text, error=error, attempts=self.max_retries + 1, cache_key=key)
 

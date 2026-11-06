@@ -12,11 +12,18 @@ def _hash_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
+# Yang dikunci: testbench DAN modul referensi. Agent C membandingkan keluaran
+# kandidat dengan RefModule, jadi mengubah `_ref.sv` sama curangnya dengan
+# mengubah testbench (ditambahkan 5 Nov 2026; sebelumnya hanya `_test.sv`).
+PATTERNS = ("*_test.sv", "*_ref.sv")
+
+
 def _collect() -> dict:
     out = {}
-    for p in sorted(TB_DIR.glob("*_test.sv")):
-        out[p.name] = _hash_file(p)
-    return out
+    for pat in PATTERNS:
+        for p in sorted(TB_DIR.glob(pat)):
+            out[p.name] = _hash_file(p)
+    return dict(sorted(out.items()))
 
 
 def snapshot() -> dict:
@@ -47,7 +54,8 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "snapshot":
         data = snapshot()
-        print(f"snapshot ok: {len(data)} testbenches -> {HASH_FILE}")
+        n_tb = sum(k.endswith("_test.sv") for k in data)
+        print(f"snapshot ok: {len(data)} berkas ({n_tb} testbench + {len(data) - n_tb} referensi) -> {HASH_FILE}")
     elif cmd == "verify":
         changed = verify()
         if changed:

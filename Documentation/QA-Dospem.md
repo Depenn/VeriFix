@@ -88,10 +88,10 @@ akurasinya kemungkinan jauh lebih rendah. Titik lemahnya `cmp_flip` dan
 `op_swap` (0% Top-1 di data heldout).
 
 **14. Berapa tingkat keberhasilan perbaikannya?**
-Sejauh ini 13/13 PASS (3 pasangan awal + 10 pasangan acak), dengan spesifikasi
-asli dan hakim yang sudah diperbaiki. Itu masih sampel kecil.
-Angka resmi baru akan ada setelah GATE 2 (30 pasangan) dan eksperimen
-fase 8–9. Target realistis 30–50%.
+GATE 2 (30 pasangan): 29/30 PASS. Tapi sampelnya dari soal yang dipakai menyusun
+aturan Agent A, sehingga angka itu optimistis dan bukan akurasi resmi. GATE 2 hanya
+membuktikan pipeline bisa jalan sendiri dan hasilnya bisa diulang. Angka resmi datang
+dari eksperimen fase 8–9 pada soal heldout. Target realistis 30–50%.
 
 **15. Kenapa targetnya cuma 30–50%?**
 Di HDL-FixBench, sistem terbaik dunia (Claude Sonnet 4 + agent framework)
@@ -119,8 +119,11 @@ menulis file sendiri. Pipeline yang menulis kandidat, dan AI dijalankan di
 folder terpisah di luar repo.
 
 **17. Bagaimana kalau AI mengubah baris lain?**
-Line guard membandingkan kode lama dan baru (diff). Perubahan di luar
-baris curiga (toleransi ±1 baris) membuat jawabannya ditolak.
+Line guard membandingkan kode lama dan baru (diff). Jawaban ditolak kalau
+mengubah baris di luar daftar curiga (toleransi ±1 baris), menyisipkan atau
+menghapus baris, menambah statement, atau menambah lebih dari 3 token di satu baris.
+Aturan terakhir ditambahkan karena di GATE 2 AI menyisipkan `1'b1 ? ... :` sehingga
+baris bug jadi kode mati: simulator lulus, tapi bug-nya tidak diperbaiki.
 
 **18. Apa itu rollback, dan kenapa perlu?**
 Setiap kandidat diberi skor (PASS < mismatch sedikit < mismatch banyak <
@@ -163,11 +166,10 @@ Model gratis via CLI tidak deterministik. Feedback dari Agent C juga
 masih minim.
 
 **25. Apa langkah berikutnya?**
-Pertama, beres-beres: bangun ulang dataset dan perbaiki spesifikasi yang
-dikirim ke Agent B. Lalu GATE 2 (30 pasangan), eksperimen dengan vs tanpa
-Agent A, dan terakhir penulisan laporan.
+GATE 2 sudah lulus (6 Nov). Berikutnya eksperimen dengan vs tanpa Agent A pada
+soal heldout, lalu penulisan laporan.
 
 **26. Kalau ada waktu lebih, apa yang akan ditambah?**
 Uji Agent A pada bug yang tidak dibuat oleh mesin suntik. Perkaya feedback
-Agent C, misalnya nilai sinyal di titik mismatch pertama. Tambah eskalasi
-ke Agent A setelah 5 iterasi gagal. Bandingkan beberapa model gratis.
+Agent C, misalnya nilai sinyal di titik mismatch pertama. Bandingkan beberapa
+model gratis.

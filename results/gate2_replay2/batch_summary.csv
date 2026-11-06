@@ -1,0 +1,30 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
+Prob016_m2014_q4j__logic_invert__L8,logic_invert,8,PASS,ok,True,0,1,0,0.48,1,8,False,1,0
+Prob023_vector100r__op_swap__L9,op_swap,9,PASS,ok,True,0,1,0,0.56,3,9,False,1,0
+Prob026_alwaysblock1__op_swap__L9,op_swap,9,PASS,ok,True,0,1,0,0.42,1,9,False,1,0
+Prob033_ece241_2014_q1c__logic_invert__L10,logic_invert,10,PASS,ok,True,0,1,0,0.48,1,10,False,1,0
+Prob052_gates100__logic_invert__L9,logic_invert,9,PASS,ok,True,0,1,0,0.41,1,9,False,1,0
+Prob053_m2014_q4d__initial_value__L9,initial_value,9,PASS,ok,True,0,1,0,0.49,2,9,False,1,0
+Prob055_conditional__if_negate__L14,if_negate,14,PASS,ok,True,0,1,0,0.43,1,14,False,1,0
+Prob057_kmap2__logic_invert__L10,logic_invert,10,PASS,ok,True,0,1,0,0.44,1,10,False,1,0
+Prob061_2014_q4a__posedge_to_negedge__L11,posedge_to_negedge,11,PASS,ok,True,0,1,0,0.51,1,11,False,1,0
+Prob066_edgecapture__nonblocking_to_blocking__L12,nonblocking_to_blocking,12,PASS,ok,True,0,1,0,0.51,1,12,False,1,0
+Prob067_countslow__if_negate__L12,if_negate,12,PASS,ok,True,0,1,0,0.41,1,12,False,1,0
+Prob069_truthtable1__op_swap__L9,op_swap,9,PASS,ok,True,0,1,0,0.5,1,9,False,1,0
+Prob071_always_casez__width_truncate__L14,width_truncate,14,PASS,ok,True,0,1,0,0.46,1,14,False,1,0
+Prob072_thermostat__logic_invert__L14,logic_invert,14,PASS,ok,True,0,1,0,0.45,1,14,False,1,0
+Prob075_counter_2bc__if_negate__L13,if_negate,13,PASS,ok,True,0,1,0,0.52,1,13,False,1,0
+Prob076_always_case__case_value__L19,case_value,19,PASS,ok,True,0,1,0,0.46,1,19,False,1,0
+Prob087_gates__paren_drop__L18,paren_drop,18,PASS,ok,True,0,1,0,0.47,2,18,False,1,0
+Prob088_ece241_2014_q5b__logic_invert__L22,logic_invert,22,PASS,ok,True,0,1,0,0.46,1,22,False,1,0
+Prob089_ece241_2014_q5a__posedge_to_negedge__L11,posedge_to_negedge,11,PASS,ok,True,0,1,0,0.44,1,11,False,1,0
+Prob093_ece241_2014_q3__op_swap__L11,op_swap,11,PASS,ok,True,0,3,1,0.85,4,9 10,False,1,0
+Prob095_review2015_fsmshift__cmp_flip__L26,cmp_flip,26,PASS,ok,True,0,1,0,0.5,4,26,False,1,0
+Prob097_mux9to1v__sens_drop__L16,sens_drop,16,PASS,ok,True,0,1,0,0.45,1,16,False,1,0
+Prob112_always_case2__case_value__L15,case_value,15,PASS,ok,True,0,1,0,0.45,1,15 25,False,1,0
+Prob114_bugs_case__case_value__L23,case_value,23,PASS,ok,True,0,1,0,0.46,8,23,False,1,0
+Prob117_circuit9__if_negate__L9,if_negate,9,PASS,ok,True,0,1,0,0.42,1,9,False,1,0
+Prob122_kmap4__case_value__L18,case_value,18,PASS,ok,True,0,1,0,0.49,1,18,False,1,0
+Prob124_rule110__posedge_to_negedge__L9,posedge_to_negedge,9,PASS,ok,True,0,1,0,1.16,1,9,False,1,0
+Prob125_kmap3__case_value__L13,case_value,13,PASS,ok,True,0,1,0,0.46,2,13,False,1,0
+Prob127_lemmings1__cmp_flip__L28,cmp_flip,28,PASS,ok,True,0,1,0,0.54,5,28,False,1,0

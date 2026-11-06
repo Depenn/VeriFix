@@ -1,4 +1,5 @@
 import re
+import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +13,34 @@ from tools.parse_vcd import VCDParser
 # "Hint: Output 'x' has no mismatches." untuk output yang sehat walaupun
 # output lain salah (bug PASS palsu yang diperbaiki 2 Nov 2026).
 SUMMARY = re.compile(r"^Mismatches:\s*(\d+)\s+in\s+(\d+)\s+samples", re.M)
+
+# Petunjuk per-output dari testbench, mis.
+# "Hint: Output 'walk_right' has 40 mismatches. First mismatch occurred at time 1050."
+# Hanya dipakai sebagai FEEDBACK ke Agent B, tidak pernah untuk keputusan PASS.
+HINT = re.compile(r"^Hint: Output .*$", re.M)
+
+ICARUS_DIR = Path(r"C:\msys64\ucrt64\bin")
+TIMEOUT_COMPILE = 90
+TIMEOUT_SIM = 180
+
+
+def _tool(name: str) -> str:
+    """Path iverilog/vvp: dari PATH, kalau tidak ada pakai lokasi MSYS2 bawaan."""
+    found = shutil.which(name)
+    if found:
+        return found
+    local = ICARUS_DIR / f"{name}.exe"
+    return str(local) if local.exists() else name
+
+
+def _feedback(logtxt: str, mismatches: Optional[int], total: Optional[int], mismatch_time: Optional[int]) -> List[str]:
+    """Ringkasan hasil simulasi yang boleh dilihat Agent B (maks 10 baris)."""
+    out = [h.strip() for h in HINT.findall(logtxt) if "Total mismatched" not in h]
+    if mismatches is not None:
+        out.append(f"Mismatches: {mismatches} in {total} samples")
+    if mismatch_time is not None and not out:
+        out.append(f"mismatch detected at time #{mismatch_time}")
+    return out[:10]
 
 
 @dataclass
@@ -61,48 +90,60 @@ class Validator:
         run_dir.mkdir(parents=True, exist_ok=True)
 
         vvp_out = (run_dir / "sim.vvp").resolve()
+        vcd_local = run_dir / "wave.vcd"
         compile_log = run_dir / "iverilog.log"
-        cmd_compile = ["iverilog", "-g2012", "-o", str(vvp_out), str(tb_p), str(fixed_p)]
+        sim_log = run_dir / "vvp.log"
+        # Hapus artefak run sebelumnya: kalau run ini gagal sebelum menulis
+        # berkasnya, jangan sampai hasil kandidat lama yang terbaca.
+        for stale in (vvp_out, vcd_local, compile_log, sim_log):
+            if stale.exists():
+                stale.unlink()
+
+        cmd_compile = [_tool("iverilog"), "-g2012", "-o", str(vvp_out), str(tb_p), str(fixed_p)]
         if ref_p and fixed_p != ref_p:
             cmd_compile.append(str(ref_p))
-        cp = _run(cmd_compile, cwd=run_dir, timeout=90)
-        compile_log.write_text((cp.stdout or "") + ("\n---STDERR---\n" + (cp.stderr or "")), encoding="utf-8", errors="ignore")
-        if cp.returncode != 0:
-            return ValidationResult(status="FAIL", mismatch=True, reason="iverilog compile failed", compile_log=str(compile_log), log_path=str(compile_log))
+        try:
+            cp = _run(cmd_compile, cwd=run_dir, timeout=TIMEOUT_COMPILE)
+        except subprocess.TimeoutExpired:
+            return ValidationResult(status="FAIL", mismatch=True, reason="compile timeout", trace_lines=[f"iverilog timed out after {TIMEOUT_COMPILE}s"])
+        compile_txt = (cp.stdout or "") + ("\n---STDERR---\n" + (cp.stderr or ""))
+        compile_log.write_text(compile_txt, encoding="utf-8", errors="ignore")
+        if cp.returncode != 0 or not vvp_out.exists():
+            errs = [l.strip() for l in ((cp.stdout or "") + "\n" + (cp.stderr or "")).splitlines() if l.strip()]
+            # path absolut tidak berguna untuk model; cukup nama berkas
+            errs = [re.sub(r"^(?:[A-Za-z]:)?(?:[^\s:\\/]*[\\/])+", "", e) for e in errs]
+            trace = ["compile error (iverilog):"] + errs[:9]
+            return ValidationResult(status="FAIL", mismatch=True, reason="iverilog compile failed", trace_lines=trace, compile_log=str(compile_log), log_path=str(compile_log))
 
-        vcd_local = run_dir / "wave.vcd"
-        sim_log = run_dir / "vvp.log"
-        sp = _run(["vvp", str(vvp_out)], cwd=run_dir, timeout=180)
-        sim_log.write_text((sp.stdout or "") + ("\n---STDERR---\n" + (sp.stderr or "")), encoding="utf-8", errors="ignore")
-        if not vcd_local.exists():
-            return ValidationResult(status="FAIL", mismatch=True, reason="VCD not produced", compile_log=str(compile_log), sim_log=str(sim_log), log_path=str(sim_log))
-
-        vp = VCDParser().parse(vcd_local)
+        try:
+            sp = _run([_tool("vvp"), str(vvp_out)], cwd=run_dir, timeout=TIMEOUT_SIM)
+        except subprocess.TimeoutExpired:
+            # mis. loop kombinasional dari kandidat AI: simulasi tak pernah selesai
+            return ValidationResult(status="FAIL", mismatch=True, reason="simulation timeout", trace_lines=[f"simulation did not finish within {TIMEOUT_SIM}s (possible combinational loop or missing clock edge)"], compile_log=str(compile_log))
         logtxt = (sp.stdout or "") + "\n" + (sp.stderr or "")
+        sim_log.write_text((sp.stdout or "") + ("\n---STDERR---\n" + (sp.stderr or "")), encoding="utf-8", errors="ignore")
 
-        mismatch_time = vp.find_first_mismatch_time()
+        # Mg6: jumlah mismatch (log testbench) + titik divergensi pertama,
+        # dipakai Orchestrator untuk scoring / rollback.
+        mismatches = total = None
+        mm = SUMMARY.search(logtxt)
+        if mm:
+            mismatches, total = int(mm.group(1)), int(mm.group(2))
+
+        vp = VCDParser().parse(vcd_local) if vcd_local.exists() else None
+        mismatch_time = vp.find_first_mismatch_time() if vp else None
         if mismatch_time is None:
             m = re.search(r"First mismatch occurred at time (\d+)", logtxt)
             if m:
                 mismatch_time = int(m.group(1))
-
-        # Mg6: jumlah mismatch (log testbench) + titik divergensi pertama,
-        # dipakai Orchestrator untuk scoring / rollback.
-        mismatches = None
-        mm = SUMMARY.search(logtxt)
-        if mm:
-            mismatches = int(mm.group(1))
+        common = dict(vcd_path=str(vcd_local) if vp else None, log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log))
 
         if mismatches == 0:
-            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time, trace_lines=[], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="ok", mismatches=0)
-
-        if mismatch_time is not None:
-            trace = [f"mismatch detected at time #{mismatch_time}"][:10]
-            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time)
+            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time if vp else None, trace_lines=[], reason="ok", mismatches=0, **common)
 
         if mismatches is not None:
-            trace = ["simulation indicates mismatch (log)"][:10]
-            return ValidationResult(status="FAIL", mismatch=True, trace_lines=trace, vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="log-mismatch", mismatches=mismatches)
+            trace = _feedback(logtxt, mismatches, total, mismatch_time)
+            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time, **common)
 
         # Tidak ada baris ringkasan = testbench tidak selesai normal. Bukan bukti lolos.
-        return ValidationResult(status="FAIL", mismatch=True, trace_lines=["testbench produced no 'Mismatches: N in M samples' summary"], vcd_path=str(vcd_local), log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log), reason="no-summary", mismatches=mismatches)
+        return ValidationResult(status="FAIL", mismatch=True, trace_lines=["testbench produced no 'Mismatches: N in M samples' summary"], reason="no-summary", mismatches=None, **common)

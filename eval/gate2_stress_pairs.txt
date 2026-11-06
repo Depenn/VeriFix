@@ -1,0 +1,6 @@
+# Sampel stres GATE 2: baris bug di luar jangkauan guard pada ronde 1.
+# Menguji rollback + riwayat + eskalasi. Jangan digabung dengan sampel utama.
+Prob069_truthtable1__op_swap__L11
+Prob069_truthtable1__op_swap__L12
+Prob124_rule110__op_swap__L14
+Prob124_rule110__op_swap__L15

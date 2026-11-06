@@ -1,0 +1,64 @@
+{
+  "key": "Prob089_ece241_2014_q5a__posedge_to_negedge__L11",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 198,
+      "first_divergence": 10,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob089_ece241_2014_q5a__posedge_to_negedge__L11\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": true,
+      "changed_lines": [
+        11
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob089_ece241_2014_q5a__posedge_to_negedge__L11\\iter01.v",
+      "suspects": [
+        11,
+        16,
+        17,
+        18,
+        23,
+        12,
+        15
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 0,
+  "rollbacks": 0,
+  "elapsed_seconds": 0.44,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\gate2_replay2\\Prob089_ece241_2014_q5a__posedge_to_negedge__L11\\iter01.v",
+  "best_changed_lines": [
+    11
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0
+}

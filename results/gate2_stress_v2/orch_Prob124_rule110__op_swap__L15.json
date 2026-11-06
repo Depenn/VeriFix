@@ -1,0 +1,108 @@
+{
+  "key": "Prob124_rule110__op_swap__L15",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 6220,
+      "first_divergence": 35,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_stress_v2\\Prob124_rule110__op_swap__L15\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "opencode run timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        9,
+        10
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "opencode run timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        9,
+        10
+      ],
+      "round": 1
+    },
+    {
+      "iter": 3,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        14,
+        15,
+        16
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\gate2_stress_v2\\Prob124_rule110__op_swap__L15\\iter03.v",
+      "suspects": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "round": 2
+    }
+  ],
+  "api_calls": 3,
+  "rollbacks": 0,
+  "elapsed_seconds": 708.26,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\gate2_stress_v2\\Prob124_rule110__op_swap__L15\\iter03.v",
+  "best_changed_lines": [
+    14,
+    15,
+    16
+  ],
+  "escalated": true,
+  "pass_round": 2,
+  "infra_errors": 2
+}

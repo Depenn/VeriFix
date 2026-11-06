@@ -48,6 +48,24 @@ def test_missing_spec_raises_instead_of_falling_back():
         load_spec("Prob999_tidak_ada")
 
 
+def test_no_script_feeds_bug_description_as_spec():
+    """Regresi 5 Nov 2026: `scripts/compare_backends.py` masih mengirim
+    `description` ke Agent B walau `run_pipeline.py` sudah diperbaiki.
+    Satu-satunya pengecualian: `leak_ablation.py`, yang SENGAJA membuat
+    kondisi bocor untuk eksperimen pembanding."""
+    import re
+
+    pat = re.compile(r"spec\s*=\s*[^\n]*[\"'](description|detail)[\"']")
+    offenders = []
+    for p in list((ROOT / "src").glob("*.py")) + list((ROOT / "scripts").glob("*.py")):
+        if p.name == "leak_ablation.py":
+            continue
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            if pat.search(line):
+                offenders.append(f"{p.name}:{n}: {line.strip()}")
+    assert not offenders, offenders
+
+
 def test_run_pipeline_passes_real_spec():
     spec_ = importlib.util.spec_from_file_location("run_pipeline", ROOT / "scripts" / "run_pipeline.py")
     mod = importlib.util.module_from_spec(spec_)

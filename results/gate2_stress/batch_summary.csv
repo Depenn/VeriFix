@@ -1,0 +1,4 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
+Prob069_truthtable1__op_swap__L11,op_swap,11,PASS,ok,True,1,1,0,277.05,0,9,False,1,0
+Prob069_truthtable1__op_swap__L12,op_swap,12,PASS,ok,True,1,1,0,288.9,0,9,False,1,0
+Prob124_rule110__op_swap__L14,op_swap,14,LIMIT,api_unavailable,False,4,3,0,1149.68,0,,False,,3

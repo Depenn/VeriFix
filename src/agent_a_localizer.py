@@ -1,7 +1,7 @@
 """Agent A - The Localizer.
 
 Menunjuk baris yang mencurigakan mengandung bug, **tanpa AI**. Aturan
-berbasis regex + AST-ringan dari struktur blok `always`/`case`.
+berbasis regex + pelacakan blok `begin`/`end` (bukan AST, tanpa pyverilog).
 
 Keluaran: daftar `Suspect` dengan nomor baris, aturan, dan skor
 kepercayaan. Diurutkan dari yang paling mencurigakan. Semakin spesifik
@@ -177,7 +177,17 @@ class Localizer:
         text = p.read_text(errors="ignore")
         return self.localize_text(text)
 
-    def localize_text(self, text: str) -> List[Suspect]:
+    def localize_text(self, text: str, unique_lines: bool = True) -> List[Suspect]:
+        """Daftar baris curiga, maksimal `topk`, urut dari skor tertinggi.
+
+        `unique_lines=True` (default): satu baris hanya muncul sekali, memakai
+        aturan dengan skor tertinggi; aturan lain yang juga cocok dicatat di
+        `reason`. Sebelum 5 Nov 2026 satu baris bisa memakan 2-3 slot (mis.
+        NEG_RHS + ASSIGN untuk baris yang sama), sehingga "top-10" berisi
+        kurang dari 10 baris berbeda. Ini perbaikan format keluaran, bukan
+        perubahan aturan/skor. `unique_lines=False` hanya untuk evaluasi
+        varian "tanpa aturan khusus-operator" (eval/localizer_eval.py).
+        """
         lines = text.splitlines()
         res: List[Suspect] = []
 
@@ -285,7 +295,58 @@ class Localizer:
                 best[k] = x
         outl = list(best.values())
         outl.sort(key=lambda x: (-x.confidence, x.line, x.rule))
+        if unique_lines:
+            outl = unique_by_line(outl)
         return outl[: self.topk]
+
+    def localize_wide(self, text: str) -> List[Suspect]:
+        """Daftar untuk eskalasi: semua baris yang cocok aturan, lalu sisa baris kode.
+
+        Dipakai Orchestrator setelah satu ronde Agent B gagal. Agent A
+        deterministik, jadi mengulang `localize_text` pada kode yang sama akan
+        menghasilkan daftar yang sama; yang bisa dilakukan hanya memperlebar.
+        Aturan dan skor tidak berubah, jadi ini tidak melanggar pembekuan.
+        """
+        ranked = Localizer(topk=len(text.splitlines()) * 20 + 1).localize_text(text)
+        seen = {s.line for s in ranked}
+        rest = [
+            Suspect(line=n, reason="baris kode lain (eskalasi)", confidence=0.1, rule="WIDE")
+            for n in body_code_lines(text)
+            if n not in seen
+        ]
+        return ranked + rest
+
+
+_NON_CODE_LINE = re.compile(r"^\s*(//.*)?$|^\s*(end|endcase|endmodule|begin|else)\b\s*(//.*)?$")
+
+
+def body_code_lines(text: str) -> List[int]:
+    """Nomor baris kode di badan modul (setelah daftar port)."""
+    lines = text.splitlines()
+    start = 0
+    for i, l in enumerate(lines):
+        if re.search(r"\)\s*;", l):
+            start = i + 1
+            break
+    return [i + 1 for i in range(start, len(lines)) if not _NON_CODE_LINE.match(lines[i])]
+
+
+def unique_by_line(ranked: List[Suspect]) -> List[Suspect]:
+    """Pertahankan entri pertama (skor tertinggi) per baris, urutan tetap."""
+    first: dict = {}
+    extra: dict = {}
+    for s in ranked:
+        if s.line not in first:
+            first[s.line] = s
+        else:
+            extra.setdefault(s.line, []).append(s.rule)
+    out = []
+    for ln, s in first.items():
+        if ln in extra:
+            s = Suspect(line=s.line, signal=s.signal, reason=f"{s.reason} (juga cocok: {', '.join(extra[ln])})",
+                        confidence=s.confidence, rule=s.rule, evidence=s.evidence)
+        out.append(s)
+    return out
 
 
 def main():

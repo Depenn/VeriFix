@@ -1,0 +1,60 @@
+{
+  "key": "Prob052_gates100__logic_invert__L9",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 433,
+      "first_divergence": 5,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob052_gates100__logic_invert__L9\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": true,
+      "changed_lines": [
+        9
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob052_gates100__logic_invert__L9\\iter01.v",
+      "suspects": [
+        9,
+        10,
+        11
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 0,
+  "rollbacks": 0,
+  "elapsed_seconds": 0.41,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\gate2_replay2\\Prob052_gates100__logic_invert__L9\\iter01.v",
+  "best_changed_lines": [
+    9
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0
+}

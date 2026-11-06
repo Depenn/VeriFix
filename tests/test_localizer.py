@@ -87,6 +87,19 @@ def test_negated_rhs_in_assign_flagged():
     assert "NEG_RHS" in rules_at(top, 2)
 
 
+def test_each_line_appears_once():
+    """Regresi 5 Nov 2026: baris yang cocok banyak aturan (NEG_RHS + ASSIGN)
+    dulu memakan beberapa slot top-k."""
+    code = "module m(input a, b, output y, z);\n  assign y = ~(a);\n  assign z = a & b;\nendmodule\n"
+    top = Localizer().localize_text(code)
+    lines = [s.line for s in top]
+    assert len(lines) == len(set(lines))
+    assert top[0].line == 2 and top[0].rule == "NEG_RHS"
+    assert "ASSIGN" in top[0].reason  # aturan lain tetap tercatat
+    raw = Localizer().localize_text(code, unique_lines=False)
+    assert len([s for s in raw if s.line == 2]) >= 2
+
+
 def test_sorted_by_confidence_desc():
     code = "module m(input a, output y);\n  assign y = ~(a);\nendmodule\n"
     top = Localizer().localize_text(code)
@@ -111,3 +124,34 @@ def test_dataset_localization_regression():
     n = len(files)
     assert found / n >= 0.95, f"found rate drop: {found}/{n}"
     assert top1 / n >= 0.60, f"top-1 drop: {top1}/{n}"
+
+
+# --- Fase 7: daftar lebar untuk eskalasi -----------------------------------
+
+ALL_PAIRS = sorted(DATA.glob("*.json"))
+
+
+def test_wide_list_starts_with_the_frozen_top10_and_has_unique_lines():
+    import json
+
+    loc = Localizer()
+    for p in ALL_PAIRS[::37]:
+        code = json.loads(p.read_text(encoding="utf-8"))["buggy"]
+        top = [s.line for s in loc.localize_text(code)]
+        wide = [s.line for s in loc.localize_wide(code)]
+        assert wide[: len(top)] == top, p.name
+        assert len(wide) == len(set(wide)), p.name
+
+
+def test_wide_list_reaches_every_bug_line():
+    """Kalau ada baris bug di luar daftar lebar, eskalasi percuma untuk pasangan itu."""
+    import json
+
+    loc = Localizer()
+    missed = []
+    for p in ALL_PAIRS:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        lines = {s.line for s in loc.localize_wide(d["buggy"])}
+        if not any(abs(d["bug_line"] - x) <= 1 for x in lines):
+            missed.append(p.stem)
+    assert missed == []

@@ -1,0 +1,113 @@
+{
+  "key": "Prob093_ece241_2014_q3__op_swap__L11",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 38,
+      "first_divergence": 25,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob093_ece241_2014_q3__op_swap__L11\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": true,
+      "changed_lines": [
+        10,
+        11
+      ],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 38,
+      "first_divergence": 35,
+      "accepted": true,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob093_ece241_2014_q3__op_swap__L11\\iter01.v",
+      "suspects": [
+        10,
+        8,
+        9,
+        11
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": true,
+      "changed_lines": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 38,
+      "first_divergence": 35,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob093_ece241_2014_q3__op_swap__L11\\iter02.v",
+      "suspects": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "round": 1
+    },
+    {
+      "iter": 3,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": true,
+      "changed_lines": [
+        9,
+        10
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": false,
+      "candidate_path": "work\\gate2_replay2\\Prob093_ece241_2014_q3__op_swap__L11\\iter03.v",
+      "suspects": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 0,
+  "rollbacks": 1,
+  "elapsed_seconds": 0.85,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\gate2_replay2\\Prob093_ece241_2014_q3__op_swap__L11\\iter03.v",
+  "best_changed_lines": [
+    9,
+    10
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0
+}

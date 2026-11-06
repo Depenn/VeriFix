@@ -1,0 +1,47 @@
+GATE 2
+============================================================
+[LULUS] G1 jalan sendiri: selesai 30/30; hilang=[]; bermasalah=[]
+[LULUS] G2 anti-curang: TAMPERED=0; berkas berubah=0
+[LULUS] G3 batas keras: melanggar=[]; api maks=4; waktu maks=1091.82s
+[LULUS] G4 simulasi ulang: 29/29 kandidat PASS tetap PASS; gagal=[]
+[LULUS] G5 replay: 29/29 PASS terulang dengan 0 panggilan AI; gagal=[]
+KEPUTUSAN: GATE 2 LULUS
+
+Hasil (bukan syarat gate; split dev, optimistis, jangan dikutip sebagai akurasi)
+------------------------------------------------------------
+PASS total   : 29/30 (96.7%), selang 95% 83.3%-99.4%
+PASS ronde 1 : 29/30 (murni top-10 Agent A)
+
+Per operator:
+  case_value                 5/6
+  cmp_flip                   2/2
+  if_negate                  4/4
+  initial_value              1/1
+  logic_invert               6/6
+  nonblocking_to_blocking    1/1
+  op_swap                    4/4
+  paren_drop                 1/1
+  posedge_to_negedge         3/3
+  sens_drop                  1/1
+  width_truncate             1/1
+
+Per peringkat baris bug di Agent A:
+  1                          21/22
+  2-3                        4/4
+  4-10                       4/4
+
+Biaya:
+  iterasi      : total 35, median 1.0, maks 4; lulus di iterasi 1: 28
+  panggilan AI : total 36, maks 4
+  rollback     : total 2, pada 2 pasangan
+  eskalasi     : 0 pasangan
+  gangguan AI  : 3 kali
+  waktu/pasang : median 22.6s, maks 1091.8s, total 48.9 menit; <60s: 23/30
+
+Mutu patch (kandidat PASS vs kode rusak asli):
+  sama persis dengan kunci jawaban : 24/29
+  menyentuh baris bug              : 29/29
+  mengubah 1 baris saja            : 28/29
+
+Tidak PASS:
+  Prob116_m2014_q3__case_value__L23: LIMIT (max_seconds), api=3, rank=1

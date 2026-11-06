@@ -1,0 +1,7 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines
+Prob012_xnorgate__logic_invert__L8,logic_invert,8,PASS,ok,True,1,1,0,5.65,1,8
+Prob028_m2014_q4a__if_negate__L9,if_negate,9,PASS,ok,True,1,1,0,2.88,1,9
+Prob010_mt2015_q4a__op_swap__L8,op_swap,8,PASS,ok,True,1,1,0,3.19,1,8
+Prob150_review2015_fsmonehot__op_swap__L23,op_swap,23,PASS,ok,True,1,1,0,4.82,5,23
+Prob142_lemmings2__cmp_flip__L33,cmp_flip,33,PASS,ok,True,1,1,0,7.2,6,33
+Prob144_conwaylife__op_swap__L25,op_swap,25,PASS,ok,True,1,1,0,148.16,0,25

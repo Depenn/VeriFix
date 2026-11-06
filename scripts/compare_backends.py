@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 from src.agent_a_localizer import Localizer  # noqa: E402
 from src.agent_b_fixer import Fixer  # noqa: E402
 from src.agent_c_validator import Validator  # noqa: E402
+from src.spec import load_spec  # noqa: E402
 
 DEFAULT_PAIR = "Prob012_xnorgate__logic_invert__L8"
 
@@ -48,7 +49,7 @@ def run_pair(pair: str, backend: str, out_dir: Path) -> dict:
 
     fixer = Fixer(results_dir=str(out_dir), backend=backend)
     t0 = time.time()
-    r1 = fixer.fix(buggy, suspects, spec=data.get("description", ""))
+    r1 = fixer.fix(buggy, suspects, spec=load_spec(data["problem"]))
     dt = time.time() - t0
 
     rec = {
@@ -79,7 +80,7 @@ def run_pair(pair: str, backend: str, out_dir: Path) -> dict:
         rec["trace"] = res.trace_lines
 
         # replay: panggilan kedua harus kena cache (0 kuota)
-        r2 = fixer.fix(buggy, suspects, spec=data.get("description", ""))
+        r2 = fixer.fix(buggy, suspects, spec=load_spec(data["problem"]))
         rec["replay_cached"] = r2.cached
 
     return rec

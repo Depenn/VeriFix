@@ -1,0 +1,30 @@
+GATE 2 - sampel stres (bukan penentu gate)
+============================================================
+[LULUS] G1 jalan sendiri: selesai 4/4; hilang=[]; bermasalah=[]
+[LULUS] G2 anti-curang: TAMPERED=0; berkas berubah=0
+[LULUS] G3 batas keras: melanggar=[]; api maks=4; waktu maks=767.17s
+[LULUS] G4 simulasi ulang: 4/4 kandidat PASS tetap PASS; gagal=[]
+
+Hasil (bukan syarat gate; split dev, optimistis, jangan dikutip sebagai akurasi)
+------------------------------------------------------------
+PASS total   : 4/4 (100.0%), selang 95% 51.0%-100.0%
+PASS ronde 1 : 0/4 (murni top-10 Agent A)
+
+Per operator:
+  op_swap                    4/4
+
+Per peringkat baris bug di Agent A:
+  tidak ada di top-10        4/4
+
+Biaya:
+  iterasi      : total 13, median 3.0, maks 4; lulus di iterasi 1: 0
+  panggilan AI : total 15, maks 4
+  rollback     : total 1, pada 1 pasangan
+  eskalasi     : 4 pasangan
+  gangguan AI  : 6 kali
+  waktu/pasang : median 661.7s, maks 767.2s, total 44.7 menit; <60s: 0/4
+
+Mutu patch (kandidat PASS vs kode rusak asli):
+  sama persis dengan kunci jawaban : 3/4
+  menyentuh baris bug              : 4/4
+  mengubah 1 baris saja            : 3/4

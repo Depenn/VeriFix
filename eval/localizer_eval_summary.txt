@@ -2,10 +2,10 @@ dataset          : D:\My\_Academic\College\VERIFIX\VeriFix\data\injected
 pasangan bug     : 737
 top-k            : 10
 
-found (top-10)   : 703/737  (95.4%)
+found (top-10)   : 704/737  (95.5%)
 top-1            : 453/737  (61.5%)
-top-3            : 611/737  (82.9%)
-MRR              : 0.737
+top-3            : 619/737  (84.0%)
+MRR              : 0.738
 
 per operator (found top-k | top-1 | top-3 | MRR):
   case_value                 n=137  found=136  top1=70   top3=128  mrr=0.730
@@ -14,14 +14,14 @@ per operator (found top-k | top-1 | top-3 | MRR):
   initial_value              n=3    found=3    top1=0    top3=3    mrr=0.500
   logic_invert               n=169  found=169  top1=153  top3=169  mrr=0.941
   nonblocking_to_blocking    n=7    found=7    top1=4    top3=7    mrr=0.762
-  op_swap                    n=94   found=72   top1=24   top3=47   mrr=0.413
+  op_swap                    n=94   found=73   top1=24   top3=55   mrr=0.426
   paren_drop                 n=4    found=4    top1=3    top3=4    mrr=0.875
   posedge_to_negedge         n=75   found=75   top1=58   top3=72   mrr=0.865
   sens_drop                  n=4    found=4    top1=4    top3=4    mrr=1.000
   width_truncate             n=17   found=17   top1=14   top3=17   mrr=0.912
 
 per split (dev = Prob001-127 dipakai menyusun aturan; heldout = sisanya):
-  Agent A [dev]                      n=465  top1= 68.8%  top3= 89.5%  mrr=0.805
+  Agent A [dev]                      n=465  top1= 68.8%  top3= 91.2%  mrr=0.807
   tanpa aturan khusus-operator [dev] n=465  top1= 30.3%  top3= 61.3%  mrr=0.465
   baseline acak [dev]                n=465  top1= 27.0%  top3= 54.3%  mrr=0.458
   Agent A [heldout]                  n=272  top1= 48.9%  top3= 71.7%  mrr=0.620
@@ -34,7 +34,7 @@ heldout per operator (top-1 | top-3):
   if_negate                  n=68   top1=53   top3=68   mrr=0.870
   logic_invert               n=54   top1=43   top3=54   mrr=0.867
   nonblocking_to_blocking    n=4    top1=1    top3=4    mrr=0.583
-  op_swap                    n=25   top1=0    top3=3    mrr=0.086
+  op_swap                    n=25   top1=0    top3=3    mrr=0.090
   posedge_to_negedge         n=26   top1=16   top3=24   mrr=0.763
   width_truncate             n=5    top1=5    top3=5    mrr=1.000
 

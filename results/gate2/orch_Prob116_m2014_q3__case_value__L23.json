@@ -1,0 +1,122 @@
+{
+  "key": "Prob116_m2014_q3__case_value__L23",
+  "status": "LIMIT",
+  "reason": "max_seconds",
+  "passed": false,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 4,
+      "first_divergence": 120,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2\\Prob116_m2014_q3__case_value__L23\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        10,
+        14,
+        16,
+        24
+      ],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 9,
+      "first_divergence": 100,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "work\\gate2\\Prob116_m2014_q3__case_value__L23\\iter01.v",
+      "suspects": [
+        23,
+        24,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "opencode run timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        23,
+        24,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "round": 1
+    },
+    {
+      "iter": 3,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "opencode run timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        23,
+        24,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 3,
+  "rollbacks": 1,
+  "elapsed_seconds": 1091.82,
+  "tokens": {
+    "prompt": 9318,
+    "completion": 634
+  },
+  "best_candidate_path": "work\\gate2\\Prob116_m2014_q3__case_value__L23\\baseline_buggy.v",
+  "best_changed_lines": [],
+  "escalated": false,
+  "pass_round": null,
+  "infra_errors": 2
+}

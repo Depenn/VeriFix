@@ -77,10 +77,11 @@ diucapkan** (catatan pembicara).
 ### 12. Hasil setelah perbaikan
 - **Slide:**
   - Agent A (heldout): Top-1 48,9% · Top-3 71,7%
-  - Pipeline: 13/13 PASS dengan spec asli + hakim yang benar (3 pasangan Minggu 6 + 10 pasangan acak), sampel kecil
-  - Test otomatis: 24 → **767** lulus
-- **Ucapkan:** Ini angka yang sekarang bisa kami pertanggungjawabkan. Sampel
-  perbaikan masih kecil. Angka resmi dari GATE 2 dan eksperimen fase 8–9.
+  - GATE 2: **lulus**. Pipeline jalan sendiri di 30 pasangan, 29/30 PASS (split dev, optimistis)
+  - Test otomatis: 24 → **844** lulus
+- **Ucapkan:** GATE 2 membuktikan sistemnya jalan sendiri dan hasilnya bisa diulang.
+  Angka 29/30 bukan akurasi, karena soalnya dipakai saat menyusun Agent A. Angka resmi
+  dari eksperimen fase 8–9 pada soal heldout.
 
 ### 13. Keterbatasan
 - **Slide:** bug sintetis (12 jenis) · modul kecil · Agent A belum diuji pada jenis bug baru · model gratis tidak deterministik

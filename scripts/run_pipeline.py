@@ -100,6 +100,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=str(ROOT / "results"))
     ap.add_argument("--work", default=str(ROOT / "work" / "orch"))
+    ap.add_argument("--no-agent-a", action="store_true", help="fase 9: semua baris kode jadi baris curiga, satu ronde")
     args = ap.parse_args()
 
     all_pairs = sorted(p.name[:-5] for p in (ROOT / "data" / "injected").glob("*.json"))
@@ -116,7 +117,7 @@ def main() -> None:
 
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
-    orch = Orchestrator(results_dir=str(out_dir), work_dir=args.work)
+    orch = Orchestrator(results_dir=str(out_dir), work_dir=args.work, **({"use_localizer": False} if args.no_agent_a else {}))
 
     csv_path = out_dir / "batch_summary.csv"
     rows = load_done_rows(csv_path) if args.resume else []
@@ -150,7 +151,8 @@ def main() -> None:
             "iterations": len(rec["iterations"]) - 1,  # tanpa baseline
             "rollbacks": rec["rollbacks"],
             "elapsed": rec["elapsed_seconds"],
-            "bug_rank_A": (sus.index(bl) + 1) if bl in sus else 0,
+            # Tanpa Agent A daftarnya urut nomor baris, jadi "peringkat" tidak bermakna.
+            "bug_rank_A": "" if args.no_agent_a else ((sus.index(bl) + 1) if bl in sus else 0),
             "changed_lines": " ".join(str(x) for x in rec.get("best_changed_lines") or []),
             "escalated": rec.get("escalated", False),
             "pass_round": rec.get("pass_round") or "",

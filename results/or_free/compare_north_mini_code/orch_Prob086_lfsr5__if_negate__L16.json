@@ -1,0 +1,85 @@
+{
+  "key": "Prob086_lfsr5__if_negate__L16",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 4306,
+      "first_divergence": 5,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\or_free\\compare_north_mini_code\\Prob086_lfsr5__if_negate__L16\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "line guard rejected: line 12: adds too much new logic on this line; fix the wrong token instead of bypassing other lines",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        16,
+        9,
+        15,
+        12
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        9,
+        16
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\or_free\\compare_north_mini_code\\Prob086_lfsr5__if_negate__L16\\iter02.v",
+      "suspects": [
+        16,
+        9,
+        15,
+        12
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 3,
+  "rollbacks": 0,
+  "elapsed_seconds": 686.23,
+  "tokens": {
+    "prompt": 1142,
+    "completion": 63115
+  },
+  "best_candidate_path": "work\\or_free\\compare_north_mini_code\\Prob086_lfsr5__if_negate__L16\\iter02.v",
+  "best_changed_lines": [
+    9,
+    16
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

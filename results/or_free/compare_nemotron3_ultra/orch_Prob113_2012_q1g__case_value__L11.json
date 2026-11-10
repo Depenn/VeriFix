@@ -1,0 +1,95 @@
+{
+  "key": "Prob113_2012_q1g__case_value__L11",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 5,
+      "first_divergence": 40,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob113_2012_q1g__case_value__L11\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "line guard rejected: line 10: adds 1 new line(s) of code; line 15: deletes a line of code",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        11,
+        12,
+        9,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        12
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob113_2012_q1g__case_value__L11\\iter02.v",
+      "suspects": [
+        11,
+        12,
+        9,
+        10,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 4,
+  "rollbacks": 0,
+  "elapsed_seconds": 746.61,
+  "tokens": {
+    "prompt": 3018,
+    "completion": 8825
+  },
+  "best_candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob113_2012_q1g__case_value__L11\\iter02.v",
+  "best_changed_lines": [
+    12
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

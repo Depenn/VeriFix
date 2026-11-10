@@ -1,0 +1,65 @@
+{
+  "key": "Prob139_2013_q2bfsm__logic_invert__L34",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 1001,
+      "first_divergence": 5,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\phase8\\Prob139_2013_q2bfsm__logic_invert__L34\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        34
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\phase8\\Prob139_2013_q2bfsm__logic_invert__L34\\iter01.v",
+      "suspects": [
+        34,
+        14,
+        15,
+        16,
+        35,
+        19,
+        20
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 1,
+  "rollbacks": 0,
+  "elapsed_seconds": 31.91,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\phase8\\Prob139_2013_q2bfsm__logic_invert__L34\\iter01.v",
+  "best_changed_lines": [
+    34
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

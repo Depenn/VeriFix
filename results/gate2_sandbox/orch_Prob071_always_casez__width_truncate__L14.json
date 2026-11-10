@@ -1,0 +1,68 @@
+{
+  "key": "Prob071_always_casez__width_truncate__L14",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 12,
+      "first_divergence": 55,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_sandbox\\Prob071_always_casez__width_truncate__L14\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        14
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\gate2_sandbox\\Prob071_always_casez__width_truncate__L14\\iter01.v",
+      "suspects": [
+        14,
+        10,
+        11,
+        12,
+        13,
+        15,
+        16,
+        17,
+        7,
+        8
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 1,
+  "rollbacks": 0,
+  "elapsed_seconds": 39.0,
+  "tokens": {
+    "prompt": 4128,
+    "completion": 191
+  },
+  "best_candidate_path": "work\\gate2_sandbox\\Prob071_always_casez__width_truncate__L14\\iter01.v",
+  "best_changed_lines": [
+    14
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

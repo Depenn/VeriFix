@@ -18,6 +18,8 @@ Loop perbaikan otomatis per pasangan bug (iterative repair):
 
 Batas keras (env): ORCH_MAX_ITERS (5, per ronde), ORCH_MAX_SECONDS (900, total),
 ORCH_MAX_API_CALLS (15, total). ORCH_ESCALATE=0 mematikan ronde 2.
+ORCH_USE_LOCALIZER=0 (fase 9): Agent A tidak dipakai, semua baris kode jadi baris
+curiga dengan urutan nomor baris, satu ronde.
 
 Setiap pasangan direkam ke `results/orch_<key>.json`; kandidat tiap iterasi
 dan log disimpan di `work/orch/<key>/`.
@@ -33,7 +35,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable, List, Optional
 
-from src.agent_a_localizer import Localizer
+from src.agent_a_localizer import Localizer, body_code_lines
 from src.agent_b_fixer import Fixer
 from src.agent_c_validator import Validator
 
@@ -137,6 +139,7 @@ class Orchestrator:
         validator: Optional[Validator] = None,
         tb_checker: Optional[Callable[[], List[str]]] = None,
         escalate: Optional[bool] = None,
+        use_localizer: Optional[bool] = None,
     ):
         self.results_dir = Path(results_dir)
         self.results_dir.mkdir(parents=True, exist_ok=True)
@@ -145,8 +148,9 @@ class Orchestrator:
         self.max_iters = int(max_iters if max_iters is not None else os.environ.get("ORCH_MAX_ITERS", "5"))
         self.max_seconds = int(max_seconds if max_seconds is not None else os.environ.get("ORCH_MAX_SECONDS", "900"))
         self.max_api_calls = int(max_api_calls if max_api_calls is not None else os.environ.get("ORCH_MAX_API_CALLS", "15"))
-        self.escalate = escalate if escalate is not None else os.environ.get("ORCH_ESCALATE", "1") != "0"
-        self.fixer_factory = fixer_factory or (lambda: Fixer(results_dir=str(self.results_dir)))
+        self.use_localizer = use_localizer if use_localizer is not None else os.environ.get("ORCH_USE_LOCALIZER", "1") != "0"
+        self.escalate = self.use_localizer and (escalate if escalate is not None else os.environ.get("ORCH_ESCALATE", "1") != "0")
+        self.fixer_factory = fixer_factory or (lambda: Fixer(results_dir=str(self.results_dir), neutral_suspects=not self.use_localizer))
         self.localizer = localizer or Localizer()
         self.validator = validator or Validator(workdir=self.work_dir / "_validator")
         self.tb_checker = tb_checker or _default_tb_checker
@@ -179,6 +183,7 @@ class Orchestrator:
             "escalated": False,
             "pass_round": None,  # ronde tempat PASS tercapai; 1 = murni top-10 Agent A
             "infra_errors": 0,
+            "use_localizer": self.use_localizer,
         }
         payload.update(extra)
         return self._record(key, payload)
@@ -285,14 +290,17 @@ class Orchestrator:
                 log(f"[eskalasi] {self.max_iters} iterasi gagal -> ronde 2 dengan semua baris kode")
 
             # --- Agent A: lokalisasi kode saat ini ---------------------------
-            if round_no > 1:
+            if not self.use_localizer:
+                cur_suspects = body_code_lines(best_text)
+            elif round_no > 1:
                 cur_suspects = self.localizer.localize_wide(best_text)
             elif suspects is not None and i == 1:
                 cur_suspects = suspects
             else:
                 cur_suspects = self.localizer.localize_text(best_text)
             ranked = [s.line if hasattr(s, "line") else int(s) for s in (cur_suspects or [])]
-            log(f"[iter {i}] Agent A suspects: {ranked[:8]}" + (f" ... ({len(ranked)} baris)" if len(ranked) > 8 else ""))
+            source = "Agent A suspects" if self.use_localizer else "semua baris kode (tanpa Agent A)"
+            log(f"[iter {i}] {source}: {ranked[:8]}" + (f" ... ({len(ranked)} baris)" if len(ranked) > 8 else ""))
 
             # --- Agent B: perbaiki -------------------------------------------
             rec = IterRecord(iter=i, suspects=ranked, round=round_no)

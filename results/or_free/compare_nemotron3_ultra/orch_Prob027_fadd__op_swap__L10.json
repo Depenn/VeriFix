@@ -1,0 +1,77 @@
+{
+  "key": "Prob027_fadd__op_swap__L10",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 110,
+      "first_divergence": 15,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob027_fadd__op_swap__L10\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "model server timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        10
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        10
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob027_fadd__op_swap__L10\\iter02.v",
+      "suspects": [
+        10
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 4,
+  "rollbacks": 0,
+  "elapsed_seconds": 439.75,
+  "tokens": {
+    "prompt": 624,
+    "completion": 501
+  },
+  "best_candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob027_fadd__op_swap__L10\\iter02.v",
+  "best_changed_lines": [
+    10
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 1,
+  "use_localizer": true
+}

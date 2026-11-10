@@ -1,0 +1,22 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
+Prob016_m2014_q4j__logic_invert__L8,logic_invert,8,PASS,ok,True,1,1,0,11.29,1,8,False,1,0
+Prob023_vector100r__op_swap__L9,op_swap,9,PASS,ok,True,1,1,0,7.14,3,9,False,1,0
+Prob026_alwaysblock1__op_swap__L9,op_swap,9,PASS,ok,True,1,1,0,6.43,1,9,False,1,0
+Prob033_ece241_2014_q1c__logic_invert__L10,logic_invert,10,PASS,ok,True,1,1,0,20.33,1,10,False,1,0
+Prob052_gates100__logic_invert__L9,logic_invert,9,PASS,ok,True,1,1,0,7.7,1,9,False,1,0
+Prob053_m2014_q4d__initial_value__L9,initial_value,9,PASS,ok,True,1,1,0,166.25,2,9,False,1,0
+Prob055_conditional__if_negate__L14,if_negate,14,PASS,ok,True,1,1,0,6.12,1,14,False,1,0
+Prob057_kmap2__logic_invert__L10,logic_invert,10,PASS,ok,True,1,1,0,44.93,1,10,False,1,0
+Prob061_2014_q4a__posedge_to_negedge__L11,posedge_to_negedge,11,PASS,ok,True,1,1,0,11.57,1,11,False,1,0
+Prob066_edgecapture__nonblocking_to_blocking__L12,nonblocking_to_blocking,12,PASS,ok,True,1,1,0,13.52,1,12,False,1,0
+Prob067_countslow__if_negate__L12,if_negate,12,PASS,ok,True,1,1,0,7.74,1,12,False,1,0
+Prob069_truthtable1__op_swap__L9,op_swap,9,PASS,ok,True,1,1,0,18.7,1,9,False,1,0
+Prob071_always_casez__width_truncate__L14,width_truncate,14,PASS,ok,True,1,1,0,39.0,1,14,False,1,0
+Prob072_thermostat__logic_invert__L14,logic_invert,14,PASS,ok,True,1,1,0,7.78,1,14,False,1,0
+Prob075_counter_2bc__if_negate__L13,if_negate,13,PASS,ok,True,1,1,0,8.18,1,13,False,1,0
+Prob076_always_case__case_value__L19,case_value,19,PASS,ok,True,1,1,0,8.48,1,19,False,1,0
+Prob087_gates__paren_drop__L18,paren_drop,18,PASS,ok,True,1,1,0,7.99,2,18,False,1,0
+Prob088_ece241_2014_q5b__logic_invert__L22,logic_invert,22,PASS,ok,True,1,1,0,23.78,1,22,False,1,0
+Prob089_ece241_2014_q5a__posedge_to_negedge__L11,posedge_to_negedge,11,PASS,ok,True,1,1,0,42.41,1,11,False,1,0
+Prob093_ece241_2014_q3__op_swap__L11,op_swap,11,FAIL,max_iters,False,5,5,3,222.77,4,9 10,False,,0
+Prob095_review2015_fsmshift__cmp_flip__L26,cmp_flip,26,LIMIT,api_unavailable,False,3,3,0,11.96,4,,False,,3

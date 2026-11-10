@@ -143,7 +143,8 @@ def test_hard_limit_api(tmp_path):
 
 
 def test_hard_limit_time(tmp_path):
-    rec = mk_orch(tmp_path, StubFixer([cand("a")]), StubValidator([fail(3)]), max_iters=5, max_seconds=0).run(BUGGY, "tb.sv", key="t_time")
+    # -1, bukan 0: jam Windows beresolusi kasar, jadi selisih waktu bisa tepat 0.
+    rec = mk_orch(tmp_path, StubFixer([cand("a")]), StubValidator([fail(3)]), max_iters=5, max_seconds=-1).run(BUGGY, "tb.sv", key="t_time")
     assert rec["status"] == "LIMIT" and rec["reason"] == "max_seconds"
 
 

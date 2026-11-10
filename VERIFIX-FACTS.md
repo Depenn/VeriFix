@@ -2,8 +2,8 @@
 
 > **Dokumen ini adalah acuan utama.** Kalau ada dokumen lain yang bertentangan
 > dengan isi file ini, file ini yang benar.
-> Terakhir diverifikasi: **6 November 2026** (GATE 2, lihat §6c; sebelumnya 5 Nov §6b,
-> 2 Nov §6). Semua angka di sini dijalankan ulang, bukan dikutip dari laporan lama.
+> Terakhir diverifikasi: **7 November 2026** (audit akses tool Agent B dan jalur `cli_sandbox`, lihat §6d; GATE 2 §6c;
+> sebelumnya 5 Nov §6b, 2 Nov §6). Semua angka di sini dijalankan ulang, bukan dikutip dari laporan lama.
 >
 > Dokumen historis yang **tidak berlaku lagi** untuk scope:
 > `(Original)VeriFix-Project-Details.md`, `NotebookLMRangkumPaper.md`
@@ -115,14 +115,16 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
 | Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
 | Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
-| Test otomatis | **844 lulus** (6 Nov) | `python -m pytest tests -q` |
+| Test otomatis | **919 lulus** (7 Nov, termasuk perkakas fase 8, mode tanpa Agent A, jalur `http` dengan server tiruan, dan jalur `cli_sandbox`) | `python -m pytest tests -q` |
 | Kunci anti-curang | 312 berkas: 156 testbench + 156 referensi (5 Nov) | `python tools/tb_guard.py verify` |
 | Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
 | Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
 | Pipeline setelah audit 5 Nov + guard diperketat | **6/6 PASS** di iterasi 1, semua patch 1 baris (3 pasangan Minggu 6 + 3 heldout yang sulit bagi Agent A) — **sampel kecil, dipilih, bukan tingkat keberhasilan** | `results/verify_2026-11-05_guard/` |
-| **GATE 2 (split dev, 30 pasangan, 30 soal)** | **LULUS, G1–G5.** 29/30 PASS (selang 95%: 83,3–99,4%), 28 di iterasi 1, 36 panggilan AI, median 22,6 s/pasangan. **Optimistis, jangan dikutip sebagai akurasi VeriFix** | `python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay results/gate2_replay2` |
+| **GATE 2 (split dev, 30 pasangan, 30 soal)** | **LULUS, G1–G5.** 29/30 PASS (selang 95%: 83,3–99,4%), 28 di iterasi 1, 36 panggilan AI, median 22,6 s/pasangan. **Optimistis, jangan dikutip sebagai akurasi VeriFix. Belum bisa dibuktikan bebas dari kebocoran kunci jawaban (§6d)** | `python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay results/gate2_replay2` |
 | Mutu patch GATE 2 | 29/29 menyentuh baris bug, 28/29 satu baris, 24/29 sama persis dengan kunci jawaban (5 sisanya diperiksa manual: setara) | idem |
 | Run stres (4 pasangan dev, baris bug di luar jangkauan, setelan khusus 2 iterasi/ronde) | **0/4 PASS di ronde 1, 4/4 di ronde 2**, 4/4 menyentuh baris bug. Menguji jalur eskalasi, **bukan tingkat keberhasilan** | `results/gate2_stress_v2/` |
+| Pasangan heldout yang pernah dijalankan AI sebelum fase 8 | **6 pasangan** (3 di `results/verify_*`, 3 di `results/leak_ablation/`). `results/e2e_specfix/` hanya berisi soal dev | `tests/test_phase8.py` |
+| Sampel fase 8 dan 9 (run fase 8 berjalan sebagian, lihat §7) | 40 pasangan heldout, 29 soal, maks 2 per soal, seed 42. Top-10 Agent A di sampel 97,5% vs 89,8% di pool (hanya 1/40 di luar top-10) | `python scripts/select_phase8_pairs.py`, `eval/phase8_pairs.txt` |
 
 > **Kenapa angkanya beda dengan laporan Minggu 1–6?**
 > - Laporan menyebut Top-1 33,3%. Itu hasil awal (N=30) **sebelum** aturan
@@ -181,6 +183,72 @@ Detail: `Documentation/Week 7/Pelaksanaan.md`.
 | 3 | **Line guard diakali lagi** (Prob069): ternary `1'b1 ? ... :` membuat baris bug jadi kode mati, simulator tetap lulus | Satu baris maks **+3 token**. Kunci jawaban maks +2, trik +5/+13/+176. 737/737 tetap lolos |
 | 4 | 3 timeout berturut-turut dianggap layanan mati, sehingga batch berhenti padahal layanan hidup | Hanya gangguan selain timeout yang dihitung sebagai layanan mati |
 
+## 6d. Audit akses tool Agent B (6 Nov 2026): BELUM diperbaiki
+
+Sumber: `~/.local/share/opencode/opencode.db` (tabel `session_v2`, `session_message`) dan
+`log/opencode.log`, dibaca read-only. Hanya 18 sesi Agent B tanggal 6 Nov yang tersisa,
+yaitu yang kena timeout. 85 sesi lain sudah dihapus otomatis, jadi tidak bisa diaudit penuh.
+
+| Temuan | Bukti |
+|---|---|
+| Agent `plan` memberi model tool `shell`, `read`, `grep`, `glob`, `webfetch`, `websearch` | 18 sesi: 59 shell, 31 read, 19 grep, 17 webfetch, 7 glob, 3 websearch |
+| **Model membaca kunci jawaban** | `Dataset/**/*_ref.sv` dan `data/injected/*.json`, termasuk pasangan heldout Prob141, serta `results/` dan kode `src/` |
+| **Model mencari solusi di internet** | Solusi HDLBits di GitHub dan blog (sesi soal K-map `mux_in` dan soal reservoir) |
+| Sesi yang terhapus juga memakai tool | 8 proses `bash`/`rg` di log tidak cocok dengan sesi tersisa, mis. `rg gshare` di `Dataset` (07:14 UTC). `read` dan `webfetch` tidak tercatat di log, jadi jawaban yang diterima tidak bisa dibuktikan bersih |
+| Sesi menjalankan repo, bukan folder scratch | `PWD` berisi path repo mengalahkan `cwd=scratch` (diuji: tanpa `PWD` → scratch, `PWD`=repo → repo). Run 5 Nov tercatat di scratch; 2 Nov dan 6 Nov di repo |
+| Timeout 300 s hanya mematikan client | Sesi tetap berjalan di service latar `opencode serve --service`, sampai 3.595 s, dan bertumpuk dengan percobaan ulang |
+| Kuota habis jauh lebih cepat dari yang dikira | 100 `opencode run` sebelum error pertama pada 6 Nov (bukan 39). 18 sesi timeout memakai 128 step, 82 sesi lain minimal 1 step, jadi minimal ±210 step. Panggilan `title` tidak ikut terhitung |
+| Limit gratis berlaku lintas model | 6 Nov ±13:22 UTC: `glm-5.3-flash-free` dan `deepseek-v4.1-flash-free` juga menjawab `provider.quota` |
+
+Yang aman: tidak ada perintah yang menulis ke repo atau menyentuh kredensial di 18 sesi itu, dan
+`python tools/tb_guard.py verify` tetap cocok.
+
+**Dampak:** GATE 2 dan 34 hasil fase 8 tidak bisa dibuktikan bebas dari kebocoran. Jangan dikutip sebagai
+hasil resmi, dan fase 8 **jangan** dilanjutkan dengan `--resume` pada jalur ini. Keputusan model dan
+pengulangan run menunggu persetujuan user.
+
+**Keputusan user 7 Nov: model tetap `opencode/big-pickle`.** Endpoint gratisnya hanya menerima panggilan dari dalam
+OpenCode, jadi jalur barunya tetap `opencode run`, yaitu backend **`cli_sandbox`**, bawaan sejak 7 Nov
+(`tests/test_cli_sandbox.py`).
+
+| Bagian | Isi |
+|---|---|
+| Cara kerja | Tiap panggilan memakai folder kosong baru di luar repo, `opencode.json` berisi izin yang ditolak, `PWD` dihapus, dan `--standalone` supaya timeout ikut menghentikan sesi |
+| Ditutup | `shell`, `bash`, `execute`, `webfetch`, `websearch`, `codesearch`, `task`, `skill`, `question`, `external_directory`, `edit`, `write`, `worktree`, `session`, `lsp`. **`execute` (JS dengan `fetch`) tidak ada di temuan audit di atas**, ditemukan saat uji 7 Nov |
+| Yang masih ada | `read`, `grep`, `glob`, hanya untuk folder kosong itu |
+| Uji dengan model sungguhan (7 Nov) | Diminta membaca file umpan lewat path absolut dan `..`, membaca `AGENTS.md` repo, dan mengakses internet: semuanya gagal, isi file umpan dan `AGENTS.md` tidak muncul. Prob012 (dev): PASS, 1 panggilan, 0 tool (`results/sandbox_smoke/`) |
+| Pengaman tambahan | Tool yang selesai dijalankan di luar `read`/`grep`/`glob` membuat jawabannya ditolak (`sandbox violation`). Pemakaian tool dicatat di `<out>/sandbox_tools.jsonl` dan `fix_*.json`. Sesi tidak dihapus |
+| Batasan | Menutup semua tool, atau juga `read`/`grep`/`glob`, membuat layanan menjawab 429 `FreeUsageLimitError` walau kuota ada (5 kali, sedangkan kontrol tanpa pembatasan berhasil 5 kali di menit yang sama). Sebabnya tidak diketahui dan aturan layanan bisa berubah. Daftar tool ditulis per nama, jadi cek ulang kalau versi opencode (sekarang v2.0.27) berubah |
+
+**Keputusan user berikutnya, 7 Nov:** pekerjaan dijeda sambil menunggu izin DGX Spark jurusan. Jalur `cli_sandbox` tetap ada
+sebagai cadangan. Kalau pindah ke DGX, model dipilih di split dev, GATE 2 dan fase 8 diulang dari awal di folder baru, dan
+hasil `big-pickle` tidak digabung.
+
+Status: belum ada angka baru. GATE 2 ulang (`results/gate2_sandbox/`) dijeda pada 21/30 pasangan sejak 10:57, 7 Nov: kuota
+gratis benar-benar habis, karena panggilan tanpa pembatasan juga ditolak pada 11:26. Pemakaian hari itu sekitar 40
+panggilan, jadi batasnya tidak tetap (6 Nov: 100 `opencode run`). Fase 8 belum diulang di jalur ini. Untuk memutar ulang rekaman lama, set
+`FIXER_BACKEND=cli`, karena kunci cache `cli_sandbox` berbeda.
+
+**Jalur `http` (disiapkan 6 Nov, `tests/test_http_backend.py`):** tanpa tool, batas total 300 s, retry SDK
+mati, balasan kosong dihitung gangguan layanan, identitas model dicatat di `fix_*.json`. Prompt, guard,
+batas, Agent A, dan kunci cache jalur `cli` tidak berubah. **Baru diuji dengan server tiruan, belum dengan
+model sungguhan**, jadi belum ada angka baru. Pengaturan lewat env: `FIXER_BACKEND=http`, `ZEN_BASE_URL`,
+`FIXER_MODEL`, `FIXER_API_KEY`, `FIXER_SEED`, `FIXER_PROVIDER` (khusus OpenRouter). Kandidat mesin: DGX Spark
+128 GB jurusan, cadangan OpenRouter.
+
+**Akses DGX (9 Nov):** akun `s111310521` aktif, SSH memakai kunci, sudah masuk grup docker. Kuota disk **soft 15 GB, hard 20 GB**.
+Bobot GGUF Q4 kandidat: Qwen3.8-27B ±16,5–17,8 GB, Qwen3-Coder-Next ±48 GB, GPT-OSS-120B ±63 GB (angka Hugging Face dan situs pihak
+ketiga, belum diukur di mesin). Jadi perbandingan 3 model belum muat di kuota ini. User sudah bisa login dan membuka tunnel `ssh -L` port 11000 (dilaporkan user, 9 Nov).
+Pemeriksaan mesin (9 Nov, output dari user): ada container Ollama bersama di port 11434 berisi `qwen3.8:latest` (27B Q4, 17,7 GB),
+`qwen3.6:35b-a3b` (35B Q4, 22,6 GB), dan `gemma4:26b-a4b-it-qat` (15,6 GB), jadi bobot ini tidak memakai kuota pribadi. Qwen3-Coder-Next dan
+GPT-OSS-120B tidak ada di sana. Port 11000 di DGX berisi aplikasi lain, bukan API model, jadi tunnel harus ke 11434.
+Uji `qwen3.8:latest` di Ollama bersama (9 Nov, output dari user): `size_vram=0` (jalan di CPU), `context_length=262144`, sekitar 0,5 token/detik.
+Soal XNOR kecil: dengan thinking tidak selesai dalam 150 detik (dan timeout di 300 detik pada percobaan non-stream), tanpa thinking (`reasoning_effort: none`) selesai 73 detik.
+Kecepatan ini belum layak untuk run, jadi belum ada hasil pipeline atau angka akurasi dari DGX.
+Penyebab yang terlihat (9 Nov): container baru dengan `--gpus=all` gagal CUDA (`No CUDA GPUs are available`), padahal `nvidia-smi -L` masih menampilkan GPU, dan `nvidia-smi` menunjukkan `ERR!`. Log Ollama 21 Okt masih menunjukkan model masuk penuh ke GPU. Akar masalahnya belum diketahui dan kemungkinan butuh admin.
+
+**Uji model gratis OpenRouter (10 Nov):** jalur `http` terbukti jalan dengan model sungguhan. Pada 10 pasangan dev yang soalnya tidak dipakai GATE 2, `nvidia/nemotron-3-ultra-550b-a55b:free` 10/10 PASS (16 panggilan) dan `cohere/north-mini-code:free` 8/10 PASS (30 panggilan). `google/gemma-4-26b-a4b-it:free` gagal 429 dari provider. Ini hasil pemilihan mesin di split dev, **bukan akurasi**, dan selisih 2 dari 10 belum berarti. Model untuk GATE 2 ulang dan fase 8–9 belum diputuskan. Rincian: `Documentation/Week 8/Pelaksanaan.md`.
+
 ---
 
 ## 7. Status fase & sisa jalan
@@ -198,9 +266,9 @@ dikerjakan 5–12 Okt 2026.
 | 6 | Orchestrator + rollback + batas keras | ✅ Selesai |
 | — | Beres-beres: rebuild dataset, audit & perbaikan validitas | ✅ Selesai 2 Nov |
 | — | Audit pra-GATE 2: loop/cache, Agent C, tb_guard, skrip | ✅ Selesai 5 Nov |
-| 7 | **GATE 2:** pipeline jalan otomatis di 30 pasangan + eskalasi | ✅ **LULUS 6 Nov** |
-| 8 | Eksperimen utama: 40 pasangan **dengan** Agent A (dari heldout) | ⬜ **Berikutnya** |
-| 9 | Eksperimen pembanding: 40 pasangan **tanpa** Agent A | ⬜ (mode "tanpa A" belum ada di kode) |
+| 7 | **GATE 2:** pipeline jalan otomatis di 30 pasangan + eskalasi | ✅ **LULUS 6 Nov**, tapi perlu diulang di jalur tanpa tool (§6d) |
+| 8 | Eksperimen utama: 40 pasangan **dengan** Agent A (dari heldout) | 🔴 **Dijeda sejak ±15:15, 6 Nov.** Kuota gratis sempat habis (sudah pulih saat dicek 7 Nov 10:08, sekitar 15:15 s.d. 20:48 masih habis), dan audit menemukan model bisa membaca kunci jawaban (§6d). 34/40 final, 6 belum final, kelompok sekunder 0/10. Hasil yang ada jangan dikutip. **Jangan `--resume` di folder ini**, karena hasilnya akan tercampur dengan jalur lama. Akun DGX Spark jurusan sudah aktif 9 Nov, tapi run belum dimulai (kuota disk, §6d); jalur `cli_sandbox` dengan `big-pickle` jadi cadangan |
+| 9 | Eksperimen pembanding: 40 pasangan **tanpa** Agent A | ⬜ Mode `--no-agent-a` sudah ada, run belum disetujui |
 | 10–11 | Laporan + latihan demo | ⬜ |
 
 Perkiraan selesai: ±20 Des 2026 (11 minggu sejak 5 Okt). **Konfirmasi tanggal
@@ -248,7 +316,8 @@ ronde 1** dan **PASS yang menyentuh baris bug**. Syarat lainnya ada di
    berbasis sintaks juga tidak bisa menutup semua trik penetralan, jadi analisis
    tetap memeriksa apakah patch menyentuh baris bug.
 10. Timeout model sering muncul saat baris bug tidak ada di daftar curiga (sampel kecil,
-    penyebabnya masih dugaan). Latensi model juga berubah-ubah antar-run.
+    penyebabnya masih dugaan). Latensi model juga berubah-ubah antar-run. Sesi yang timeout
+    terlihat memakai banyak tool (§6d); kaitan keduanya belum dibuktikan.
 
 ---
 

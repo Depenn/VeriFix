@@ -1,0 +1,2 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
+Prob012_xnorgate__logic_invert__L8,logic_invert,8,PASS,ok,True,1,1,0,6.39,1,8,False,1,0

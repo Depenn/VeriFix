@@ -1,0 +1,65 @@
+{
+  "key": "Prob075_counter_2bc__if_negate__L13",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 761,
+      "first_divergence": 35,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\gate2_sandbox\\Prob075_counter_2bc__if_negate__L13\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        13
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\gate2_sandbox\\Prob075_counter_2bc__if_negate__L13\\iter01.v",
+      "suspects": [
+        13,
+        10,
+        14,
+        16,
+        11,
+        15,
+        17
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 1,
+  "rollbacks": 0,
+  "elapsed_seconds": 8.18,
+  "tokens": {
+    "prompt": 3199,
+    "completion": 129
+  },
+  "best_candidate_path": "work\\gate2_sandbox\\Prob075_counter_2bc__if_negate__L13\\iter01.v",
+  "best_changed_lines": [
+    13
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

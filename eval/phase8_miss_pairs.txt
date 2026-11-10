@@ -1,0 +1,12 @@
+# Kelompok sekunder fase 8 dan 9: baris bug di luar top-10 Agent A. Dibuat scripts/select_phase8_miss_pairs.py, seed 42.
+# Jangan digabung dengan eval/phase8_pairs.txt dan jangan diedit manual.
+Prob134_2014_q3c__case_value__L30
+Prob141_count_clock__cmp_flip__L34
+Prob141_count_clock__cmp_flip__L37
+Prob144_conwaylife__op_swap__L17
+Prob144_conwaylife__op_swap__L26
+Prob153_gshare__op_swap__L39
+Prob155_lemmings4__cmp_flip__L56
+Prob155_lemmings4__op_swap__L48
+Prob156_review2015_fancytimer__cmp_flip__L62
+Prob156_review2015_fancytimer__op_swap__L73

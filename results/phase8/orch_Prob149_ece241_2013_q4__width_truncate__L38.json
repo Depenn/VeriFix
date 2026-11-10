@@ -1,0 +1,121 @@
+{
+  "key": "Prob149_ece241_2013_q4__width_truncate__L38",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 283,
+      "first_divergence": 125,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\phase8\\Prob149_ece241_2013_q4__width_truncate__L38\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": "opencode run timed out (300s)",
+      "status": null,
+      "mismatches": null,
+      "first_divergence": null,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "",
+      "suspects": [
+        38,
+        15,
+        16,
+        17,
+        32,
+        20,
+        33,
+        21,
+        34
+      ],
+      "round": 1
+    },
+    {
+      "iter": 2,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        38
+      ],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 283,
+      "first_divergence": 125,
+      "accepted": false,
+      "api_call": true,
+      "candidate_path": "work\\phase8\\Prob149_ece241_2013_q4__width_truncate__L38\\iter02.v",
+      "suspects": [
+        38,
+        15,
+        16,
+        17,
+        32,
+        20,
+        33,
+        21,
+        34
+      ],
+      "round": 1
+    },
+    {
+      "iter": 3,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        38
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\phase8\\Prob149_ece241_2013_q4__width_truncate__L38\\iter03.v",
+      "suspects": [
+        38,
+        15,
+        16,
+        17,
+        32,
+        20,
+        33,
+        21,
+        34
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 3,
+  "rollbacks": 1,
+  "elapsed_seconds": 577.2,
+  "tokens": {
+    "prompt": 0,
+    "completion": 0
+  },
+  "best_candidate_path": "work\\phase8\\Prob149_ece241_2013_q4__width_truncate__L38\\iter03.v",
+  "best_changed_lines": [
+    38
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 1,
+  "use_localizer": true
+}

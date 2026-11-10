@@ -3,8 +3,11 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,14 +17,23 @@ from dotenv import load_dotenv
 
 DEFAULT_BASE_URL = "https://opencode.ai/zen/v1"
 DEFAULT_MODEL = "opencode/big-pickle"
-DEFAULT_BACKEND = "cli"
-# Backend `cli` memanggil `opencode run`. Karena endpoint Zen gratis hanya
-# boleh dipakai "dari dalam OpenCode" (agent kustom kena 403 FreeTierError),
-# kita pakai agent bawaan `plan` yang read-only, lalu menjalankan proses di
-# direktori scratch DI LUAR repo supaya model tak mungkin menyentuh berkas
-# proyek. Prompt sudah memuat seluruh konteks, jadi tidak butuh akses berkas.
+DEFAULT_BACKEND = "cli_sandbox"
+# Model gratis Zen hanya boleh dipakai "dari dalam OpenCode" (agent kustom kena
+# 403 FreeTierError), jadi kedua jalur `opencode run` memakai agent bawaan `plan`.
+# - `cli_sandbox`: tool berbahaya ditutup lewat config di folder kosong per panggilan.
+# - `cli`: tanpa pembatasan. Model bisa membaca kunci jawaban dan mengakses internet
+#   (VERIFIX-FACTS.md 6d). Hanya untuk memutar ulang rekaman lama, bukan run baru.
 DEFAULT_AGENT = "plan"
+# Menutup SEMUA tool membuat layanan gratis menjawab 429 FreeUsageLimitError walau
+# kuota masih ada (7 Nov), jadi read/grep/glob tetap ada, tetapi hanya melihat folder
+# kosong karena external_directory ditolak.
+SANDBOX_DENIED = (
+    "shell", "bash", "execute", "webfetch", "websearch", "codesearch", "task", "skill",
+    "question", "external_directory", "edit", "write", "worktree", "session", "lsp",
+)
+SANDBOX_ALLOWED_TOOLS = frozenset({"read", "grep", "glob"})
 CLI_TIMEOUT = 300  # detik, per panggilan model
+HTTP_TIMEOUT = CLI_TIMEOUT  # batas yang sama untuk kedua jalur
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -50,12 +62,23 @@ class ModelTimeout(RuntimeError):
     """Model tidak menjawab dalam batas waktu satu panggilan."""
 
 
+def make_sandbox_dir() -> Path:
+    """Folder baru di luar repo, hanya berisi config izin untuk satu panggilan."""
+    folder = Path(tempfile.mkdtemp(prefix="verifix_sandbox_"))
+    config = {
+        "$schema": "https://opencode.ai/config.json",
+        "agent": {DEFAULT_AGENT: {"permission": {name: "deny" for name in SANDBOX_DENIED}}},
+    }
+    (folder / "opencode.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
+    return folder
+
+
 # Daftar lebih panjang dari ini = eskalasi. Cuplikan per baris diganti satu
 # listing bernomor supaya prompt tidak membengkak (78 baris x 11 baris cuplikan).
 MAX_SNIPPET_SUSPECTS = 10
 
 
-def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optional[List[str]] = None, context: int = 5, guard_note: str = "", history: Optional[List[str]] = None) -> List[dict]:
+def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optional[List[str]] = None, context: int = 5, guard_note: str = "", history: Optional[List[str]] = None, neutral: bool = False) -> List[dict]:
     lines = code.splitlines()
     sus_lines = sorted({s.line if hasattr(s, "line") else int(s) for s in suspects})
     suspects_txt = []
@@ -68,8 +91,12 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
         hi = min(len(lines), ln + context)
         snippet = "\n".join(f"{i:4d} | {lines[i-1]}" for i in range(lo, hi + 1))
         suspects_txt.append(f"- line {ln} (rule={rule}, confidence={conf:.2f}): {reason}\n{snippet}")
-    if len(suspects) > MAX_SNIPPET_SUSPECTS:
-        numbered = "\n".join(f"{i:4d} | {l}" for i, l in enumerate(lines, 1))
+    numbered = "\n".join(f"{i:4d} | {l}" for i, l in enumerate(lines, 1))
+    if neutral:
+        # Mode tanpa Agent A (fase 9): format sama untuk semua panjang modul, tanpa
+        # aturan, skor, atau petunjuk bahwa pernah ada daftar yang lebih sempit.
+        suspects_txt = [f"The bug may be on any of these lines. Numbered listing of the current code:\n{numbered}"]
+    elif len(suspects) > MAX_SNIPPET_SUSPECTS:
         suspects_txt = [
             "A narrower suspect list did not lead to a fix, so the bug may be on any of these lines. "
             f"Numbered listing of the current code:\n{numbered}"
@@ -284,11 +311,45 @@ def run_with_hard_timeout(cmd: List[str], stdin_text: str, timeout: float, cwd: 
     return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 
+def run_with_deadline(fn, timeout: float):
+    """Jalankan `fn()` dengan batas waktu TOTAL; lewat batas -> TimeoutError.
+
+    Timeout SDK/httpx hanya membatasi jeda antar-byte, jadi server yang terus
+    mengirim keep-alive bisa menahan panggilan melewati batas. Thread yang lewat
+    batas ditinggalkan (daemon) dan tidak menahan batch.
+    """
+    box = {}
+
+    def target():
+        try:
+            box["value"] = fn()
+        except BaseException as e:  # diteruskan ke pemanggil di bawah
+            box["error"] = e
+
+    t = threading.Thread(target=target, daemon=True)
+    t.start()
+    t.join(timeout)
+    if t.is_alive():
+        raise TimeoutError(f"no complete response within {timeout}s")
+    if "error" in box:
+        raise box["error"]
+    return box["value"]
+
+
 class Fixer:
-    def __init__(self, results_dir: str = "results", model: Optional[str] = None, base_url: Optional[str] = None, temperature: float = 0.0, context: int = 5, max_retries: int = 1, backend: Optional[str] = None, agent: Optional[str] = None):
+    def __init__(self, results_dir: str = "results", model: Optional[str] = None, base_url: Optional[str] = None, temperature: float = 0.0, context: int = 5, max_retries: int = 1, backend: Optional[str] = None, agent: Optional[str] = None, neutral_suspects: bool = False):
         load_dotenv()
-        self.api_key = os.environ.get("ZEN_API_KEY", "")
+        self.neutral_suspects = neutral_suspects
         self.base_url = (base_url or os.environ.get("ZEN_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+        # Kunci Zen di .env hanya boleh dikirim ke server Zen. Server lain (DGX,
+        # OpenRouter) memakai FIXER_API_KEY.
+        zen_key = os.environ.get("ZEN_API_KEY", "") if self.base_url == DEFAULT_BASE_URL else ""
+        self.api_key = os.environ.get("FIXER_API_KEY") or zen_key
+        seed = os.environ.get("FIXER_SEED", "").strip()
+        self.seed = int(seed) if seed else None
+        self.provider = os.environ.get("FIXER_PROVIDER", "").strip() or None
+        self._last_usage = None
+        self._last_meta = {}
         self.model = model or os.environ.get("FIXER_MODEL") or os.environ.get("ZEN_MODEL") or DEFAULT_MODEL
         self.backend = (backend or os.environ.get("FIXER_BACKEND") or DEFAULT_BACKEND).lower()
         self.agent = (agent or os.environ.get("FIXER_AGENT") or DEFAULT_AGENT).strip()
@@ -299,7 +360,10 @@ class Fixer:
         self.results_dir.mkdir(parents=True, exist_ok=True)
 
     def _cache_key(self, messages: List[dict]) -> str:
-        blob = json.dumps({"backend": self.backend, "agent": self.agent, "model": self.model, "t": self.temperature, "messages": messages}, sort_keys=True, ensure_ascii=False)
+        identity = {"backend": self.backend, "agent": self.agent, "model": self.model, "t": self.temperature, "messages": messages}
+        if self.backend == "http":  # kunci jalur cli tidak boleh berubah
+            identity.update(seed=self.seed, provider=self.provider)
+        blob = json.dumps(identity, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
     def _cache_load(self, key: str) -> Optional[dict]:
@@ -316,12 +380,12 @@ class Fixer:
         p.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _call_api(self, messages: List[dict]) -> str:
-        if self.backend == "cli":
+        if self.backend in ("cli", "cli_sandbox"):
             return self._call_cli(messages)
         return self._call_http(messages)
 
     def _call_cli(self, messages: List[dict]) -> str:
-        import shutil
+        sandboxed = self.backend == "cli_sandbox"
         parts = []
         for m in messages:
             role = m.get("role", "user")
@@ -332,22 +396,32 @@ class Fixer:
         if not exe:
             raise RuntimeError("opencode CLI not found on PATH")
         cmd = [exe, "run", "--format", "json", "-m", self.model]
+        if sandboxed:
+            # Tanpa service latar: mematikan proses saat timeout ikut menghentikan sesinya.
+            cmd.append("--standalone")
         if self.agent:
             cmd += ["--agent", self.agent]
         if exe.lower().endswith((".cmd", ".bat")):
             cmd = ["cmd", "/c"] + cmd
         env = {k: v for k, v in os.environ.items() if not k.startswith("OPENCODE")}
-        # Jalankan di direktori kosong DI LUAR repo: seluruh konteks sudah ada
-        # di prompt, jadi agent tidak perlu (dan tidak boleh) menyentuh repo.
-        import tempfile
-        scratch = Path(tempfile.gettempdir()) / "verifix_cli_scratch"
-        scratch.mkdir(parents=True, exist_ok=True)
+        if sandboxed:
+            # opencode mengutamakan PWD daripada cwd proses, jadi PWD berisi repo
+            # membuat sesi berjalan di repo.
+            env.pop("PWD", None)
+            env.pop("OLDPWD", None)
+            scratch = make_sandbox_dir()
+        else:
+            scratch = Path(tempfile.gettempdir()) / "verifix_cli_scratch"
+            scratch.mkdir(parents=True, exist_ok=True)
         try:
             cp = run_with_hard_timeout(cmd, prompt, CLI_TIMEOUT, cwd=str(scratch), env=env)
         except subprocess.TimeoutExpired:
             raise ModelTimeout(f"opencode run timed out ({CLI_TIMEOUT}s)")
+        finally:
+            if sandboxed:
+                shutil.rmtree(scratch, ignore_errors=True)
         out = ANSI_RE.sub("", cp.stdout or "")
-        texts, usage, session_id = [], None, None
+        texts, usage, session_id, tools, service_error = [], None, None, [], ""
         for line in out.splitlines():
             line = line.strip()
             if not line or not line.startswith("{"):
@@ -363,16 +437,31 @@ class Fixer:
             elif ev.get("type") == "step_finish":
                 tok = ev.get("part", {}).get("tokens") or {}
                 usage = {"prompt_tokens": tok.get("input"), "completion_tokens": tok.get("output")}
+            elif ev.get("type") == "tool_use":
+                part = ev.get("part") or {}
+                state = part.get("state") or {}
+                tools.append({"tool": part.get("tool"), "status": state.get("status"), "input": state.get("input")})
+            elif ev.get("type") == "error":
+                service_error = str((ev.get("error") or {}).get("message") or "")
         if usage:
             self._last_usage = usage
         text = "\n".join(t for t in texts if t).strip()
+        if sandboxed:
+            if tools:
+                with (self.results_dir / "sandbox_tools.jsonl").open("a", encoding="utf-8") as log:
+                    for t in tools:
+                        log.write(json.dumps({"session": session_id, **t}, ensure_ascii=False) + "\n")
+            self._last_meta = {"session_id": session_id, "tool_calls": len(tools)}
+            escaped = sorted({str(t["tool"]) for t in tools if t["status"] == "completed" and t["tool"] not in SANDBOX_ALLOWED_TOOLS})
+            if escaped:
+                raise RuntimeError(f"sandbox violation: tool {escaped} ran in session {session_id}")
         # Auto-cleanup: hapus session `opencode run` yang baru dibuat supaya
         # riwayat OpenCode tidak menumpuk session Agent B. Dipanggil SETELAH
         # semua teks respons selesai dibaca (jangan dijalankan lebih awal).
-        if session_id:
+        if session_id and not sandboxed:  # sesi cli_sandbox disimpan sebagai bukti audit
             self._cli_delete_session(exe, session_id)
         if not text:
-            err = (cp.stderr or "")[-500:]
+            err = service_error or (cp.stderr or "")[-500:]
             raise RuntimeError(f"opencode run returned no text (rc={cp.returncode}): {err}")
         return text
 
@@ -396,22 +485,51 @@ class Fixer:
 
     def _call_http(self, messages: List[dict]) -> str:
         if not self.api_key:
-            raise RuntimeError("ZEN_API_KEY not set (check .env)")
-        from openai import OpenAI
-        client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=120.0)
-        resp = client.chat.completions.create(model=self.model, messages=messages, temperature=self.temperature)
-        content = resp.choices[0].message.content or ""
+            raise RuntimeError(f"no API key for {self.base_url}: set FIXER_API_KEY (ZEN_API_KEY is only sent to the Zen server)")
+        from openai import APITimeoutError, OpenAI
+        # max_retries=0: ulangan diam-diam di SDK tidak terhitung di batas 15 panggilan.
+        client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=HTTP_TIMEOUT, max_retries=0)
+        request = {"model": self.model, "messages": messages, "temperature": self.temperature}
+        if self.seed is not None:
+            request["seed"] = self.seed
+        if self.provider:
+            # Khusus OpenRouter: satu provider saja, tanpa pindah otomatis.
+            request["extra_body"] = {"provider": {"only": [self.provider], "allow_fallbacks": False, "require_parameters": True}}
+        try:
+            resp = run_with_deadline(lambda: client.chat.completions.create(**request), HTTP_TIMEOUT)
+        except (TimeoutError, APITimeoutError) as e:
+            try:
+                client.close()
+            except Exception:
+                pass
+            raise ModelTimeout(f"model server timed out ({HTTP_TIMEOUT}s)") from e
+        choices = getattr(resp, "choices", None)
+        if not choices:
+            raise RuntimeError("model server returned no choices")
+        content = choices[0].message.content or ""
+        finish_reason = choices[0].finish_reason
+        # Tidak ada teks = tidak ada jawaban untuk dinilai, jadi ini gangguan layanan
+        # (bisa di-resume), bukan jawaban salah (FAIL tidak boleh diulang).
+        if not content.strip():
+            raise RuntimeError(f"model server returned empty content (finish_reason={finish_reason})")
         usage = None
         try:
             usage = {"prompt_tokens": resp.usage.prompt_tokens, "completion_tokens": resp.usage.completion_tokens}
         except Exception:
             pass
         self._last_usage = usage
+        self._last_meta = {
+            "base_url": self.base_url, "seed": self.seed, "provider": self.provider,
+            "served_model": getattr(resp, "model", None),
+            "served_provider": getattr(resp, "provider", None),
+            "system_fingerprint": getattr(resp, "system_fingerprint", None),
+            "finish_reason": finish_reason,
+        }
         return content
 
     def fix(self, code: str, suspects: List, spec: str = "", trace_feedback: Optional[List[str]] = None, history: Optional[List[str]] = None) -> FixResult:
         sus_lines = sorted({s.line if hasattr(s, "line") else int(s) for s in suspects})
-        messages = build_messages(spec, code, suspects, trace_feedback, context=self.context, history=history)
+        messages = build_messages(spec, code, suspects, trace_feedback, context=self.context, history=history, neutral=self.neutral_suspects)
         key = self._cache_key(messages)
 
         cached = self._cache_load(key)
@@ -428,6 +546,7 @@ class Fixer:
                 self._cache_save(key, {**cached, "parse_failed": True})
 
         self._last_usage = None
+        self._last_meta = {}
         last_text = ""
         guard_violation: List[int] = []
         error = "line guard rejected all attempts"
@@ -446,12 +565,14 @@ class Fixer:
             ok, changed, viol = line_guard(code, candidate, sus_lines)
             if ok and changed:
                 self._cache_save(key, {
-                    "key": key, "backend": self.backend, "agent": self.agent,
+                    "key": key, "backend": self.backend,
+                    "agent": self.agent if self.backend != "http" else None,
                     "model": self.model, "temperature": self.temperature,
                     "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
                     "messages": messages,
                     "prompt_chars": sum(len(m["content"]) for m in messages),
                     "response": text, "usage": self._last_usage,
+                    **self._last_meta,
                 })
                 return FixResult(candidate=candidate, changed_lines=changed, guard_ok=True, guard_violation=[], cached=False, raw_response=text, attempts=attempt, cache_key=key)
             if ok and not changed:

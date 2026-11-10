@@ -1,0 +1,64 @@
+{
+  "key": "Prob086_lfsr5__if_negate__L16",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "iterations": [
+    {
+      "iter": 0,
+      "baseline": true,
+      "guard_ok": false,
+      "cached": false,
+      "changed_lines": [],
+      "error": null,
+      "status": "FAIL",
+      "mismatches": 4306,
+      "first_divergence": 5,
+      "accepted": false,
+      "api_call": false,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob086_lfsr5__if_negate__L16\\baseline_buggy.v",
+      "suspects": [],
+      "round": 1
+    },
+    {
+      "iter": 1,
+      "baseline": false,
+      "guard_ok": true,
+      "cached": false,
+      "changed_lines": [
+        9,
+        16
+      ],
+      "error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "first_divergence": null,
+      "accepted": true,
+      "api_call": true,
+      "candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob086_lfsr5__if_negate__L16\\iter01.v",
+      "suspects": [
+        16,
+        9,
+        15,
+        12
+      ],
+      "round": 1
+    }
+  ],
+  "api_calls": 1,
+  "rollbacks": 0,
+  "elapsed_seconds": 59.4,
+  "tokens": {
+    "prompt": 1262,
+    "completion": 2839
+  },
+  "best_candidate_path": "work\\or_free\\compare_nemotron3_ultra\\Prob086_lfsr5__if_negate__L16\\iter01.v",
+  "best_changed_lines": [
+    9,
+    16
+  ],
+  "escalated": false,
+  "pass_round": 1,
+  "infra_errors": 0,
+  "use_localizer": true
+}

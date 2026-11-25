@@ -1,0 +1,5 @@
+Hint: Output 'walk_left' has no mismatches.
+Hint: Output 'walk_right' has no mismatches.
+Hint: Output 'aaah' has 439 mismatches. First mismatch occurred at time 5.
+Hint: Output 'digging' has no mismatches.
+Mismatches: 439 in 443 samples

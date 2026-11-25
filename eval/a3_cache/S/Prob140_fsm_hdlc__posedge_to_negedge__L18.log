@@ -1,0 +1,4 @@
+Hint: Output 'disc' has 11 mismatches. First mismatch occurred at time 10.
+Hint: Output 'flag' has 15 mismatches. First mismatch occurred at time 10.
+Hint: Output 'err' has 273 mismatches. First mismatch occurred at time 10.
+Mismatches: 292 in 801 samples

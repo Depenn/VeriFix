@@ -477,6 +477,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
         where = {}
         dl, sl = lookup(decls), lookup(stmts)
         for key in order_d:
+            where[key] = len(lines) + 1  # bug bisa di deklarasi (mis. nilai parameter)
             for t in dl[key]:
                 lines.append("  " + t.strip() if t.strip() else "")
         lines.append("")

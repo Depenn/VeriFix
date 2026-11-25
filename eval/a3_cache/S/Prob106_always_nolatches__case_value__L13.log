@@ -1,0 +1,5 @@
+Hint: Output 'left' has 5 mismatches. First mismatch occurred at time 50.
+Hint: Output 'down' has no mismatches.
+Hint: Output 'right' has no mismatches.
+Hint: Output 'up' has no mismatches.
+Mismatches: 5 in 30020 samples

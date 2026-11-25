@@ -1,0 +1,5 @@
+Hint: Output 'fr2' has 1411 mismatches. First mismatch occurred at time 10.
+Hint: Output 'fr1' has 805 mismatches. First mismatch occurred at time 10.
+Hint: Output 'fr0' has 236 mismatches. First mismatch occurred at time 10.
+Hint: Output 'dfr' has 807 mismatches. First mismatch occurred at time 10.
+Mismatches: 1411 in 2040 samples

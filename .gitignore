@@ -14,3 +14,6 @@ __pycache__/
 
 # Artefak simulasi (VCD dll.) di folder kerja run v3
 results/**/_validator/
+
+# Set penyetelan Agent A v3: dibangun ulang deterministik dari eval/a3_tune_x400_build.txt
+data/stitched/X400_tune/*/

@@ -1,0 +1,5 @@
+Hint: Output 'pm' has 86400 mismatches. First mismatch occurred at time 434270.
+Hint: Output 'hh' has 170747 mismatches. First mismatch occurred at time 74270.
+Hint: Output 'mm' has no mismatches.
+Hint: Output 'ss' has no mismatches.
+Mismatches: 170747 in 200000 samples

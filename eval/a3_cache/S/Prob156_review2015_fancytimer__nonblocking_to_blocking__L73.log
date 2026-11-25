@@ -1,0 +1,4 @@
+Hint: Output 'count' has 77925 mismatches. First mismatch occurred at time 182550.
+Hint: Output 'counting' has 478 mismatches. First mismatch occurred at time 262560.
+Hint: Output 'done' has 160 mismatches. First mismatch occurred at time 262560.
+Mismatches: 78103 in 200000 samples

@@ -1,0 +1,4 @@
+Hint: Output 'next_state' has no mismatches.
+Hint: Output 'out1' has no mismatches.
+Hint: Output 'out2' has 224 mismatches. First mismatch occurred at time 5.
+Mismatches: 224 in 224 samples

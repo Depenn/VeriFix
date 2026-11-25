@@ -1,0 +1,8 @@
+Hint: Output 'out_and' has no mismatches.
+Hint: Output 'out_or' has no mismatches.
+Hint: Output 'out_xor' has no mismatches.
+Hint: Output 'out_nand' has 208 mismatches. First mismatch occurred at time 15.
+Hint: Output 'out_nor' has no mismatches.
+Hint: Output 'out_xnor' has no mismatches.
+Hint: Output 'out_anotb' has no mismatches.
+Mismatches: 208 in 210 samples

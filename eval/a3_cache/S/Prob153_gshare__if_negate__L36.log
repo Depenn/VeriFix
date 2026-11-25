@@ -1,0 +1,3 @@
+Hint: Output 'predict_taken' has 224 mismatches. First mismatch occurred at time 30.
+Hint: Output 'predict_history' has 527 mismatches. First mismatch occurred at time 130.
+Mismatches: 561 in 1083 samples

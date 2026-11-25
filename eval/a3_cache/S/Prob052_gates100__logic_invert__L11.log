@@ -1,0 +1,4 @@
+Hint: Output 'out_and' has no mismatches.
+Hint: Output 'out_or' has no mismatches.
+Hint: Output 'out_xor' has 433 mismatches. First mismatch occurred at time 5.
+Mismatches: 433 in 433 samples

@@ -1,0 +1,5 @@
+Hint: Output 'walk_left' has no mismatches.
+Hint: Output 'walk_right' has 443 mismatches. First mismatch occurred at time 5.
+Hint: Output 'aaah' has no mismatches.
+Hint: Output 'digging' has no mismatches.
+Mismatches: 443 in 443 samples

@@ -1,0 +1,5 @@
+Hint: Output 'n456' has 2 mismatches. First mismatch occurred at time 735.
+Hint: Output 'n892' has 132 mismatches. First mismatch occurred at time 35.
+Hint: Output 'n398' has 132 mismatches. First mismatch occurred at time 35.
+Hint: Output 'n825' has 2 mismatches. First mismatch occurred at time 735.
+Mismatches: 132 in 803 samples

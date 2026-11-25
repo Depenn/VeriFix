@@ -187,7 +187,10 @@ def main() -> None:
     pairs = [p for p in pairs if p]
     recs = []
     for p in pairs:
-        rec = build_one(p, args.lines, args.seed, out_root, work, v)
+        try:
+            rec = build_one(p, args.lines, args.seed, out_root, work, v)
+        except Exception as e:  # satu pasangan tidak boleh menghentikan batch
+            rec = {"pair": p, "ok": False, "reason": f"error: {type(e).__name__}: {e}"[:200]}
         recs.append(rec)
         print(f"{p}: {'OK' if rec['ok'] else 'DROP ' + rec.get('reason', '')} lines={rec.get('code_lines')} chains={rec.get('chains')} fail_out={rec.get('failing_outputs')}", flush=True)
     manifest = {"lines": args.lines, "seed": args.seed, "tb_seed": TB_SEED, "pairs": recs,

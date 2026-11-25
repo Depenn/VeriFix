@@ -1,0 +1,4 @@
+Hint: Output 'out_assign' has 219 mismatches. First mismatch occurred at time 5.
+Hint: Output 'out_always_comb' has no mismatches.
+Hint: Output 'out_always_ff' has no mismatches.
+Mismatches: 219 in 219 samples

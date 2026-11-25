@@ -1,0 +1,5 @@
+Hint: Output 'w' has 125 mismatches. First mismatch occurred at time 10.
+Hint: Output 'x' has 125 mismatches. First mismatch occurred at time 10.
+Hint: Output 'y' has 125 mismatches. First mismatch occurred at time 10.
+Hint: Output 'z' has 126 mismatches. First mismatch occurred at time 5.
+Mismatches: 126 in 126 samples

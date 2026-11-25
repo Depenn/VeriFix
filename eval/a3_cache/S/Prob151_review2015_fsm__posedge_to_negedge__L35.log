@@ -1,0 +1,4 @@
+Hint: Output 'shift_ena' has 712 mismatches. First mismatch occurred at time 85.
+Hint: Output 'counting' has 2575 mismatches. First mismatch occurred at time 125.
+Hint: Output 'done' has 2574 mismatches. First mismatch occurred at time 175.
+Mismatches: 3623 in 5069 samples

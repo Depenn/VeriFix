@@ -1,0 +1,5 @@
+Hint: Output 'walk_left' has 56 mismatches. First mismatch occurred at time 580.
+Hint: Output 'walk_right' has 36 mismatches. First mismatch occurred at time 600.
+Hint: Output 'aaah' has 18 mismatches. First mismatch occurred at time 690.
+Hint: Output 'digging' has 65 mismatches. First mismatch occurred at time 620.
+Mismatches: 175 in 1003 samples

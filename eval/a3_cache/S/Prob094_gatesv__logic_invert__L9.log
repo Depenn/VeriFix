@@ -1,0 +1,4 @@
+Hint: Output 'out_both' has 213 mismatches. First mismatch occurred at time 5.
+Hint: Output 'out_any' has no mismatches.
+Hint: Output 'out_different' has no mismatches.
+Mismatches: 213 in 213 samples

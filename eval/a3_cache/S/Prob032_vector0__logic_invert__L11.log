@@ -1,0 +1,5 @@
+Hint: Output 'outv' has no mismatches.
+Hint: Output 'o2' has 21 mismatches. First mismatch occurred at time 5.
+Hint: Output 'o1' has 21 mismatches. First mismatch occurred at time 5.
+Hint: Output 'o0' has 21 mismatches. First mismatch occurred at time 5.
+Mismatches: 21 in 21 samples

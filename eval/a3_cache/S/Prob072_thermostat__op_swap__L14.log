@@ -1,0 +1,4 @@
+Hint: Output 'heater' has no mismatches.
+Hint: Output 'aircon' has 120 mismatches. First mismatch occurred at time 90.
+Hint: Output 'fan' has no mismatches.
+Mismatches: 120 in 248 samples

@@ -11,3 +11,6 @@
 work/
 __pycache__/
 *.pyc
+
+# Artefak simulasi (VCD dll.) di folder kerja run v3
+results/**/_validator/

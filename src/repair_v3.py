@@ -89,6 +89,13 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
     base.write_text(buggy, encoding="utf-8", newline="\n")
     vb = v.validate(str(base), tb_path, ref_v_path=ref_path)
     best_text, best_score, trace = buggy, score_result(vb), vb.trace_lines[:10]
+    if cond == "K0":
+        # K0 tidak pernah melihat kode rusak, jadi kandidat pertamanya (walau gagal
+        # compile) harus jadi "modul terbaiknya sendiri" dan error-nya jadi umpan
+        # balik. Sebelum 25 Nov malam, skor awal = skor kode rusak, sehingga modul
+        # yang gagal compile tidak pernah diterima dan model mencoba ulang tanpa
+        # melihat error-nya (8/8 kegagalan K0 di run F1 pertama).
+        best_score = (3, 0, 0)
     best_regen: Optional[str] = None  # K0: kandidat terbaik milik model sendiri
     history: List[str] = []
     calls = infra = timeouts = streak = 0

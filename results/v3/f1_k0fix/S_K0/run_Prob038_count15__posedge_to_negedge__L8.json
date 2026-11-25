@@ -1,0 +1,63 @@
+{
+  "key": "Prob038_count15__posedge_to_negedge__L8",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 2,
+  "iterations": 2,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 2,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 307,
+  "tokens": {
+    "prompt": 596,
+    "completion": 174
+  },
+  "seconds": 6.0,
+  "fragment": [
+    8,
+    12
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.8,
+      "usage": {
+        "prompt_tokens": 190,
+        "completion_tokens": 76
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_dd80c72c35aacfa0"
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 2.9,
+      "usage": {
+        "prompt_tokens": 406,
+        "completion_tokens": 98
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_3bfa5f592335ff39"
+    }
+  ]
+}

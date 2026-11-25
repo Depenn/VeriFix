@@ -91,6 +91,15 @@ def test_k0_regenerates_from_spec(tmp_path):
     assert "~(~(a^b))" not in client.seen[0][1]["content"]
 
 
+def test_k0_sees_its_own_compile_error(tmp_path):
+    broken = "```verilog\nmodule TopModule(input a, input b, output out);\n  always @(*) out = (a == b);\nendmodule\n```"
+    good = "```verilog\nmodule TopModule(input a, input b, output out);\n  assign out = (a == b);\nendmodule\n```"
+    rec, client = run(tmp_path, "K0", [broken, good])
+    assert rec["status"] == "PASS" and rec["steps"][0]["accepted"]
+    second = client.seen[1][1]["content"]
+    assert "Your best previous attempt" in second and "compile error" in second
+
+
 def test_tampered_testbench_is_detected(tmp_path):
     c = load_case("S", PAIR)
     tb = tmp_path / "tb.sv"

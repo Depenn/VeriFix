@@ -1,0 +1,404 @@
+{
+  "table": [
+    {
+      "tier": "S",
+      "condition": "K0",
+      "n": 20,
+      "lolos": 16,
+      "lolos_ci": [
+        0.584,
+        0.919
+      ],
+      "benar": 16,
+      "benar_ci": [
+        0.584,
+        0.919
+      ],
+      "pass_first_call": 11,
+      "pass_touched_bug": 0,
+      "limit": 0,
+      "formal": {
+        "SETARA": 15,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 41,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 374.0,
+      "median_seconds": 11.0
+    }
+  ],
+  "k4_vs_k1": {
+    "S_lolos": {
+      "K4": 0,
+      "K1": 0,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "S_benar": {
+      "K4": 0,
+      "K1": 0,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "judged": {
+    "S_K0_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 59.5,
+      "benar": true
+    },
+    "S_K0_Prob035_count1to10__cmp_flip__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K0_Prob038_count15__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob040_count10__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob080_timer__if_negate__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "no counterexample within 24 steps, induction not proven",
+      "formal_seconds": 61.2,
+      "benar": true
+    },
+    "S_K0_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.1,
+      "benar": true
+    },
+    "S_K0_Prob099_m2014_q6c__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob105_rotate100__if_negate__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.6,
+      "benar": true
+    },
+    "S_K0_Prob109_fsm1__logic_invert__L25": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K0_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.5,
+      "benar": true
+    }
+  }
+}

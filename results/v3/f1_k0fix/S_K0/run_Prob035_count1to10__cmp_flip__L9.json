@@ -1,0 +1,63 @@
+{
+  "key": "Prob035_count1to10__cmp_flip__L9",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 2,
+  "iterations": 2,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 2,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 386,
+  "tokens": {
+    "prompt": 645,
+    "completion": 220
+  },
+  "seconds": 7.5,
+  "fragment": [
+    8,
+    12
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.5,
+      "usage": {
+        "prompt_tokens": 178,
+        "completion_tokens": 98
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_e3e54a1970536051"
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 3.6,
+      "usage": {
+        "prompt_tokens": 467,
+        "completion_tokens": 122
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_ef810ee20237618e"
+    }
+  ]
+}

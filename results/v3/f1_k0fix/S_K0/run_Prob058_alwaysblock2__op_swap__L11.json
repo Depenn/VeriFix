@@ -1,0 +1,117 @@
+{
+  "key": "Prob058_alwaysblock2__op_swap__L11",
+  "condition": "K0",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 174,
+  "tokens": {
+    "prompt": 2812,
+    "completion": 800
+  },
+  "seconds": 24.2,
+  "fragment": [
+    11,
+    11
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 4.2,
+      "usage": {
+        "prompt_tokens": 233,
+        "completion_tokens": 138
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_34db142626644d84"
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 5.0,
+      "usage": {
+        "prompt_tokens": 524,
+        "completion_tokens": 167
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_b0e064d5a8016d31"
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 4.8,
+      "usage": {
+        "prompt_tokens": 612,
+        "completion_tokens": 165
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_e794d94ce3f8bf17"
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 4.8,
+      "usage": {
+        "prompt_tokens": 685,
+        "completion_tokens": 165
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_f71660169addf32d"
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 4.9,
+      "usage": {
+        "prompt_tokens": 758,
+        "completion_tokens": 165
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_a1dbeeafb6684bee"
+    }
+  ]
+}

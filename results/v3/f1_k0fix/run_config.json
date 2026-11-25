@@ -1,0 +1,11 @@
+{
+  "model": "qwen3.8:latest",
+  "digest": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+  "base_url": "http://localhost:11435/v1",
+  "reasoning_effort": "none",
+  "seed": "42",
+  "max_calls": 5,
+  "tiers": "S",
+  "conditions": "K0",
+  "pairs_file": "eval/f1_pairs.txt"
+}

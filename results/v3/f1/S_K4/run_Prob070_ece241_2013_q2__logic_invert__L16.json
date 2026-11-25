@@ -1,0 +1,49 @@
+{
+  "key": "Prob070_ece241_2013_q2__logic_invert__L16",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    16
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 103,
+  "tokens": {
+    "prompt": 728,
+    "completion": 51
+  },
+  "seconds": 2.5,
+  "fragment": [
+    16,
+    16
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.2,
+      "usage": {
+        "prompt_tokens": 728,
+        "completion_tokens": 51
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        16
+      ],
+      "reply_key": "v3_72d2b5cead2c2803"
+    }
+  ]
+}

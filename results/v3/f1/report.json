@@ -1,0 +1,2138 @@
+{
+  "table": [
+    {
+      "tier": "S",
+      "condition": "K0",
+      "n": 20,
+      "lolos": 12,
+      "lolos_ci": [
+        0.387,
+        0.781
+      ],
+      "benar": 12,
+      "benar_ci": [
+        0.387,
+        0.781
+      ],
+      "pass_first_call": 11,
+      "pass_touched_bug": 0,
+      "limit": 0,
+      "formal": {
+        "SETARA": 11,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 53,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 287.2,
+      "median_seconds": 16.5
+    },
+    {
+      "tier": "S",
+      "condition": "K1",
+      "n": 20,
+      "lolos": 20,
+      "lolos_ci": [
+        0.839,
+        1.0
+      ],
+      "benar": 20,
+      "benar_ci": [
+        0.839,
+        1.0
+      ],
+      "pass_first_call": 20,
+      "pass_touched_bug": 20,
+      "limit": 0,
+      "formal": {
+        "SETARA": 19,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 20,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 721.5,
+      "median_seconds": 2.5999999999999996
+    },
+    {
+      "tier": "S",
+      "condition": "K4",
+      "n": 20,
+      "lolos": 20,
+      "lolos_ci": [
+        0.839,
+        1.0
+      ],
+      "benar": 20,
+      "benar_ci": [
+        0.839,
+        1.0
+      ],
+      "pass_first_call": 20,
+      "pass_touched_bug": 20,
+      "limit": 0,
+      "formal": {
+        "SETARA": 19,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 20,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 728.5,
+      "median_seconds": 2.4
+    },
+    {
+      "tier": "X400",
+      "condition": "K1",
+      "n": 20,
+      "lolos": 17,
+      "lolos_ci": [
+        0.64,
+        0.948
+      ],
+      "benar": 17,
+      "benar_ci": [
+        0.64,
+        0.948
+      ],
+      "pass_first_call": 16,
+      "pass_touched_bug": 17,
+      "limit": 0,
+      "formal": {
+        "SETARA": 0,
+        "BEDA": 0,
+        "TAK-TAHU": 17
+      },
+      "fresh_fail": 0,
+      "replies": 34,
+      "rejected_replies": 6,
+      "median_prompt_tokens_per_reply": 17402.666666666664,
+      "median_seconds": 23.05
+    },
+    {
+      "tier": "X400",
+      "condition": "K4",
+      "n": 20,
+      "lolos": 20,
+      "lolos_ci": [
+        0.839,
+        1.0
+      ],
+      "benar": 20,
+      "benar_ci": [
+        0.839,
+        1.0
+      ],
+      "pass_first_call": 19,
+      "pass_touched_bug": 20,
+      "limit": 0,
+      "formal": {
+        "SETARA": 0,
+        "BEDA": 0,
+        "TAK-TAHU": 20
+      },
+      "fresh_fail": 0,
+      "replies": 21,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 17400.75,
+      "median_seconds": 22.450000000000003
+    }
+  ],
+  "k4_vs_k1": {
+    "S_lolos": {
+      "K4": 20,
+      "K1": 20,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "S_benar": {
+      "K4": 20,
+      "K1": 20,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "X400_lolos": {
+      "K4": 20,
+      "K1": 17,
+      "diff_points": 15.0,
+      "K4_only": 3,
+      "K1_only": 0,
+      "mcnemar_p": 0.25
+    },
+    "X400_benar": {
+      "K4": 20,
+      "K1": 17,
+      "diff_points": 15.0,
+      "K4_only": 3,
+      "K1_only": 0,
+      "mcnemar_p": 0.25
+    }
+  },
+  "judged": {
+    "S_K0_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K1_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K4_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "X400_K1_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 298.5,
+      "benar": true
+    },
+    "X400_K4_Prob008_m2014_q4h__logic_invert__L7": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 298.5,
+      "benar": true
+    },
+    "S_K0_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K1_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K4_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "X400_K1_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 298.5,
+      "benar": true
+    },
+    "X400_K4_Prob015_vector1__logic_invert__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 298.5,
+      "benar": true
+    },
+    "S_K0_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 178.8,
+      "benar": true
+    },
+    "S_K1_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 158.3,
+      "benar": true
+    },
+    "S_K4_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 167.4,
+      "benar": true
+    },
+    "X400_K1_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob030_popcount255__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.1,
+      "benar": true
+    },
+    "S_K1_Prob035_count1to10__cmp_flip__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob035_count1to10__cmp_flip__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob035_count1to10__cmp_flip__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob035_count1to10__cmp_flip__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K1_Prob038_count15__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob038_count15__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob038_count15__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.1,
+      "benar": true
+    },
+    "X400_K4_Prob038_count15__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.1,
+      "benar": true
+    },
+    "S_K1_Prob040_count10__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.3,
+      "benar": true
+    },
+    "S_K4_Prob040_count10__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.3,
+      "benar": true
+    },
+    "X400_K1_Prob040_count10__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.1,
+      "benar": true
+    },
+    "X400_K4_Prob040_count10__posedge_to_negedge__L8": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K0_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K1_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K4_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "X400_K4_Prob048_m2014_q4c__posedge_to_negedge__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "S_K1_Prob058_alwaysblock2__op_swap__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob058_alwaysblock2__op_swap__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob058_alwaysblock2__op_swap__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "X400_K4_Prob058_alwaysblock2__op_swap__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "S_K1_Prob068_countbcd__cmp_flip__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.6,
+      "benar": true
+    },
+    "S_K4_Prob068_countbcd__cmp_flip__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.5,
+      "benar": true
+    },
+    "X400_K1_Prob068_countbcd__cmp_flip__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob068_countbcd__cmp_flip__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K0_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K1_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob070_ece241_2013_q2__logic_invert__L16": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.1,
+      "benar": true
+    },
+    "S_K0_Prob080_timer__if_negate__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "no counterexample within 24 steps, induction not proven",
+      "formal_seconds": 256.4,
+      "benar": true
+    },
+    "S_K1_Prob080_timer__if_negate__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "no counterexample within 24 steps, induction not proven",
+      "formal_seconds": 92.4,
+      "benar": true
+    },
+    "S_K4_Prob080_timer__if_negate__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "no counterexample within 24 steps, induction not proven",
+      "formal_seconds": 101.2,
+      "benar": true
+    },
+    "X400_K4_Prob080_timer__if_negate__L12": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K0_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K1_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K4_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "X400_K1_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob081_7458__logic_invert__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "S_K0_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "S_K1_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K1_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "X400_K4_Prob091_2012_q2b__logic_invert__L9": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K0_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.6,
+      "benar": true
+    },
+    "S_K1_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.5,
+      "benar": true
+    },
+    "S_K4_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.4,
+      "benar": true
+    },
+    "X400_K1_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob092_gatesv100__logic_invert__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 301.2,
+      "benar": true
+    },
+    "S_K0_Prob099_m2014_q6c__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K1_Prob099_m2014_q6c__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob099_m2014_q6c__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.1,
+      "benar": true
+    },
+    "X400_K4_Prob099_m2014_q6c__op_swap__L10": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "S_K1_Prob105_rotate100__if_negate__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 2.8,
+      "benar": true
+    },
+    "S_K4_Prob105_rotate100__if_negate__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 2.4,
+      "benar": true
+    },
+    "X400_K1_Prob105_rotate100__if_negate__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 322.2,
+      "benar": true
+    },
+    "X400_K4_Prob105_rotate100__if_negate__L13": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 324.4,
+      "benar": true
+    },
+    "S_K0_Prob109_fsm1__logic_invert__L25": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K1_Prob109_fsm1__logic_invert__L25": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "S_K4_Prob109_fsm1__logic_invert__L25": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.2,
+      "benar": true
+    },
+    "X400_K4_Prob109_fsm1__logic_invert__L25": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 318.6,
+      "benar": true
+    },
+    "S_K1_Prob115_shift18__case_value__L18": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.6,
+      "benar": true
+    },
+    "S_K4_Prob115_shift18__case_value__L18": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 1.5,
+      "benar": true
+    },
+    "X400_K1_Prob115_shift18__case_value__L18": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 313.2,
+      "benar": true
+    },
+    "X400_K4_Prob115_shift18__case_value__L18": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "S_K0_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.9,
+      "benar": true
+    },
+    "S_K1_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.8,
+      "benar": true
+    },
+    "S_K4_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.8,
+      "benar": true
+    },
+    "X400_K1_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob118_history_shift__if_negate__L15": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    },
+    "S_K1_Prob126_circuit6__case_value__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.5,
+      "benar": true
+    },
+    "S_K4_Prob126_circuit6__case_value__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.5,
+      "benar": true
+    },
+    "X400_K1_Prob126_circuit6__case_value__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob126_circuit6__case_value__L11": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    }
+  }
+}

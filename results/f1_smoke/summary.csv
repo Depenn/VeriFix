@@ -1,0 +1,6 @@
+tier,condition,pair,operator,status,reason,passed,pass_first_call,touched_bug,calls,iterations,infra_errors,timeouts,changed_lines,bug_lines,fragment,prompt_tokens,completion_tokens,seconds
+S,K0,Prob082_lfsr32__posedge_to_negedge__L17,posedge_to_negedge,FAIL,max_calls,False,False,,5,5,0,0,,17,17-22,1562,4659,139.1
+S,K1,Prob082_lfsr32__posedge_to_negedge__L17,posedge_to_negedge,PASS,ok,True,True,True,1,1,0,0,17,17,17-22,747,34,5.2
+S,K4,Prob082_lfsr32__posedge_to_negedge__L17,posedge_to_negedge,PASS,ok,True,True,True,1,1,0,0,17,17,17-22,754,92,7.2
+X400,K1,Prob082_lfsr32__posedge_to_negedge__L17,posedge_to_negedge,PASS,ok,True,True,True,1,1,0,0,316,316,316-321,17091,116,4.8
+X400,K4,Prob082_lfsr32__posedge_to_negedge__L17,posedge_to_negedge,PASS,ok,True,True,True,1,1,0,0,316,316,316-321,17102,116,5.2

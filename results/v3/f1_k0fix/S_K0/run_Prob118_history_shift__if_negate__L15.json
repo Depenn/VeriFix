@@ -1,0 +1,45 @@
+{
+  "key": "Prob118_history_shift__if_negate__L15",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 2048,
+  "tokens": {
+    "prompt": 399,
+    "completion": 329
+  },
+  "seconds": 10.0,
+  "fragment": [
+    14,
+    22
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 9.7,
+      "usage": {
+        "prompt_tokens": 399,
+        "completion_tokens": 329
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_2098bfb974183d57"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "key": "Prob040_count10__posedge_to_negedge__L8",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    8
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 316,
+  "tokens": {
+    "prompt": 504,
+    "completion": 30
+  },
+  "seconds": 1.8,
+  "fragment": [
+    8,
+    12
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 1.6,
+      "usage": {
+        "prompt_tokens": 504,
+        "completion_tokens": 30
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        8
+      ],
+      "reply_key": "v3_7c8ed49991d2849b"
+    }
+  ]
+}

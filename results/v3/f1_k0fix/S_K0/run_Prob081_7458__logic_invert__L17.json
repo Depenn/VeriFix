@@ -1,0 +1,45 @@
+{
+  "key": "Prob081_7458__logic_invert__L17",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 439,
+  "tokens": {
+    "prompt": 391,
+    "completion": 199
+  },
+  "seconds": 5.9,
+  "fragment": [
+    17,
+    17
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 5.7,
+      "usage": {
+        "prompt_tokens": 391,
+        "completion_tokens": 199
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_2007dda2cea3530a"
+    }
+  ]
+}

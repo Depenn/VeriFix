@@ -1,0 +1,45 @@
+{
+  "key": "Prob080_timer__if_negate__L12",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 4114,
+  "tokens": {
+    "prompt": 357,
+    "completion": 114
+  },
+  "seconds": 4.1,
+  "fragment": [
+    11,
+    13
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.8,
+      "usage": {
+        "prompt_tokens": 357,
+        "completion_tokens": 114
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_234d84cf63f441fb"
+    }
+  ]
+}

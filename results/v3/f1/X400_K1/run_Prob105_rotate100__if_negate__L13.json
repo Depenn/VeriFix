@@ -1,0 +1,49 @@
+{
+  "key": "Prob105_rotate100__if_negate__L13",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    397
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 358,
+  "tokens": {
+    "prompt": 16961,
+    "completion": 46
+  },
+  "seconds": 20.7,
+  "fragment": [
+    394,
+    401
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.2,
+      "usage": {
+        "prompt_tokens": 16961,
+        "completion_tokens": 46
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        397
+      ],
+      "reply_key": "v3_d13f7b9096fb66c5"
+    }
+  ]
+}

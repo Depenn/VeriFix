@@ -1,0 +1,49 @@
+{
+  "key": "Prob092_gatesv100__logic_invert__L13",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    431
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 17263,
+    "completion": 83
+  },
+  "seconds": 21.7,
+  "fragment": [
+    431,
+    431
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.3,
+      "usage": {
+        "prompt_tokens": 17263,
+        "completion_tokens": 83
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        431
+      ],
+      "reply_key": "v3_8de267205a820f24"
+    }
+  ]
+}

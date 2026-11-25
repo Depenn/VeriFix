@@ -1,0 +1,268 @@
+{
+  "table": [
+    {
+      "tier": "S",
+      "condition": "K0",
+      "n": 1,
+      "lolos": 0,
+      "lolos_ci": [
+        0.0,
+        0.793
+      ],
+      "benar": 0,
+      "benar_ci": [
+        0.0,
+        0.793
+      ],
+      "pass_first_call": 0,
+      "pass_touched_bug": 0,
+      "limit": 0,
+      "formal": {
+        "SETARA": 0,
+        "BEDA": 0,
+        "TAK-TAHU": 0
+      },
+      "fresh_fail": 0,
+      "replies": 5,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 312.4,
+      "median_seconds": 139.1
+    },
+    {
+      "tier": "S",
+      "condition": "K1",
+      "n": 1,
+      "lolos": 1,
+      "lolos_ci": [
+        0.207,
+        1.0
+      ],
+      "benar": 1,
+      "benar_ci": [
+        0.207,
+        1.0
+      ],
+      "pass_first_call": 1,
+      "pass_touched_bug": 1,
+      "limit": 0,
+      "formal": {
+        "SETARA": 1,
+        "BEDA": 0,
+        "TAK-TAHU": 0
+      },
+      "fresh_fail": 0,
+      "replies": 1,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 747.0,
+      "median_seconds": 5.2
+    },
+    {
+      "tier": "S",
+      "condition": "K4",
+      "n": 1,
+      "lolos": 1,
+      "lolos_ci": [
+        0.207,
+        1.0
+      ],
+      "benar": 1,
+      "benar_ci": [
+        0.207,
+        1.0
+      ],
+      "pass_first_call": 1,
+      "pass_touched_bug": 1,
+      "limit": 0,
+      "formal": {
+        "SETARA": 1,
+        "BEDA": 0,
+        "TAK-TAHU": 0
+      },
+      "fresh_fail": 0,
+      "replies": 1,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 754.0,
+      "median_seconds": 7.2
+    },
+    {
+      "tier": "X400",
+      "condition": "K1",
+      "n": 1,
+      "lolos": 1,
+      "lolos_ci": [
+        0.207,
+        1.0
+      ],
+      "benar": 1,
+      "benar_ci": [
+        0.207,
+        1.0
+      ],
+      "pass_first_call": 1,
+      "pass_touched_bug": 1,
+      "limit": 0,
+      "formal": {
+        "SETARA": 0,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 1,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 17091.0,
+      "median_seconds": 4.8
+    },
+    {
+      "tier": "X400",
+      "condition": "K4",
+      "n": 1,
+      "lolos": 1,
+      "lolos_ci": [
+        0.207,
+        1.0
+      ],
+      "benar": 1,
+      "benar_ci": [
+        0.207,
+        1.0
+      ],
+      "pass_first_call": 1,
+      "pass_touched_bug": 1,
+      "limit": 0,
+      "formal": {
+        "SETARA": 0,
+        "BEDA": 0,
+        "TAK-TAHU": 1
+      },
+      "fresh_fail": 0,
+      "replies": 1,
+      "rejected_replies": 0,
+      "median_prompt_tokens_per_reply": 17102.0,
+      "median_seconds": 5.2
+    }
+  ],
+  "k4_vs_k1": {
+    "S_lolos": {
+      "K4": 1,
+      "K1": 1,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "S_benar": {
+      "K4": 1,
+      "K1": 1,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "X400_lolos": {
+      "K4": 1,
+      "K1": 1,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    },
+    "X400_benar": {
+      "K4": 1,
+      "K1": 1,
+      "diff_points": 0.0,
+      "K4_only": 0,
+      "K1_only": 0,
+      "mcnemar_p": 1.0
+    }
+  },
+  "judged": {
+    "S_K1_Prob082_lfsr32__posedge_to_negedge__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.7,
+      "benar": true
+    },
+    "S_K4_Prob082_lfsr32__posedge_to_negedge__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "SETARA",
+      "formal_detail": "induction proven",
+      "formal_seconds": 0.7,
+      "benar": true
+    },
+    "X400_K1_Prob082_lfsr32__posedge_to_negedge__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.2,
+      "benar": true
+    },
+    "X400_K4_Prob082_lfsr32__posedge_to_negedge__L17": {
+      "lolos": true,
+      "fresh_ok": true,
+      "fresh": {
+        "7001": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7002": {
+          "status": "PASS",
+          "mismatches": 0
+        },
+        "7003": {
+          "status": "PASS",
+          "mismatches": 0
+        }
+      },
+      "formal": "TAK-TAHU",
+      "formal_detail": "yosys timeout 300s",
+      "formal_seconds": 300.3,
+      "benar": true
+    }
+  }
+}

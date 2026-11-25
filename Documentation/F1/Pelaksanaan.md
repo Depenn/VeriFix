@@ -21,10 +21,16 @@ Aturan: `Documentation/F1/Rencana.md` (di-commit sebelum panggilan model pertama
 | X400 | K1 `tanpa-lok` | **17/20** | 0,64–0,95 | 17 | 16 | 17 | 6/34 |
 | X400 | K4 `orakel` | **20/20** | 0,84–1,00 | 20 | 19 | 20 | 0/21 |
 
-- **Benar = lolos di semua sel**: tidak ada lolos-palsu.
-  - Stimulus baru: 0 gagal.
-  - Formal: S 49 SETARA, 3 TAK-TAHU, 0 BEDA; X400 37 TAK-TAHU, 0 BEDA, karena SETARA tidak tercapai di 400 baris (F2).
+- **Tidak ada lolos-palsu yang terdeteksi.** Semua kandidat yang lolos juga lolos stimulus baru (seed 7001–7003), dan tidak ada yang BEDA. Kekuatan buktinya beda per tier:
+  - **S:** terbukti SETARA secara formal untuk K0 15/16, K1 19/20, K4 19/20; sisanya TAK-TAHU (angka K0 dari `results/v3/f1_k0fix/report.json`).
+  - **X400:** formal selalu TAK-TAHU (SETARA tidak tercapai di 400 baris, F2), dan stimulus baru memakai generator yang sama dengan testbench umpan balik, hanya seed-nya lain.
+    - Teks kandidat sama persis dengan referensi (spasi diabaikan): K1 15/17, K4 18/20.
+    - Dua sisanya (Prob070, Prob118, di K1 dan K4) **tidak terbantah**, belum terbukti benar.
+    - Prob118: `= 0` jadi `<= 0` di cabang reset.
+    - Prob070: `assign n710 = (n940 == n512) ? n940 : 1'bx;` disederhanakan jadi `assign n710 = n940;` (lengan `1'bx` adalah *don't care* di referensi). Di K1, kandidatnya juga berbeda dari referensi di baris `n512`.
 - **K4 vs K1:** di S 20 vs 20. Di X400 **20 vs 17, selisih 15 poin**: 3 pasangan hanya lolos di K4, 0 pasangan hanya lolos di K1, McNemar eksak p = 0,25.
+  - PASS di jawaban pertama: K4 19 vs K1 16.
+  - Dengan seed 42 dan temperatur 0, jawaban ulang sering identik walau ada riwayat percobaan yang ditolak (3 kegagalan K1 di bawah). Jadi 5 jawaban kira-kira setara dengan sedikit percobaan berbeda, dan perbandingan jawaban pertama adalah pembanding yang lebih jujur.
 - Panjang prompt K1 dan K4 praktis sama (median 17.403 vs 17.401 token per jawaban), sesuai desain.
 
 ## Tiga kegagalan K1 di X400
@@ -35,7 +41,11 @@ Aturan: `Documentation/F1/Rencana.md` (di-commit sebelum panggilan model pertama
 | `Prob099_m2014_q6c__op_swap__L10` | 5× mengedit baris 290, bug di baris 308 | Langsung; kerucut 7 |
 | `Prob109_fsm1__logic_invert__L25` | 5× mengedit baris 321, bug di baris 323 | Langsung; kerucut 7 |
 
-Ketiganya adalah pasangan dengan kerucut terbesar di sampel. Model salah lokasi dan mengulang jawaban yang sama walau diberi riwayat percobaan yang ditolak (pola yang sama dengan Prob113 pada 25 Nov siang). Ini pengamatan dari 3 kasus, belum bukti hubungan.
+Ukuran kerucut ke-20 pasangan, diurutkan (`x_tier_cone_stats.py`): 45, 35, **18**, 15, **7**, 7, **7**, 5, 4, 4, 2, 2, lalu 1 × 8. Tebal = gagal di K1.
+- Ketiga kegagalan ada di 7 pasangan dengan kerucut ≥ 7; tidak ada kegagalan di 13 pasangan dengan kerucut ≤ 5.
+- Tapi **dua kerucut terbesar (Prob081: 45, Prob091: 35) lolos di K1**. Jadi ini bukan "kerucut terbesar yang gagal".
+
+Model salah lokasi dan mengulang jawaban yang sama walau diberi riwayat percobaan yang ditolak (pola yang sama dengan Prob113 pada 25 Nov siang). Ini pengamatan dari 3 kasus, belum bukti hubungan.
 
 ## K0: bug di loop, ditemukan setelah run
 
@@ -66,11 +76,15 @@ Yang harus ditulis bersama keputusan ini:
 
 ## Reproduksi
 
+**Jangan jalankan ulang perintah run di `results/v3/f1/` dengan K0.** Baris K0 di sana dibuat oleh loop lama (commit `0219f74`). Loop sekarang sudah diperbaiki, jadi K0 akan memanggil model lagi dan menimpa `summary.csv`.
+
+Replay K1/K4 sudah diuji (25 Nov) di salinan folder: 80/80 baris identik, 0 panggilan model baru. `run_f1.py` tetap mengecek digest model lewat tunnel, jadi replay juga butuh tunnel.
+
 ```
-python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1                       # butuh tunnel + env
-python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1_k0fix --tiers S --conditions K0
+# salin dulu ke folder lain kalau hanya ingin memeriksa (run menimpa summary.csv)
+python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out <salinan results/v3/f1> --conditions K1,K4
+python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out <salinan results/v3/f1_k0fix> --tiers S --conditions K0
 python scripts/f1_report.py --out results/v3/f1
 python scripts/f1_report.py --out results/v3/f1_k0fix
+python scripts/x_tier_cone_stats.py
 ```
-
-Jawaban model tersimpan di `fix_*.json`. Menjalankan ulang perintah run dengan folder yang sama memutar ulang dari cache tanpa memanggil model.

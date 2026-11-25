@@ -52,7 +52,7 @@ Proposal awal terlalu besar untuk waktu 11 minggu, jadi dipangkas pada 5 Okt 202
 **Yang tidak berubah:** 3 agent (Cari → Perbaiki → Cek), loop berulang, dan
 prinsip "AI memperbaiki kode yang ada, bukan menulis dari nol".
 
-**Perubahan v3 (diadopsi 25 Nov, belum dibangun):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
+**Perubahan v3 (diadopsi 25 Nov; F0–F2 dan format edit F4 sudah dibangun, Agent A v3 belum):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
 panjang modul), Agent A berbasis bukti simulasi (aturan regex v1 tetap disimpan sebagai pembanding `statis`),
 Agent B menulis edit cari-ganti, hakim akhir terpisah (stimulus baru + ekuivalensi formal), backend resmi hanya
 `http`, dan benchmark bertingkat S/X/O/R. Rinciannya di Blueprint v3 §1 dan §4–§6. Tabel di atas dan §4 masih
@@ -125,7 +125,7 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
 | Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
 | Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
-| Test otomatis | **1844 lulus** (25 Nov, termasuk hakim akhir dan paket bukti F2, termasuk perkakas fase 8, jalur `http` dengan server tiruan, jalur `cli_sandbox`, pengaman `results/v3/`, format edit v3 untuk 737 + 47 kunci jawaban, kebocoran prompt v3, dan loop v3) | `python -m pytest tests -q` |
+| Test otomatis | **1847 lulus** (25 Nov malam, termasuk hakim akhir dan paket bukti F2, termasuk perkakas fase 8, jalur `http` dengan server tiruan, jalur `cli_sandbox`, pengaman `results/v3/`, format edit v3 untuk 737 + 47 kunci jawaban, kebocoran prompt v3, dan loop v3) | `python -m pytest tests -q` |
 | Kunci anti-curang | 312 berkas: 156 testbench + 156 referensi (5 Nov) | `python tools/tb_guard.py verify` |
 | Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
 | Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
@@ -315,7 +315,7 @@ digabung dengan hasil v3. Mode `--no-agent-a` dari fase 9 setara kondisi K1 `tan
 | Fase v3 | Isi | Status |
 |---|---|---|
 | F0 | Persiapan: arsip hasil v1, pasang Yosys, kunci backend `http`, putuskan model dan kuota | 🟡 **Model diputuskan user 25 Nov: `qwen3.8:latest` (digest `aaee06c39dcf`, 27,3B Q4_K_M) di Ollama bersama DGX, thinking mati (`FIXER_REASONING_EFFORT=none`), seed 42, temperatur 0**, lewat tunnel yang dibuka user. Tanpa kuota harian. ✅ **Selesai 25 Nov:** Yosys 0.66 terpasang (`C:\msys64\ucrt64\bin\yosys.exe`, uji `equiv_make` Prob012: kode sama dan `a == b` setara, kode bug tidak); hasil v1 diberi label arsip di `results/README.md` (tidak dipindah); hasil v3 wajib di `results/v3/` dan `run_pipeline.py` menolak backend selain `http` di sana (`src/official_run.py`) |
-| F1 | Eksperimen nol: Tier X400, mode `--oracle-loc` dan `--regen`, K0/K1/K4 di 20 pasangan dev, **Gerbang H** | ✅ **Run 25 Nov malam** (`Documentation/F1/Pelaksanaan.md`, `results/v3/f1/`). Dev, bukan akurasi. S: K1 20/20, K4 20/20, K0 16/20 (12/20 di run pertama karena bug loop K0, dijalankan ulang di `results/v3/f1_k0fix/`). **X400: K4 20/20, K1 17/20, selisih 15 poin = tepat ambang Gerbang H → menurut aturan: lanjut**, tapi hanya 3 pasangan, McNemar p = 0,25, K4 di plafon. Lolos = benar di semua sel (0 lolos-palsu). 0 gangguan layanan. Persiapan: Aturan ditulis sebelum run: `Documentation/F1/Rencana.md`. Perubahan dari blueprint: Tier X memakai nama netral + campur + rangkai (keputusan user), K0 hanya di Tier S, tanpa eskalasi, metrik utama F1 = lolos (hakim akhir baru di F2). X400: **47/48 lolos 4 pemeriksaan §5.2** (`data/stitched/X400/manifest.json`, build deterministik). Penelusuran nama mundur dari output gagal: bug langsung menulis output gagal di 18/20 pasangan F1, kerucut median 3 dari 68 potongan (`scripts/x_tier_cone_stats.py`), jadi umpan balik simulator sudah memberi petunjuk lokasi kuat |
+| F1 | Eksperimen nol: Tier X400, mode `--oracle-loc` dan `--regen`, K0/K1/K4 di 20 pasangan dev, **Gerbang H** | ✅ **Run 25 Nov malam** (`Documentation/F1/Pelaksanaan.md`, `results/v3/f1/`). Dev, bukan akurasi. S: K1 20/20, K4 20/20, K0 16/20 (12/20 di run pertama karena bug loop K0, dijalankan ulang di `results/v3/f1_k0fix/`). **X400: K4 20/20, K1 17/20, selisih 15 poin = tepat ambang Gerbang H → menurut aturan: lanjut**, tapi hanya 3 pasangan, McNemar p = 0,25, K4 di plafon. Tidak ada lolos-palsu yang terdeteksi: S terbukti SETARA (K0 15/16, K1 19/20, K4 19/20, sisanya TAK-TAHU); X400 formal selalu TAK-TAHU, teks sama persis dengan referensi K1 15/17 dan K4 18/20, sisanya hanya "tidak terbantah". PASS jawaban pertama X400: K4 19, K1 16. 0 gangguan layanan. Persiapan: Aturan ditulis sebelum run: `Documentation/F1/Rencana.md`. Perubahan dari blueprint: Tier X memakai nama netral + campur + rangkai (keputusan user), K0 hanya di Tier S, tanpa eskalasi, metrik utama F1 = lolos (hakim akhir baru di F2). X400: **47/48 lolos 4 pemeriksaan §5.2** (`data/stitched/X400/manifest.json`, build deterministik). Penelusuran nama mundur dari output gagal: bug langsung menulis output gagal di 18/20 pasangan F1, kerucut median 3 dari 68 potongan (`scripts/x_tier_cone_stats.py`), jadi umpan balik simulator sudah memberi petunjuk lokasi kuat |
 | F2 | Agent C v3: paket bukti, skor bergradasi, hakim akhir | ✅ **25 Nov** (`Documentation/F2/Pelaksanaan.md`). Paket bukti sah 737/737, tanpa nama internal referensi. Formal (Yosys, `clk2fflogic`, X-init): referensi vs referensi 142 SETARA / 14 TAK-TAHU / **0 BEDA**; kode rusak 704 BEDA / 28 TAK-TAHU / 5 SETARA (4 `sens_drop` + 1 `x` eksplisit, titik buta formal, diperiksa manual); X400 kode rusak 42/47 BEDA, SETARA tidak tercapai di 400 baris. Stimulus baru (seed 7001–7003) 156/156 PASS. **benar** = lolos + stimulus baru + bukan BEDA. Sinyal internal DUT belum. Paket bukti belum dipakai di prompt F1 |
 | F3 | Agent A v3 berbasis bukti, dibekukan sebelum heldout | ⬜ |
 | F4 | Agent B v3 (edit cari-ganti, guard v2) + tangga eskalasi | 🟡 Format edit dibangun lebih dulu untuk F1 (25 Nov): blok `EDIT a-b / OLD / NEW / END` bernomor baris dengan OLD diverifikasi (bukan cari-ganti murni, karena baris kembar seperti Prob113 ambigu), maks 5 baris, tambah statement boleh (`src/edit_format.py`). 737/737 kunci jawaban S dan 47/47 X400 lolos sebagai edit. Tangga eskalasi belum |
@@ -370,6 +370,13 @@ ronde 1** dan **PASS yang menyentuh baris bug**. Syarat lainnya ada di
 10. Timeout model sering muncul saat baris bug tidak ada di daftar curiga (sampel kecil,
     penyebabnya masih dugaan). Latensi model juga berubah-ubah antar-run. Sesi yang timeout
     terlihat memakai banyak tool (§6d); kaitan keduanya belum dibuktikan.
+11. Hakim formal (Yosys) punya dua titik buta: sensitivity list yang tidak lengkap dan nilai `x` eksplisit di kandidat
+    dinilai SETARA walau simulasi berbeda (5/737 kode rusak, F2). Di modul 400 baris, SETARA tidak tercapai, jadi
+    "benar" di Tier X bertumpu pada stimulus baru dari generator yang sama dengan testbench umpan balik.
+12. Tier X400 dangkal: di 18/20 pasangan F1, baris bug langsung menulis output yang gagal, dan umpan balik simulator
+    menyebut output itu. Desain nyata biasanya lebih dalam.
+13. Dengan seed 42 dan temperatur 0, jawaban ulang sering identik walau riwayat percobaan yang ditolak dikirim.
+    Anggaran 5 jawaban kira-kira setara dengan beberapa percobaan berbeda saja.
 
 ---
 

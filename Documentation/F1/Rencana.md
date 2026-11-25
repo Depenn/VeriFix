@@ -88,3 +88,12 @@ python tools/build_tier_x.py --lines 400 --pairs-file eval/f1_x400_build.txt   #
 python scripts/x_tier_cone_stats.py
 python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1   # butuh tunnel + env (lihat docstring)
 ```
+
+## Koreksi dari uji coba, sebelum run resmi (25 November, malam)
+
+Uji coba di 1 pasangan cadangan (`Prob082_lfsr32__posedge_to_negedge__L17`, bukan bagian dari 20 pasangan F1, di `results/f1_smoke/`, bukan `results/v3/`) menemukan dua bug di perkakas, bukan di model:
+
+1. **Guard v2 menghitung panjang blok, bukan baris yang berubah.** Model menyalin seluruh potongan 17–22 ke OLD/NEW tapi hanya mengubah `negedge` → `posedge`. Guard menghitung 6 baris dan menolak perbaikan yang benar 5 kali berturut-turut. Sekarang yang dihitung adalah baris yang benar-benar berbeda di dalam blok (`Hunk.size`). Batasnya tetap 5.
+2. **`END` yang hilang di baris terakhir** membuat jawaban dianggap tidak berisi blok. Sekarang blok boleh berakhir di ujung jawaban atau sebelum `EDIT` berikutnya.
+
+Setelah koreksi, uji coba diulang dari awal: K1 dan K4 di S dan X400 PASS di jawaban pertama; K0 gagal 5 kali karena modulnya sendiri gagal compile (`q` dideklarasikan wire). Jawaban K0 identik dengan uji coba pertama (seed 42). Aturan lain tidak berubah.

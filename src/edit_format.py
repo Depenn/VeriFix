@@ -24,6 +24,7 @@ Selisih token tidak lagi jadi gerbang (dicatat sebagai metrik di tempat lain).
 
 from __future__ import annotations
 
+import difflib
 import re
 from dataclasses import dataclass, field
 from typing import Iterable, List, Optional, Tuple
@@ -34,7 +35,9 @@ _BLOCK = re.compile(
     r"^[ \t]*EDIT[ \t]+(\d+)(?:[ \t]*-[ \t]*(\d+))?[ \t]*\r?\n"
     r"[ \t]*OLD:[ \t]*\r?\n(.*?)"
     r"^[ \t]*NEW:[ \t]*\r?\n(.*?)"
-    r"^[ \t]*END[ \t]*$",
+    # END boleh hilang kalau blok berakhir di ujung jawaban atau sebelum EDIT
+    # berikutnya (uji coba 25 Nov: model lupa END di baris terakhir).
+    r"(?:^[ \t]*END[ \t]*$|(?=^[ \t]*EDIT[ \t]+\d)|\Z)",
     re.S | re.M,
 )
 
@@ -46,9 +49,25 @@ class Hunk:
     old: List[str]
     new: List[str]
 
+    def _ops(self):
+        a, b = [_norm(x) for x in self.old], [_norm(x) for x in self.new]
+        return [op for op in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes() if op[0] != "equal"]
+
     @property
     def size(self) -> int:
-        return max(len(self.old), len(self.new))
+        """Baris yang BENAR-BENAR berubah di dalam blok, bukan panjang blok.
+
+        Uji coba 25 Nov: model menyalin seluruh potongan 17-22 ke OLD/NEW tapi hanya
+        mengubah satu baris; menghitung panjang blok menolak perbaikan yang benar.
+        """
+        return sum(max(i2 - i1, j2 - j1) for _t, i1, i2, j1, j2 in self._ops())
+
+    def changed_lines(self) -> List[int]:
+        """Nomor baris asli yang diubah/dihapus, atau tempat baris disisipkan."""
+        out = set()
+        for _t, i1, i2, _j1, _j2 in self._ops():
+            out.update(range(self.first + i1, self.first + i2) if i2 > i1 else [self.first + max(0, i1 - 1)])
+        return sorted(out)
 
 
 @dataclass
@@ -117,7 +136,7 @@ def apply_edits(code: str, text: str, allowed: Iterable[int], max_changed: int =
     out = list(lines)
     for h in sorted(effective, key=lambda h: -h.first):
         out[h.first - 1:h.last] = h.new
-    changed = sorted({ln for h in effective for ln in range(h.first, h.last + 1)})
+    changed = sorted({ln for h in effective for ln in h.changed_lines()})
     return EditResult("\n".join(out) + ("\n" if trailing_nl else ""), effective, changed)
 
 

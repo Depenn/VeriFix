@@ -58,6 +58,27 @@ def test_noop_overlap_and_garbage_are_rejected():
     assert "no EDIT block" in apply_edits(CODE, "```verilog\nmodule x; endmodule\n```", ALL).error
 
 
+BLOCK = "module TopModule(input clk, input reset, output reg q);\n  always @(negedge clk) begin\n    if (reset)\n      q <= 1'b0;\n    else\n      q <= ~q;\n  end\nendmodule\n"
+OLD_BLOCK = BLOCK.split("\n")[1:7]
+
+
+def test_copying_a_whole_block_counts_only_lines_that_change():
+    # Uji coba 25 Nov: model menyalin potongan 2-7 utuh dan hanya mengubah satu baris.
+    new = ["  always @(posedge clk) begin"] + OLD_BLOCK[1:]
+    r = apply_edits(BLOCK, format_edit(2, 7, OLD_BLOCK, new), range(2, 8))
+    assert r.error is None and r.changed_lines == [2]
+    many = [l + " // x" for l in OLD_BLOCK]
+    assert f"at most {MAX_CHANGED_LINES}" in apply_edits(BLOCK, format_edit(2, 7, OLD_BLOCK, many), range(2, 8)).error
+
+
+def test_missing_end_at_the_end_of_the_reply_is_tolerated():
+    text = format_edit(4, 4, ["  assign out = ~(~(a^b));"], ["  assign out = ~(a^b);"]).rsplit("\nEND", 1)[0]
+    r = apply_edits(CODE, text, ALL)
+    assert r.error is None and r.changed_lines == [4]
+    two = text + "\n" + format_edit(2, 2, ["  wire t;"], ["  wire t, u;"])
+    assert len(parse_edits(two)) == 2
+
+
 def test_multiple_edits_and_code_fences():
     text = "```\n" + format_edit(4, 4, ["  assign out = ~(~(a^b));"], ["  assign out = ~(a^b);"]) + "\n" + format_edit(2, 2, ["  wire t;"], ["  wire t, u;"]) + "\n```"
     assert len(parse_edits(text)) == 2

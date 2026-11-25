@@ -1,0 +1,8 @@
+{
+  "commit": "50072b9c9b0194efb965703aef2112c9942084f2",
+  "date": "2026-11-25",
+  "weights": {"ochiai": 1.0, "distance": 1.0, "lint": 0.0},
+  "use_intersection": true,
+  "tuned_on": "data/stitched/X400_tune (386 pasangan dev, eval/agent_a_v3_tune.json)",
+  "rule": "Setelah file ini di-commit, src/agent_a_v3.py tidak boleh diubah. Heldout dijalankan satu kali."
+}

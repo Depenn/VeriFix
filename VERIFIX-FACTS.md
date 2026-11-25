@@ -125,7 +125,7 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
 | Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
 | Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
-| Test otomatis | **1833 lulus** (25 Nov, termasuk perkakas fase 8, jalur `http` dengan server tiruan, jalur `cli_sandbox`, pengaman `results/v3/`, format edit v3 untuk 737 + 47 kunci jawaban, kebocoran prompt v3, dan loop v3) | `python -m pytest tests -q` |
+| Test otomatis | **1844 lulus** (25 Nov, termasuk hakim akhir dan paket bukti F2, termasuk perkakas fase 8, jalur `http` dengan server tiruan, jalur `cli_sandbox`, pengaman `results/v3/`, format edit v3 untuk 737 + 47 kunci jawaban, kebocoran prompt v3, dan loop v3) | `python -m pytest tests -q` |
 | Kunci anti-curang | 312 berkas: 156 testbench + 156 referensi (5 Nov) | `python tools/tb_guard.py verify` |
 | Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
 | Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
@@ -280,6 +280,8 @@ Lewat tunnel `ssh -L 11435:localhost:11434` (dibuka user, 25 Nov): **pipeline v1
 token keluar): 2.596 token dalam 16,1 s (162 token/detik) dan 10.426 token dalam 50,3 s (207 token/detik); token keluar
 turun ke 3,4 dan 2,5 token/detik pada konteks sepanjang itu. Akibatnya: menulis ulang modul ratusan baris (ribuan token
 keluar) tidak muat di batas 300 s, jadi di DGX format edit v3 wajib, dan K0 `regen` di tier X tidak layak.
+**DGX tidak terjangkau sejak sore 25 Nov** (output dari user: `ssh` dan `Test-NetConnection` port 22 timeout, ping gagal,
+dari jaringan yang sama dengan tunnel yang berhasil siang harinya). Penyebab belum diketahui. Run F1 menunggu DGX.
 **Perbandingan 10 pasangan dev (25 Nov), aturan sama dengan 10 Nov kecuali thinking mati:** Qwen3.8 di DGX 9/10 PASS,
 9/10 PASS ronde 1 menyentuh baris bug (Nemotron 9/10 dan 10/10), 24 panggilan, 19 menit, 0 gangguan layanan. Gagal:
 `Prob113` (`FAIL max_iters`, jawaban yang sama diulang). Selisihnya belum berarti; ini pemilihan mesin, **bukan akurasi**.
@@ -314,7 +316,7 @@ digabung dengan hasil v3. Mode `--no-agent-a` dari fase 9 setara kondisi K1 `tan
 |---|---|---|
 | F0 | Persiapan: arsip hasil v1, pasang Yosys, kunci backend `http`, putuskan model dan kuota | 🟡 **Model diputuskan user 25 Nov: `qwen3.8:latest` (digest `aaee06c39dcf`, 27,3B Q4_K_M) di Ollama bersama DGX, thinking mati (`FIXER_REASONING_EFFORT=none`), seed 42, temperatur 0**, lewat tunnel yang dibuka user. Tanpa kuota harian. ✅ **Selesai 25 Nov:** Yosys 0.66 terpasang (`C:\msys64\ucrt64\bin\yosys.exe`, uji `equiv_make` Prob012: kode sama dan `a == b` setara, kode bug tidak); hasil v1 diberi label arsip di `results/README.md` (tidak dipindah); hasil v3 wajib di `results/v3/` dan `run_pipeline.py` menolak backend selain `http` di sana (`src/official_run.py`) |
 | F1 | Eksperimen nol: Tier X400, mode `--oracle-loc` dan `--regen`, K0/K1/K4 di 20 pasangan dev, **Gerbang H** | 🟡 **Persiapan selesai 25 Nov, run belum.** Aturan ditulis sebelum run: `Documentation/F1/Rencana.md`. Perubahan dari blueprint: Tier X memakai nama netral + campur + rangkai (keputusan user), K0 hanya di Tier S, tanpa eskalasi, metrik utama F1 = lolos (hakim akhir baru di F2). X400: **47/48 lolos 4 pemeriksaan §5.2** (`data/stitched/X400/manifest.json`, build deterministik). Penelusuran nama mundur dari output gagal: bug langsung menulis output gagal di 18/20 pasangan F1, kerucut median 3 dari 68 potongan (`scripts/x_tier_cone_stats.py`), jadi umpan balik simulator sudah memberi petunjuk lokasi kuat |
-| F2 | Agent C v3: paket bukti, skor bergradasi, hakim akhir | ⬜ |
+| F2 | Agent C v3: paket bukti, skor bergradasi, hakim akhir | ✅ **25 Nov** (`Documentation/F2/Pelaksanaan.md`). Paket bukti sah 737/737, tanpa nama internal referensi. Formal (Yosys, `clk2fflogic`, X-init): referensi vs referensi 142 SETARA / 14 TAK-TAHU / **0 BEDA**; kode rusak 704 BEDA / 28 TAK-TAHU / 5 SETARA (4 `sens_drop` + 1 `x` eksplisit, titik buta formal, diperiksa manual); X400 kode rusak 42/47 BEDA, SETARA tidak tercapai di 400 baris. Stimulus baru (seed 7001–7003) 156/156 PASS. **benar** = lolos + stimulus baru + bukan BEDA. Sinyal internal DUT belum. Paket bukti belum dipakai di prompt F1 |
 | F3 | Agent A v3 berbasis bukti, dibekukan sebelum heldout | ⬜ |
 | F4 | Agent B v3 (edit cari-ganti, guard v2) + tangga eskalasi | 🟡 Format edit dibangun lebih dulu untuk F1 (25 Nov): blok `EDIT a-b / OLD / NEW / END` bernomor baris dengan OLD diverifikasi (bukan cari-ganti murni, karena baris kembar seperti Prob113 ambigu), maks 5 baris, tambah statement boleh (`src/edit_format.py`). 737/737 kunci jawaban S dan 47/47 X400 lolos sebagai edit. Tangga eskalasi belum |
 | F5 | Pembekuan benchmark: Tier O, manifest, uji kelayakan Tier R | ⬜ |

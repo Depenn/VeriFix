@@ -1,0 +1,446 @@
+{
+  "ref_vs_ref": {
+    "counts": {
+      "SETARA": 142,
+      "TAK-TAHU": 14
+    },
+    "fresh_fail": [],
+    "not_setara": {
+      "Prob045_edgedetect2": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob054_edgedetect": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob066_edgecapture": [
+        "TAK-TAHU",
+        "yosys timeout 300s"
+      ],
+      "Prob080_timer": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob084_ece241_2013_q12": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob096_review2015_fsmseq": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob133_2014_q3fsm": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob137_fsm_serial": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob140_fsm_hdlc": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob146_fsm_serialdata": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob153_gshare": [
+        "TAK-TAHU",
+        "yosys timeout 300s"
+      ],
+      "Prob154_fsm_ps2data": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob155_lemmings4": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ],
+      "Prob156_review2015_fancytimer": [
+        "TAK-TAHU",
+        "no counterexample within 24 steps, induction not proven"
+      ]
+    }
+  },
+  "buggy_vs_ref": {
+    "counts": {
+      "BEDA": 704,
+      "TAK-TAHU": 28,
+      "SETARA": 5
+    },
+    "by_operator": {
+      "logic_invert": {
+        "BEDA": 169
+      },
+      "op_swap": {
+        "BEDA": 86,
+        "TAK-TAHU": 8
+      },
+      "paren_drop": {
+        "BEDA": 4
+      },
+      "cmp_flip": {
+        "BEDA": 89,
+        "TAK-TAHU": 7
+      },
+      "if_negate": {
+        "BEDA": 121,
+        "TAK-TAHU": 10
+      },
+      "posedge_to_negedge": {
+        "BEDA": 74,
+        "TAK-TAHU": 1
+      },
+      "initial_value": {
+        "BEDA": 3
+      },
+      "nonblocking_to_blocking": {
+        "BEDA": 5,
+        "TAK-TAHU": 2
+      },
+      "width_truncate": {
+        "BEDA": 17
+      },
+      "case_value": {
+        "BEDA": 136,
+        "SETARA": 1
+      },
+      "sens_drop": {
+        "SETARA": 4
+      }
+    },
+    "setara": [
+      "Prob078_dualedge__sens_drop__L21",
+      "Prob097_mux9to1v__sens_drop__L16",
+      "Prob106_always_nolatches__sens_drop__L10",
+      "Prob114_bugs_case__sens_drop__L12",
+      "Prob125_kmap3__case_value__L16"
+    ],
+    "tak_tahu": {
+      "Prob075_counter_2bc__if_negate__L11": "ERROR: Async reset \\areset yields non-constant value 2'mm for signal \\state.",
+      "Prob085_shift4__if_negate__L12": "ERROR: Async reset \\areset yields non-constant value 4'mmmm for signal \\q.",
+      "Prob088_ece241_2014_q5b__if_negate__L12": "ERROR: Async reset \\areset yields non-constant value 1'm for signal \\state.",
+      "Prob089_ece241_2014_q5a__if_negate__L12": "ERROR: Async reset \\areset yields non-constant value 2'mm for signal \\state.",
+      "Prob118_history_shift__if_negate__L15": "ERROR: Async reset \\areset yields non-constant value 32'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm for signal \\predict_history.",
+      "Prob124_rule110__op_swap__L14": "yosys timeout 300s",
+      "Prob124_rule110__op_swap__L15": "yosys timeout 300s",
+      "Prob141_count_clock__cmp_flip__L31": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__cmp_flip__L34": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__cmp_flip__L37": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__cmp_flip__L40": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__if_negate__L31": "yosys timeout 300s",
+      "Prob141_count_clock__if_negate__L34": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__op_swap__L32": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__op_swap__L35": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__op_swap__L38": "no counterexample within 24 steps, induction not proven",
+      "Prob141_count_clock__op_swap__L41": "no counterexample within 24 steps, induction not proven",
+      "Prob153_gshare__if_negate__L28": "ERROR: Async reset \\areset yields non-constant value 7'mmmmmmm for signal \\predict_history_r.",
+      "Prob155_lemmings4__cmp_flip__L47": "no counterexample within 24 steps, induction not proven",
+      "Prob155_lemmings4__if_negate__L47": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__cmp_flip__L21": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__cmp_flip__L70": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__if_negate__L70": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__nonblocking_to_blocking__L71": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__nonblocking_to_blocking__L73": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__op_swap__L63": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__op_swap__L73": "no counterexample within 24 steps, induction not proven",
+      "Prob156_review2015_fancytimer__posedge_to_negedge__L67": "no counterexample within 24 steps, induction not proven"
+    }
+  },
+  "x400": {
+    "ref_vs_ref": {
+      "TAK-TAHU": 47
+    },
+    "buggy_vs_ref": {
+      "TAK-TAHU": 5,
+      "BEDA": 42
+    },
+    "max_seconds": 369.7,
+    "rows": [
+      {
+        "pair": "Prob004_vector2__logic_invert__L7",
+        "ref": "TAK-TAHU",
+        "buggy": "TAK-TAHU",
+        "detail": "yosys timeout 300s"
+      },
+      {
+        "pair": "Prob008_m2014_q4h__logic_invert__L7",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob009_popcount3__op_swap__L7",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob010_mt2015_q4a__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob011_norgate__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob015_vector1__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob018_mux256to1__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob019_m2014_q4f__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob021_mux256to1v__logic_invert__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "TAK-TAHU",
+        "detail": "yosys timeout 300s"
+      },
+      {
+        "pair": "Prob028_m2014_q4a__if_negate__L9",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob030_popcount255__op_swap__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "TAK-TAHU",
+        "detail": "yosys timeout 300s"
+      },
+      {
+        "pair": "Prob032_vector0__logic_invert__L11",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob034_dff8__posedge_to_negedge__L11",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob035_count1to10__cmp_flip__L9",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 3"
+      },
+      {
+        "pair": "Prob036_ringer__logic_invert__L9",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob038_count15__posedge_to_negedge__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob039_always_if__op_swap__L12",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob040_count10__posedge_to_negedge__L8",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob041_dff8r__if_negate__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob047_dff8ar__if_negate__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob048_m2014_q4c__posedge_to_negedge__L9",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob056_ece241_2013_q7__op_swap__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob058_alwaysblock2__op_swap__L11",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 3"
+      },
+      {
+        "pair": "Prob059_wire4__logic_invert__L12",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob060_m2014_q4k__posedge_to_negedge__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob065_7420__logic_invert__L16",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob068_countbcd__cmp_flip__L12",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob070_ece241_2013_q2__logic_invert__L16",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob074_ece241_2014_q4__posedge_to_negedge__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob077_wire_decl__logic_invert__L14",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob079_fsm3onehot__logic_invert__L11",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob080_timer__if_negate__L12",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob081_7458__logic_invert__L17",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob082_lfsr32__posedge_to_negedge__L17",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob091_2012_q2b__logic_invert__L9",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob092_gatesv100__logic_invert__L13",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob099_m2014_q6c__op_swap__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob102_circuit3__op_swap__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob104_mt2015_muxdff__initial_value__L10",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob105_rotate100__if_negate__L13",
+        "ref": "TAK-TAHU",
+        "buggy": "TAK-TAHU",
+        "detail": "yosys timeout 300s"
+      },
+      {
+        "pair": "Prob109_fsm1__logic_invert__L25",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob111_fsm2s__cmp_flip__L26",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob115_shift18__case_value__L18",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 3"
+      },
+      {
+        "pair": "Prob118_history_shift__if_negate__L15",
+        "ref": "TAK-TAHU",
+        "buggy": "TAK-TAHU",
+        "detail": "ERROR: Async reset \\n046 yields non-constant value 32'mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm for signal \\n666."
+      },
+      {
+        "pair": "Prob119_fsm3__posedge_to_negedge__L22",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 6"
+      },
+      {
+        "pair": "Prob121_2014_q3bfsm__if_negate__L13",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      },
+      {
+        "pair": "Prob126_circuit6__case_value__L11",
+        "ref": "TAK-TAHU",
+        "buggy": "BEDA",
+        "detail": "counterexample at step 1"
+      }
+    ]
+  }
+}

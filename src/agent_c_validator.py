@@ -57,6 +57,7 @@ class ValidationResult:
     # Mg6: dipakai Orchestrator untuk scoring/rollback.
     mismatches: Optional[int] = None
     first_divergence: Optional[int] = None
+    samples: Optional[int] = None  # v3: penyebut skor bergradasi
 
     def __post_init__(self):
         if self.trace_lines is None:
@@ -67,6 +68,19 @@ class ValidationResult:
 
 def _run(cmd: List[str], cwd: Path, timeout: int = 60) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout, errors="ignore")
+
+
+def graded_score(v: Optional["ValidationResult"]) -> float:
+    """Skor bergradasi v3 (skema AutoChip, Blueprint v3 §4.1 butir 3); makin besar makin baik.
+
+    Tidak ada kandidat -2, gagal compile / tak terukur -1, selain itu 1 - mismatch/sampel.
+    Hanya untuk metrik; keputusan rollback tetap memakai `orchestrator.score_result`.
+    """
+    if v is None:
+        return -2.0
+    if v.mismatches is None or not v.samples:
+        return -1.0
+    return 1.0 - v.mismatches / v.samples
 
 
 class Validator:
@@ -139,11 +153,11 @@ class Validator:
         common = dict(vcd_path=str(vcd_local) if vp else None, log_path=str(sim_log), compile_log=str(compile_log), sim_log=str(sim_log))
 
         if mismatches == 0:
-            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time if vp else None, trace_lines=[], reason="ok", mismatches=0, **common)
+            return ValidationResult(status="PASS", mismatch=False, cycles=vp.max_time if vp else None, trace_lines=[], reason="ok", mismatches=0, samples=total, **common)
 
         if mismatches is not None:
             trace = _feedback(logtxt, mismatches, total, mismatch_time)
-            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time, **common)
+            return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time, samples=total, **common)
 
         # Tidak ada baris ringkasan = testbench tidak selesai normal. Bukan bukti lolos.
         return ValidationResult(status="FAIL", mismatch=True, trace_lines=["testbench produced no 'Mismatches: N in M samples' summary"], reason="no-summary", mismatches=None, **common)

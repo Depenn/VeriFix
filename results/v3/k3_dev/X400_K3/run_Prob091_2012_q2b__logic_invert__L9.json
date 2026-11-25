@@ -1,0 +1,58 @@
+{
+  "key": "Prob091_2012_q2b__logic_invert__L9",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    265
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 18241,
+    "completion": 59
+  },
+  "seconds": 175.9,
+  "fragment": [
+    265,
+    265
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 174.7,
+      "usage": {
+        "prompt_tokens": 18241,
+        "completion_tokens": 59
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        265
+      ],
+      "reply_key": "v3_13f5825ddb0ac090",
+      "stage": 1,
+      "ranges": [
+        [
+          265,
+          265
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

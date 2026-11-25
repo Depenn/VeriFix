@@ -1,0 +1,58 @@
+{
+  "key": "Prob068_countbcd__cmp_flip__L12",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    398
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 16755,
+    "completion": 294
+  },
+  "seconds": 222.4,
+  "fragment": [
+    397,
+    403
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 221.1,
+      "usage": {
+        "prompt_tokens": 16755,
+        "completion_tokens": 294
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        398
+      ],
+      "reply_key": "v3_207125ab3b1c8ac3",
+      "stage": 1,
+      "ranges": [
+        [
+          397,
+          403
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

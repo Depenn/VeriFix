@@ -1,0 +1,58 @@
+{
+  "key": "Prob030_popcount255__op_swap__L10",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    367
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 784,
+  "tokens": {
+    "prompt": 17450,
+    "completion": 146
+  },
+  "seconds": 172.3,
+  "fragment": [
+    364,
+    368
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 171.4,
+      "usage": {
+        "prompt_tokens": 17450,
+        "completion_tokens": 146
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        367
+      ],
+      "reply_key": "v3_9308fd335bec06d5",
+      "stage": 1,
+      "ranges": [
+        [
+          364,
+          368
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

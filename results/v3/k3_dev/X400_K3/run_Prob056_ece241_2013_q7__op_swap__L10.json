@@ -1,0 +1,58 @@
+{
+  "key": "Prob056_ece241_2013_q7__op_swap__L10",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    410
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 130,
+  "tokens": {
+    "prompt": 17590,
+    "completion": 94
+  },
+  "seconds": 51.2,
+  "fragment": [
+    409,
+    410
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 50.7,
+      "usage": {
+        "prompt_tokens": 17590,
+        "completion_tokens": 94
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        410
+      ],
+      "reply_key": "v3_be688d1f7ee83cab",
+      "stage": 1,
+      "ranges": [
+        [
+          409,
+          410
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

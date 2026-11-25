@@ -1,0 +1,58 @@
+{
+  "key": "Prob065_7420__logic_invert__L16",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    356
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 798,
+  "tokens": {
+    "prompt": 17867,
+    "completion": 80
+  },
+  "seconds": 50.2,
+  "fragment": [
+    356,
+    356
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 49.4,
+      "usage": {
+        "prompt_tokens": 17867,
+        "completion_tokens": 80
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        356
+      ],
+      "reply_key": "v3_8fcf5b8ba4b2439a",
+      "stage": 1,
+      "ranges": [
+        [
+          356,
+          356
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

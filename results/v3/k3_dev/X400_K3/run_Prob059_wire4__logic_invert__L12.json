@@ -1,0 +1,58 @@
+{
+  "key": "Prob059_wire4__logic_invert__L12",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    314
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 17050,
+    "completion": 99
+  },
+  "seconds": 126.0,
+  "fragment": [
+    314,
+    314
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 124.3,
+      "usage": {
+        "prompt_tokens": 17050,
+        "completion_tokens": 99
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        314
+      ],
+      "reply_key": "v3_9292ad1075b45820",
+      "stage": 1,
+      "ranges": [
+        [
+          314,
+          314
+        ]
+      ],
+      "top1_ties": 1
+    }
+  ]
+}

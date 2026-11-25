@@ -113,3 +113,23 @@ python eval/agent_a_v3_eval.py soundness --tier S
 python eval/agent_a_v3_eval.py tune --out eval/agent_a_v3_tune.json
 python eval/agent_a_v3_eval.py eval --tier X400_heldout --split heldout   # butuh eval/agent_a_v3_freeze.json
 ```
+
+## Pemeriksaan setelah hasil (25 November)
+
+**Kontrol negatif** (X400_tune, dev, 386 pasangan; heldout tidak dipakai lagi): v3 diberi log simulasi milik pasangan lain.
+
+| Log | Top-1 | Top-3 | MRR |
+|---|---|---|---|
+| Log yang benar | 87,2% | 96,9% | 0,921 |
+| Log pasangan lain | 1,5% | 4,0% | 0,063 |
+| Tanpa log | 1,2% | 3,6% | 0,060 |
+
+Tanpa bukti yang benar, v3 jatuh ke tingkat tebak acak (1,2%). Jadi kemampuan v3 berasal dari membaca bukti simulasi, bukan dari kebocoran struktur atau posisi bug di modul rakitan.
+
+**Kontaminasi heldout kecil yang harus diakui:**
+- Uji kebenaran graf versi pertama dijalankan di semua 737 pasangan S, termasuk heldout.
+- Kegagalannya (20 pasangan) mencakup Prob068 (dev, 8 pasangan) dan Prob156 (heldout, 12 pasangan).
+- Perbaikannya generik (deklarasi dengan inisialisasi dihitung membaca) dan juga dipicu oleh soal dev Prob068. Tidak ada bobot atau aturan skor yang diubah karena heldout.
+- Ke depan, uji kebenaran untuk pengembangan dijalankan hanya di dev.
+
+**Batas tafsir:** angka absolut bergantung pada cara Tier X dirakit, yang dangkal (FACTS §9 no. 12). Perbandingan antar-metode di benchmark yang sama tetap sah.

@@ -100,6 +100,51 @@ def test_k0_sees_its_own_compile_error(tmp_path):
     assert "Your best previous attempt" in second and "compile error" in second
 
 
+def _k3(tmp_path, replies):
+    from src.agent_a_v3 import localize_v3
+    calls = []
+
+    def loc(code, log):
+        calls.append(log)
+        return localize_v3(code, log, {"ochiai": 1, "distance": 1, "lint": 0})
+
+    c = load_case("S", PAIR)
+    client = FakeClient(replies)
+    rec = run_v3(client, "K3", c["buggy"], c["spec"], c["tb"], c["ref"], str(tmp_path), PAIR,
+                 bug_lines=c["bug_lines"], localizer=loc)
+    return rec, client, calls
+
+
+def test_k3_ladder_stages_follow_the_number_of_replies(tmp_path):
+    rec, client, calls = _k3(tmp_path, [WRONG] * 5)
+    assert [s["stage"] for s in rec["steps"]] == [1, 1, 2, 3, 4]
+    assert rec["steps"][0]["ranges"] == [[8, 8]] and rec["steps"][4]["ranges"] is None
+    assert "most likely inside lines 8-8" in client.seen[0][0]["content"]
+    assert "may be on any line" in client.seen[4][0]["content"]
+    assert "Hint: Output 'out' has 219 mismatches" in calls[0]  # log lengkap, bukan kunci jawaban
+
+
+def test_k3_region_is_enforced_and_pass_stage_recorded(tmp_path):
+    outside = format_edit(3, 3, ["  input a,"], ["  input a, // x"])
+    rec, _c, _l = _k3(tmp_path, [outside, FIX])
+    assert "may not be edited" in rec["steps"][0]["edit_error"]
+    assert rec["status"] == "PASS" and rec["pass_stage"] == 1
+
+
+def test_k3_relocalizes_after_an_accepted_edit(tmp_path):
+    better = format_edit(8, 8, ["  assign out = ~(~(a^b));"], ["  assign out = a&b;"])
+    then = format_edit(8, 8, ["  assign out = a&b;"], ["  assign out = ~(a^b);"])
+    rec, _c, calls = _k3(tmp_path, [better, then])
+    assert rec["status"] == "PASS" and len(calls) == 2 and calls[0] != calls[1]
+
+
+def test_k1_k4_messages_are_unchanged_by_k3_support():
+    from src.agent_b_v3 import build_edit_messages
+    a = build_edit_messages("K4", "spec", "x\n", (1, 1), ["t"], ["h"])
+    b = build_edit_messages("K4", "spec", "x\n", (1, 1), ["t"], ["h"], ranges=None)
+    assert a == b and "the bug is inside lines 1-1" in a[0]["content"]
+
+
 def test_tampered_testbench_is_detected(tmp_path):
     c = load_case("S", PAIR)
     tb = tmp_path / "tb.sv"

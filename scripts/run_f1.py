@@ -30,13 +30,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.agent_a_v3 import localize_v3  # noqa: E402
 from src.agent_b_v3 import ModelClient  # noqa: E402
 from src.official_run import check_official_backend  # noqa: E402
 from src.repair_v3 import run_v3  # noqa: E402
 from src.spec import load_spec  # noqa: E402
 from tools.stitch import parse_module  # noqa: E402
 
-FIELDS = ["tier", "condition", "pair", "operator", "status", "reason", "passed", "pass_first_call", "touched_bug",
+FREEZE = ROOT / "eval" / "agent_a_v3_freeze.json"
+FIELDS = ["tier", "condition", "pair", "operator", "status", "reason", "passed", "pass_first_call", "pass_stage", "touched_bug",
           "calls", "iterations", "infra_errors", "timeouts", "changed_lines", "bug_lines", "fragment",
           "prompt_tokens", "completion_tokens", "seconds"]
 
@@ -109,6 +111,11 @@ def main() -> None:
             w.writeheader()
             w.writerows(rows)
 
+    localizer = None
+    if "K3" in args.conditions.split(","):
+        # Agent A v3 yang dibekukan (F3): bobot dari berkas pembekuan, tidak boleh diubah di sini.
+        weights = json.loads(FREEZE.read_text(encoding="utf-8"))["weights"]
+        localizer = lambda code, log: localize_v3(code, log, weights)  # noqa: E731
     clients = {}
     for pair in pairs:
         for tier in args.tiers.split(","):
@@ -122,12 +129,13 @@ def main() -> None:
                 client = clients.setdefault((tier, cond), ModelClient(str(cdir)))
                 rec = run_v3(client, cond, case["buggy"], case["spec"], case["tb"], case["ref"],
                              work_dir=str(out / "work" / f"{tier}_{cond}"), key=pair,
-                             fragment=case["fragment"], bug_lines=case["bug_lines"], max_calls=args.max_calls)
+                             fragment=case["fragment"], bug_lines=case["bug_lines"], max_calls=args.max_calls,
+                             localizer=localizer if cond == "K3" else None)
                 (cdir / f"run_{pair}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
                 rows.append({
                     "tier": tier, "condition": cond, "pair": pair, "operator": case["operator"],
                     "status": rec["status"], "reason": rec["reason"], "passed": rec["passed"],
-                    "pass_first_call": rec["pass_first_call"], "touched_bug": rec["touched_bug"],
+                    "pass_first_call": rec["pass_first_call"], "pass_stage": rec.get("pass_stage"), "touched_bug": rec["touched_bug"],
                     "calls": rec["calls"], "iterations": rec["iterations"], "infra_errors": rec["infra_errors"],
                     "timeouts": rec["timeouts"], "changed_lines": " ".join(map(str, rec["changed_lines"])),
                     "bug_lines": " ".join(map(str, case["bug_lines"])), "fragment": "-".join(map(str, case["fragment"])),

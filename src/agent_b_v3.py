@@ -28,7 +28,7 @@ from typing import List, Optional, Sequence
 from src.agent_b_fixer import Fixer, ModelTimeout, parse_code
 from src.edit_format import MAX_CHANGED_LINES
 
-CONDITIONS = ("K0", "K1", "K4")
+CONDITIONS = ("K0", "K1", "K3", "K4")
 
 EDIT_SYSTEM = (
     "You are an expert Verilog repair engineer. The module TopModule below fails its testbench. "
@@ -63,15 +63,31 @@ def numbered(code: str) -> str:
     return "\n".join(f"{i:4d} | {l}" for i, l in enumerate(code.rstrip("\n").split("\n"), 1))
 
 
+def k3_location(ranges: Optional[Sequence[Sequence[int]]]) -> str:
+    """Kalimat lokasi K3 (Agent A v3). `None` = anak tangga terakhir, seluruh modul.
+
+    "most likely": lokasi dari Agent A tidak pasti, beda dengan K4 (orakel).
+    """
+    if ranges is None:
+        return LOCATION["K1"]
+    rs = [f"{lo}-{hi}" for lo, hi in ranges]
+    if len(rs) == 1:
+        return f"the bug is most likely inside lines {rs[0]}, and you may edit only lines {rs[0]}."
+    return f"the bug is most likely inside one of these line ranges: {', '.join(rs)}; you may edit only lines in these ranges."
+
+
 def build_edit_messages(cond: str, spec: str, code: str, fragment: Optional[Sequence[int]] = None,
-                        trace: Optional[List[str]] = None, history: Optional[List[str]] = None) -> List[dict]:
+                        trace: Optional[List[str]] = None, history: Optional[List[str]] = None,
+                        ranges: Optional[Sequence[Sequence[int]]] = None) -> List[dict]:
     if cond == "K4":
         lo, hi = fragment
         location = LOCATION["K4"].format(lo=lo, hi=hi)
     elif cond == "K1":
         location = LOCATION["K1"]
+    elif cond == "K3":
+        location = k3_location(ranges)
     else:
-        raise ValueError(f"edit messages are for K1/K4, not {cond}")
+        raise ValueError(f"edit messages are for K1/K3/K4, not {cond}")
     parts = ["## Specification", spec.strip(), "", "## Current code of TopModule (numbered listing)", numbered(code)]
     if trace:
         parts += ["", "## Simulator feedback (testbench result of the current code)", "\n".join(trace[:10])]

@@ -29,7 +29,7 @@ import json
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import List, Optional, Sequence
+from typing import Callable, List, Optional, Sequence
 
 from src.agent_b_v3 import ModelClient, build_edit_messages, build_regen_messages, regen_candidate
 from src.agent_c_validator import Validator
@@ -37,6 +37,31 @@ from src.edit_format import apply_edits
 from src.orchestrator import describe_attempt, score_result
 
 MAX_INFRA_STREAK = 3
+
+# K3: anak tangga menurut jumlah jawaban yang sudah dipakai (aturan di
+# Documentation/F3/K3-Rencana.md): jawaban 1-2 fragmen ke-1, 3 tiga teratas,
+# 4 seluruh kerucut, 5 seluruh modul.
+K3_STAGE_BY_CALLS = (1, 1, 2, 3, 4)
+
+
+def k3_regions(ranked, stage: int):
+    """Rentang [lo, hi] yang boleh diedit di anak tangga `stage`; None = seluruh modul."""
+    if stage >= 4:
+        return None
+    if stage == 1:
+        chosen = ranked[:1]
+    elif stage == 2:
+        chosen = ranked[:3]
+    else:
+        chosen = [f for f in ranked if f.candidate] or ranked
+    return sorted([f.first, f.last] for f in chosen)
+
+
+def _log_text(vr) -> str:
+    try:
+        return Path(vr.sim_log).read_text(encoding="utf-8", errors="ignore") if vr.sim_log else ""
+    except OSError:
+        return ""
 
 
 @dataclass
@@ -54,6 +79,9 @@ class Step:
     accepted: bool = False
     changed_lines: List[int] = field(default_factory=list)
     reply_key: str = ""
+    stage: Optional[int] = None  # K3: anak tangga (1 fragmen ke-1, 2 tiga teratas, 3 kerucut, 4 modul)
+    ranges: Optional[List[List[int]]] = None  # K3: rentang baris yang boleh diedit
+    top1_ties: Optional[int] = None  # K3: jumlah fragmen seri di peringkat 1
 
 
 def _sha(p: str) -> str:
@@ -74,7 +102,11 @@ def original_lines_changed(original: str, candidate: str) -> List[int]:
 def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, ref_path: str,
            work_dir: str, key: str, fragment: Optional[Sequence[int]] = None,
            bug_lines: Sequence[int] = (), max_calls: int = 5, max_timeouts: int = 3,
-           validator: Optional[Validator] = None) -> dict:
+           validator: Optional[Validator] = None,
+           localizer: Optional[Callable[[str, str], list]] = None) -> dict:
+    """`localizer(code, sim_log)` -> fragmen berperingkat (K3 saja, Agent A v3)."""
+    if cond == "K3" and localizer is None:
+        raise ValueError("K3 needs a localizer")
     work = Path(work_dir) / key
     work.mkdir(parents=True, exist_ok=True)
     v = validator or Validator(workdir=work / "_validator")
@@ -89,6 +121,8 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
     base.write_text(buggy, encoding="utf-8", newline="\n")
     vb = v.validate(str(base), tb_path, ref_v_path=ref_path)
     best_text, best_score, trace = buggy, score_result(vb), vb.trace_lines[:10]
+    best_log = _log_text(vb)  # K3: log lengkap kode terbaik (masukan Agent A)
+    ranked = localizer(best_text, best_log) if cond == "K3" else None
     if cond == "K0":
         # K0 tidak pernah melihat kode rusak, jadi kandidat pertamanya (walau gagal
         # compile) harus jadi "modul terbaiknya sendiri" dan error-nya jadi umpan
@@ -108,13 +142,22 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
     it = 0
     while status != "PASS" and calls < max_calls:
         it += 1
+        stage = regions = None
         if cond == "K0":
             msgs = build_regen_messages(spec, best_regen, trace if best_regen is not None else None, history)
+        elif cond == "K3":
+            stage = K3_STAGE_BY_CALLS[min(calls, len(K3_STAGE_BY_CALLS) - 1)]
+            regions = k3_regions(ranked, stage)
+            msgs = build_edit_messages(cond, spec, best_text, None, trace, history, ranges=regions)
         else:
             msgs = build_edit_messages(cond, spec, best_text, fragment, trace, history)
         r = client.ask(msgs)
         st = Step(iter=it, cached=r.cached, seconds=r.seconds, usage=r.usage, error=r.error,
-                  infra_error=r.infra_error, timed_out=r.timed_out, reply_key=r.key)
+                  infra_error=r.infra_error, timed_out=r.timed_out, reply_key=r.key,
+                  stage=stage, ranges=regions)
+        if cond == "K3":
+            top = ranked[0]
+            st.top1_ties = sum(1 for f in ranked if f.candidate == top.candidate and round(f.score, 9) == round(top.score, 9))
         if tampered():
             steps.append(st)
             status, reason = "TAMPERED", ",".join(tampered())
@@ -144,7 +187,12 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
             if cand is None:
                 st.edit_error = "no complete TopModule in a ```verilog block"
         else:
-            allowed = range(fragment[0], fragment[1] + 1) if cond == "K4" else range(1, len(best_text.split("\n")) + 1)
+            if cond == "K4":
+                allowed = range(fragment[0], fragment[1] + 1)
+            elif cond == "K3" and regions is not None:
+                allowed = sorted({ln for lo, hi in regions for ln in range(lo, hi + 1)})
+            else:
+                allowed = range(1, len(best_text.split("\n")) + 1)
             er = apply_edits(best_text, r.text, allowed)
             cand, st.edit_error = er.candidate, er.error
         if cand is None:
@@ -165,6 +213,9 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
                 best_regen = cand
             else:
                 best_text = cand
+            if cond == "K3" and vc.status != "PASS":
+                best_log = _log_text(vc)  # kode berubah -> Agent A dihitung ulang
+                ranked = localizer(best_text, best_log)
             if vc.status == "PASS":
                 status, reason = "PASS", "ok"
         else:
@@ -182,6 +233,7 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
         "key": key, "condition": cond, "status": status, "reason": reason, "passed": status == "PASS",
         "calls": calls, "iterations": it, "infra_errors": infra, "timeouts": timeouts,
         "pass_iter": pass_iter,
+        "pass_stage": next((s.stage for s in steps if s.status == "PASS"), None),
         "pass_first_call": pass_iter is not None and sum(1 for s in steps if not s.infra_error and s.iter <= pass_iter) == 1,
         "changed_lines": changed,
         "touched_bug": bool(set(changed) & set(bug_lines)) if cond != "K0" else None,

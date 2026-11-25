@@ -1,0 +1,49 @@
+{
+  "key": "Prob082_lfsr32__posedge_to_negedge__L17",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    316
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 701,
+  "tokens": {
+    "prompt": 17102,
+    "completion": 116
+  },
+  "seconds": 22.1,
+  "fragment": [
+    316,
+    321
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.7,
+      "usage": {
+        "prompt_tokens": 17102,
+        "completion_tokens": 116
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        316
+      ],
+      "reply_key": "v3_194f80b30afcc80c"
+    }
+  ]
+}

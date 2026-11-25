@@ -1,0 +1,49 @@
+{
+  "key": "Prob079_fsm3onehot__logic_invert__L11",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    175
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 17759,
+    "completion": 99
+  },
+  "seconds": 22.8,
+  "fragment": [
+    175,
+    175
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.0,
+      "usage": {
+        "prompt_tokens": 17759,
+        "completion_tokens": 99
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        175
+      ],
+      "reply_key": "v3_5ab12337e4fc2a6b"
+    }
+  ]
+}

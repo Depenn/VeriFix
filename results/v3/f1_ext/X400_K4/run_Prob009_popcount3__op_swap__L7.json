@@ -1,0 +1,49 @@
+{
+  "key": "Prob009_popcount3__op_swap__L7",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    136
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 420,
+  "tokens": {
+    "prompt": 16365,
+    "completion": 78
+  },
+  "seconds": 20.5,
+  "fragment": [
+    136,
+    136
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.1,
+      "usage": {
+        "prompt_tokens": 16365,
+        "completion_tokens": 78
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        136
+      ],
+      "reply_key": "v3_7ec650d88ba12a3e"
+    }
+  ]
+}

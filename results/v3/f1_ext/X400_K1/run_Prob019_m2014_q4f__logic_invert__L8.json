@@ -1,0 +1,49 @@
+{
+  "key": "Prob019_m2014_q4f__logic_invert__L8",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    382
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 19332,
+    "completion": 57
+  },
+  "seconds": 23.9,
+  "fragment": [
+    382,
+    382
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 23.4,
+      "usage": {
+        "prompt_tokens": 19332,
+        "completion_tokens": 57
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        382
+      ],
+      "reply_key": "v3_b4fa13fccd46b047"
+    }
+  ]
+}

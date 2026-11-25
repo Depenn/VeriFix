@@ -1,0 +1,49 @@
+{
+  "key": "Prob032_vector0__logic_invert__L11",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    338
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 16895,
+    "completion": 69
+  },
+  "seconds": 21.0,
+  "fragment": [
+    338,
+    338
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.5,
+      "usage": {
+        "prompt_tokens": 16895,
+        "completion_tokens": 69
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        338
+      ],
+      "reply_key": "v3_00d6a48f93d65c82"
+    }
+  ]
+}

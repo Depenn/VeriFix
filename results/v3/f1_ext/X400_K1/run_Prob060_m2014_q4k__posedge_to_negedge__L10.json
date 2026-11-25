@@ -1,0 +1,49 @@
+{
+  "key": "Prob060_m2014_q4k__posedge_to_negedge__L10",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    284
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 51,
+  "tokens": {
+    "prompt": 17167,
+    "completion": 130
+  },
+  "seconds": 22.7,
+  "fragment": [
+    284,
+    289
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.3,
+      "usage": {
+        "prompt_tokens": 17167,
+        "completion_tokens": 130
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        284
+      ],
+      "reply_key": "v3_71f8dbd824d84b69"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "key": "Prob056_ece241_2013_q7__op_swap__L10",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    410
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 130,
+  "tokens": {
+    "prompt": 17577,
+    "completion": 94
+  },
+  "seconds": 22.6,
+  "fragment": [
+    409,
+    410
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.0,
+      "usage": {
+        "prompt_tokens": 17577,
+        "completion_tokens": 94
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        410
+      ],
+      "reply_key": "v3_47562f4883818e50"
+    }
+  ]
+}

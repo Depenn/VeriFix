@@ -1,0 +1,49 @@
+{
+  "key": "Prob034_dff8__posedge_to_negedge__L11",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    361
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 400,
+  "tokens": {
+    "prompt": 17781,
+    "completion": 58
+  },
+  "seconds": 21.8,
+  "fragment": [
+    361,
+    362
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.4,
+      "usage": {
+        "prompt_tokens": 17781,
+        "completion_tokens": 58
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        361
+      ],
+      "reply_key": "v3_ec6e8470ee47fbbd"
+    }
+  ]
+}

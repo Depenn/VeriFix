@@ -1,0 +1,49 @@
+{
+  "key": "Prob104_mt2015_muxdff__initial_value__L10",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    232
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 1,
+  "tokens": {
+    "prompt": 17772,
+    "completion": 38
+  },
+  "seconds": 21.4,
+  "fragment": [
+    232,
+    232
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.8,
+      "usage": {
+        "prompt_tokens": 17772,
+        "completion_tokens": 38
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        232
+      ],
+      "reply_key": "v3_5a28990d994e27eb"
+    }
+  ]
+}

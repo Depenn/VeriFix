@@ -1,0 +1,49 @@
+{
+  "key": "Prob011_norgate__logic_invert__L8",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    172
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 18083,
+    "completion": 58
+  },
+  "seconds": 22.6,
+  "fragment": [
+    172,
+    172
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.9,
+      "usage": {
+        "prompt_tokens": 18083,
+        "completion_tokens": 58
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        172
+      ],
+      "reply_key": "v3_d316451d995a18fc"
+    }
+  ]
+}

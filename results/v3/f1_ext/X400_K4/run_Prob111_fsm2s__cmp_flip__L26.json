@@ -1,0 +1,49 @@
+{
+  "key": "Prob111_fsm2s__cmp_flip__L26",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    422
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 17127,
+    "completion": 56
+  },
+  "seconds": 21.0,
+  "fragment": [
+    422,
+    422
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.5,
+      "usage": {
+        "prompt_tokens": 17127,
+        "completion_tokens": 56
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        422
+      ],
+      "reply_key": "v3_7c57c69586a5f595"
+    }
+  ]
+}

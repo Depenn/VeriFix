@@ -1,0 +1,49 @@
+{
+  "key": "Prob077_wire_decl__logic_invert__L14",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    331
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 16698,
+    "completion": 55
+  },
+  "seconds": 20.2,
+  "fragment": [
+    331,
+    331
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 19.8,
+      "usage": {
+        "prompt_tokens": 16698,
+        "completion_tokens": 55
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        331
+      ],
+      "reply_key": "v3_65a8969a3ce9e01b"
+    }
+  ]
+}

@@ -1,0 +1,1084 @@
+TopModule is one flat module that implements 44 independent functions, all described below.
+Each description was written as if the function were its own module, using its own port names.
+The table under each function maps those names to the signal names used in TopModule.
+Some function inputs are not top-level ports: they are driven internally by an output of another function.
+Internal signal names are arbitrary. All sequential logic shares the single clock `clk`.
+
+## Function 1
+
+Signal names in TopModule:
+  - x -> n989 (driven internally by another function's output)
+  - f -> n603 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x (4 bits)
+ - output f
+
+The module should implement the function f shown in the Karnaugh map
+below.
+
+             x[0]x[1]
+x[2]x[3]  00  01  11  10
+  00     | 1 | 0 | 0 | 1 |
+  01     | 0 | 0 | 0 | 0 |
+  11     | 1 | 1 | 1 | 0 |
+  10     | 1 | 1 | 0 | 1 |
+
+## Function 2
+
+Signal names in TopModule:
+  - a -> n381 (top-level input)
+  - b -> n515 (top-level input)
+  - c -> n490 (top-level input)
+  - d -> n500 (top-level input)
+  - min -> n591 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a   (8 bits)
+ - input  b   (8 bits)
+ - input  c   (8 bits)
+ - input  d   (8 bits)
+ - output min (8 bits)
+
+The module should find the minimum of the four input values. Unsigned
+numbers can be compared with standard comparison operators (a < b).
+
+## Function 3
+
+Signal names in TopModule:
+  - a -> n850 (driven internally by another function's output)
+  - b -> n556 (top-level input)
+  - c -> n456 (top-level input)
+  - d -> n748 (driven internally by another function's output)
+  - out -> n326 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  c
+ - input  d
+ - output out
+
+The module should implement the circuit described by the Karnaugh map
+below.
+
+              ab
+   cd   00  01  11  10
+   00 | 1 | 1 | 0 | 1 |
+   01 | 1 | 0 | 0 | 1 |
+   11 | 0 | 1 | 1 | 1 |
+   10 | 1 | 1 | 0 | 0 |
+
+## Function 4
+
+Signal names in TopModule:
+  - in -> n326 (driven internally by another function's output)
+  - out -> n439 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in
+ - output out
+
+The module should behave like a wire.
+
+## Function 5
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - areset -> n724 (top-level input)
+  - bump_left -> n944 (driven internally by another function's output)
+  - bump_right -> n748 (driven internally by another function's output)
+  - walk_left -> n850 (top-level output)
+  - walk_right -> n838 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  areset
+ - input  bump_left
+ - input  bump_right
+ - output walk_left
+ - output walk_right
+
+The module should implement a simple game called Lemmings which involves
+critters with fairly simple brains. So simple that we are going to model
+it using a finite state machine. In the Lemmings' 2D world, Lemmings can
+be in one of two states: walking left (walk_left is 1) or walking right
+(walk_right is 1). It will switch directions if it hits an obstacle. In
+particular, if a Lemming is bumped on the left (by receiving a 1 on
+bump_left), it will walk right. If it's bumped on the right (by receiving
+a 1 on bump_right), it will walk left. If it's bumped on both sides at
+the same time, it will still switch directions.
+
+The module should implement a Moore state machine with two states, two
+inputs, and one output (internal to the module) that models this
+behaviour. areset is positive edge triggered asynchronous resetting the
+Lemming machine to walk left. Assume all sequential logic is triggered on
+the positive edge of the clock.
+
+## Function 6
+
+Signal names in TopModule:
+  - a -> n283 (top-level input)
+  - b -> n748 (driven internally by another function's output)
+  - c -> n465 (top-level input)
+  - w -> n848 (top-level output)
+  - x -> n513 (top-level output)
+  - y -> n095 (top-level output)
+  - z -> n470 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  c
+ - output w
+ - output x
+ - output y
+ - output z
+
+The module should behave like wires that makes these connections:
+
+  a -> w
+  b -> x
+  b -> y
+  c -> z
+
+## Function 7
+
+Signal names in TopModule:
+  - in -> n688 (top-level input)
+  - state -> n865 (driven internally by another function's output)
+  - next_state -> n485 (top-level output)
+  - out -> n863 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in
+ - input  state (2 bits)
+ - output next_state (2 bits)
+ - output out
+
+The module should implement the following is the state transition table
+for a Moore state machine with one input, one output, and four states.
+Use the following state encoding: A=2'b00, B=2'b01, C=2'b10,
+D=2'b11.Implement only the state transition logic and output logic (the
+combinational logic portion) for this state machine. Given the current
+state (state), compute the next_state and output (out) based on the state
+transition table.
+
+  State | Next state in=0, Next state in=1 | Output
+  A     | A, B                             | 0
+  B     | C, B                             | 0
+  C     | A, D                             | 0
+  D     | C, B                             | 1
+
+## Function 8
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - shift_ena -> n313 (top-level input)
+  - count_ena -> n332 (top-level input)
+  - data -> n881 (top-level input)
+  - q -> n792 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  shift_ena
+ - input  count_ena
+ - input  data
+ - output q (4 bits)
+
+The module should implement a four-bit shift register that also acts as a
+down counter. Data is shifted in most-significant-bit first when
+shift_ena is 1. The number currently in the shift register is decremented
+when count_ena is 1. Since the full system doesn't ever use shift_ena and
+count_ena together, it does not matter what your circuit does if both
+control inputs are 1 (this mainly means that it doesn't matter which case
+gets higher priority). Assume all sequential logic is triggered on the
+positive edge of the clock.
+
+## Function 9
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - areset -> n987 (top-level input)
+  - x -> n419 (driven internally by another function's output)
+  - z -> n783 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  areset
+ - input  x
+ - output z
+
+The module should implement the following Mealy finite-state machine
+which is an implementation of the 2's complementer. Implement using a
+one-hot encoding. Resets into state A and reset is asynchronous
+active-high.
+
+  A --x=0 (z=0)--> A
+  A --x=1 (z=1)--> B
+  B --x=0 (z=1)--> B
+  B --x=1 (z=0)--> B
+
+Assume all sequential logic is triggered on the positive edge of the
+clock.
+
+## Function 10
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - d -> n225 (top-level input)
+  - q -> n322 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  d   (8 bits)
+ - output q   (8 bits)
+
+The module should include 8 D flip-flops. All DFFs should be triggered by
+the positive edge of clock.
+
+## Function 11
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - j -> n748 (driven internally by another function's output)
+  - k -> n743 (top-level input)
+  - Q -> n089 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  j
+ - input  k
+ - output Q
+
+The module should implement a JK flip-flop with the following truth
+table. Note: Qold is the output of the flip-flop before the positive
+clock edge.
+
+  J | K | Q
+  0 | 0 | Qold
+  0 | 1 | 0
+  1 | 0 | 1
+  1 | 1 | ~Qold
+
+## Function 12
+
+Signal names in TopModule:
+  - a -> n486 (driven internally by another function's output)
+  - b -> n486 (driven internally by another function's output)
+  - c -> n137 (driven internally by another function's output)
+  - d -> n350 (top-level input)
+  - e -> n486 (driven internally by another function's output)
+  - out -> n399 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  c
+ - input  d
+ - input  e
+ - output out (25 bits)
+
+Implement a module that given five 1-bit signals (a, b, c, d, and e),
+compute all 25 pairwise one-bit comparisons in the 25-bit output vector.
+The output should be 1 if the two bits being compared are equal. Example:
+out[24] = ~a ^ a; out[23] = ~a ^ b; out[22] = ~a ^ c; ...
+out[ 1] = ~e ^ d; out[ 0] = ~e ^ e.
+
+## Function 13
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - load -> n007 (top-level input)
+  - ena -> n908 (top-level input)
+  - data -> n973 (top-level input)
+  - q -> n657 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  load
+ - input  ena  (  2 bits)
+ - input  data (100 bits)
+ - output q    (100 bits)
+
+The module should implement a 100-bit left/right rotator, with
+synchronous load and left/right enable. A rotator shifts-in the
+shifted-out bit from the other end of the register, unlike a shifter that
+discards the shifted-out bit and shifts in a zero. If enabled, a rotator
+rotates the bits around and does not modify/discard them.
+
+  (1) load: Loads shift register with data[99:0] instead of rotating.
+      Synchronous active high.
+
+  (2) ena[1:0]: Synchronous. Chooses whether and which direction to
+      rotate:
+      (a) 2'b01 rotates right by one bit,
+      (b) 2'b10 rotates left by one bit,
+      (c) 2'b00 and 2'b11 do not rotate.
+
+  (3) q: The contents of the rotator.
+
+## Function 14
+
+Signal names in TopModule:
+  - in -> n992 (top-level input)
+  - pos -> n865 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (4 bits)
+ - output pos (2 bits)
+
+The module should implement a priority encoder. A priority encoder is a
+combinational circuit that, when given an input bit vector, outputs the
+position of the first 1 bit in the vector. For example, a 8-bit priority
+encoder given the input 8'b10010000 would output 3'd4, because bit[4] is
+first bit that is high. Build a 4-bit priority encoder. For this problem,
+if none of the input bits are high (i.e., input is zero), output zero.
+Note that a 4-bit number has 16 possible combinations.
+
+## Function 15
+
+Signal names in TopModule:
+  - one -> n847 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - output one
+
+The module should always drive 1 (or logic high).
+
+## Function 16
+
+Signal names in TopModule:
+  - x -> n793 (top-level input)
+  - f -> n748 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x (4 bits)
+ - output f
+
+The module should implement the function f shown in the Karnaugh map
+below. d is don't-care, which means you may choose to output whatever
+value is convenient.
+
+                x[1]x[2]
+  x[3]x[4]   00  01  11  10
+        00 | d | 0 | d | d |
+        01 | 0 | d | 1 | 0 |
+        11 | 1 | 1 | d | d |
+        10 | 1 | 1 | 0 | d |
+
+## Function 17
+
+Signal names in TopModule:
+  - in -> n331 (top-level input)
+  - out_both -> n989 (top-level output)
+  - out_any -> n260 (top-level output)
+  - out_different -> n670 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in            (4 bits)
+ - output out_both      (4 bits)
+ - output out_any       (4 bits)
+ - output out_different (4 bits)
+
+You are given a four-bit input vector. We want to know some relationships
+between each bit and its neighbour:
+
+  (1) out_both: Each bit of this output vector should indicate whether
+  both the corresponding input bit and its neighbour to the left (higher
+  index) are '1'. For example, out_both[2] should indicate if in[2] and
+  in[3] are both 1. Since in[3] has no neighbour to the left, the answer
+  is obvious so we don't need to know out_both[3].
+
+  (2) out_any: Each bit of this output vector should indicate whether any
+  of the corresponding input bit and its neighbour to the right are '1'.
+  For example, out_any[2] should indicate if either in[2] or in[1] are 1.
+  Since in[0] has no neighbour to the right, the answer is obvious so we
+  don't need to know out_any[0].
+
+  (3) out_different: Each bit of this output vector should indicate
+  whether the corresponding input bit is different from its neighbour to
+  the left. For example, out_different[2] should indicate if in[2] is
+  different from in[3]. For this part, treat the vector as wrapping
+  around, so in[3]'s neighbour to the left is in[0].
+
+## Function 18
+
+Signal names in TopModule:
+  - x -> n439 (driven internally by another function's output)
+  - y -> n578 (driven internally by another function's output)
+  - z -> n946 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x
+ - input  y
+ - output z
+
+The module can be described by the following simulation waveform:
+
+  time  x  y  z
+  0ns   0  0  1
+  5ns   0  0  1
+  10ns  0  0  1
+  15ns  0  0  1
+  20ns  0  0  1
+  25ns  1  0  0
+  30ns  1  0  0
+  35ns  0  1  0
+  40ns  0  1  0
+  45ns  1  1  1
+  50ns  1  1  1
+  55ns  0  0  1
+  60ns  0  1  0
+  65ns  0  1  0
+  70ns  1  1  1
+  75ns  0  1  0
+  80ns  0  1  0
+  85ns  0  1  0
+  90ns  1  0  0
+
+## Function 19
+
+Signal names in TopModule:
+  - p1a -> n634 (top-level input)
+  - p1b -> n578 (driven internally by another function's output)
+  - p1c -> n095 (driven internally by another function's output)
+  - p1d -> n403 (driven internally by another function's output)
+  - p1y -> n486 (top-level output)
+  - p2a -> n795 (top-level input)
+  - p2b -> n578 (driven internally by another function's output)
+  - p2c -> n246 (top-level input)
+  - p2d -> n388 (top-level input)
+  - p2y -> n632 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  p1a
+ - input  p1b
+ - input  p1c
+ - input  p1d
+ - input  p2a
+ - input  p2b
+ - input  p2c
+ - input  p2d
+ - output p1y
+ - output p2y
+
+The 7400-series integrated circuits are a series of digital chips with a
+few gates each. The 7420 is a chip with two 4-input NAND gates. The
+module should implement the same functionality as the 7420 chip.
+
+## Function 20
+
+Signal names in TopModule:
+  - in -> n601 (top-level input)
+  - out_hi -> n997 (top-level output)
+  - out_lo -> n800 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in     (16 bits)
+ - output out_hi ( 8 bits)
+ - output out_lo ( 8 bits)
+
+The module should implement a combinational circuit that splits an input
+half-word (16 bits, [15:0] ) into lower [7:0] and upper [15:8] bytes.
+
+## Function 21
+
+Signal names in TopModule:
+  - y -> n880 (top-level input)
+  - w -> n429 (top-level input)
+  - Y1 -> n090 (top-level output)
+  - Y3 -> n411 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  y (6 bits)
+ - input  w
+ - output Y1
+ - output Y3
+
+Consider the state machine shown below:
+
+  A (0) --0--> B
+  A (0) --1--> A
+  B (0) --0--> C
+  B (0) --1--> D
+  C (0) --0--> E
+  C (0) --1--> D
+  D (0) --0--> F
+  D (0) --1--> A
+  E (1) --0--> E
+  E (1) --1--> D
+  F (1) --0--> C
+  F (1) --1--> D
+
+Resets into state A. For this part, assume that a one-hot code is used
+with the state assignment y[5:0] = 000001, 000010, 000100, 001000,
+010000, 100000 for states A, B,..., F, respectively.
+
+The module shou module ment the next-state signals Y2 and Y4
+corresponding to signal y[1] and y[3]. Derive the logic equations by
+inspection assuming the one-hot encoding.
+ implement the next-state signals  and corresponding to
+signal y[1] and y[3]Derive the logic equations byinspection assuming the one-hot encoding.
+
+## Function 22
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - reset -> n622 (top-level input)
+  - q -> n815 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - output q (10 bits)
+
+The module should implement a counter that counts from 0 to 999,
+inclusive, with a period of 1000 cycles. Assume all sequential logic is
+triggered on the positive edge of the clock. The reset input is active
+high synchronous, and should reset the counter to 0.
+
+## Function 23
+
+Signal names in TopModule:
+  - d -> n513 (driven internally by another function's output)
+  - ena -> n439 (driven internally by another function's output)
+  - q -> n076 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  d
+ - input  ena
+ - output q
+
+The module should impement a D latch using an always block.
+
+## Function 24
+
+Signal names in TopModule:
+  - a -> n344 (top-level input)
+  - b -> n382 (top-level input)
+  - out -> n056 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output out
+
+The module should implement an XNOR gate.
+
+## Function 25
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - reset -> n927 (top-level input)
+  - data -> n935 (top-level input)
+  - start_shifting -> n118 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  data
+ - output start_shifting
+
+The module should implement a finite-state machine that searches for the
+sequence 1101 in an input bit stream. When the sequence is found, it
+should set start_shifting to 1, forever, until reset. Reset is active
+high synchronous. Assume all sequential logic is triggered on the
+positive edge of the clock.
+
+## Function 26
+
+Signal names in TopModule:
+  - x -> n371 (top-level input)
+  - y -> n447 (top-level input)
+  - sum -> n697 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  x   (4 bits)
+ - input  y   (4 bits)
+ - output sum (5 bits)
+
+Implement a 4-bit adder with full adders. The output sum should include
+the overflow bit.
+
+## Function 27
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - resetn -> n906 (top-level input)
+  - in -> n901 (top-level input)
+  - out -> n075 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  resetn
+ - input  in
+ - output out
+
+The module should implement a shift register with four D flops. Assume
+all sequential logic is triggered on the positive edge of the clock.
+Reset is active-low synchronous resettable.
+
+## Function 28
+
+Signal names in TopModule:
+  - a -> n862 (top-level input)
+  - q -> n477 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a ( 3 bits)
+ - output q (16 bits)
+
+The module should implement a combinational circuit. Read the simulation
+waveforms to determine what the circuit does, then implement it.
+
+  time  a     q
+  0ns   x     x
+  5ns   x     x
+  10ns  x     x
+  15ns  0  1232
+  20ns  1  aee0
+  25ns  2  27d4
+  30ns  3  5a0e
+  35ns  4  2066
+  40ns  5  64ce
+  45ns  6  c526
+  50ns  7  2f19
+  55ns  0  1232
+  60ns  1  aee0
+  65ns  2  27d4
+  70ns  4  2066
+  75ns  1  aee0
+  80ns  1  aee0
+  85ns  3  5a0e
+  90ns  5  64ce
+
+## Function 29
+
+Signal names in TopModule:
+  - a -> n632 (driven internally by another function's output)
+  - b -> n783 (driven internally by another function's output)
+  - q -> n140 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output q
+
+The module should implement a combinational circuit. Read the simulation
+waveforms to determine what the circuit does, then implement it.
+
+  time  a  b  q
+  0ns   0  0  0
+  5ns   0  0  0
+  10ns  0  0  0
+  15ns  0  0  0
+  20ns  0  0  0
+  25ns  0  1  0
+  30ns  0  1  0
+  35ns  1  0  0
+  40ns  1  0  0
+  45ns  1  1  1
+  50ns  1  1  1
+  55ns  0  0  0
+  60ns  0  0  0
+  65ns  0  1  0
+  70ns  0  1  0
+  75ns  1  0  0
+  80ns  1  0  0
+  85ns  1  1  1
+  90ns  1  1  1
+
+## Function 30
+
+Signal names in TopModule:
+  - c -> n563 (top-level input)
+  - d -> n972 (driven internally by another function's output)
+  - mux_in -> n259 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  c
+ - input  d
+ - output mux_in (4 bits)
+
+For the following Karnaugh map, give the circuit implementation using one
+4-to-1 multiplexer and as many 2-to-1 multiplexers as required, but using
+as few as possible. You are not allowed to use any other logic gate and
+you must use _a_ and _b_ as the multiplexer selector inputs, as shown on
+the 4-to-1 multiplexer below.
+
+      ab
+  cd  00  01  11  10
+  00 | 0 | 0 | 0 | 1 |
+  01 | 1 | 0 | 0 | 0 |
+  11 | 1 | 0 | 1 | 1 |
+  10 | 1 | 0 | 0 | 1 |
+
+Consider a block diagram with inputs 'c' and 'd' going into a module
+called "TopModule". This "TopModule" has four outputs, mux_in[3:0], that
+connect to a four input mux. The mux takes as input {a,b} and ab = 00 is
+connected to mux_in[0], ab=01 is connected to mux_in[1], and so in. You
+are implementing in Verilog just the portion labelled "TopModule", such
+that the entire circuit (including the 4-to-1 mux) implements the K-map.
+
+## Function 31
+
+Signal names in TopModule:
+  - in1 -> n068 (top-level input)
+  - in2 -> n411 (driven internally by another function's output)
+  - out -> n419 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in1
+ - input  in2
+ - output out
+
+The module should implement a 2-input NOR gate.
+
+## Function 32
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - in -> n345 (top-level input)
+  - pedge -> n432 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  in    (8 bits)
+ - output pedge (8 bits)
+
+The module should examine each bit in an 8-bit vector and detect when the
+input signal changes from 0 in one clock cycle to 1 the next (similar to
+positive edge detection). The output bit should be set the cycle after a
+0 to 1 transition occurs.
+
+## Function 33
+
+Signal names in TopModule:
+  - scancode -> n477 (driven internally by another function's output)
+  - left -> n304 (top-level output)
+  - down -> n583 (top-level output)
+  - right -> n035 (top-level output)
+  - up -> n750 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  scancode (16 bits)
+ - output left
+ - output down
+ - output right
+ - output up
+
+The module should process scancodes from a PS/2 keyboard for a game.
+Given the last two bytes of scancodes received, you need to indicate
+whether one of the arrow keys on the keyboard have been pressed. This
+involves a fairly simple mapping, which can be implemented as a case
+statement (or if-elseif) with four cases.
+
+  Scancode[15:0] | Arrow key
+  16'he06b       | left arrow
+  16'he072       | down arrow
+  16'he074       | right arrow
+  16'he075       | up arrow
+  Anything else  | none
+
+Your circuit has one 16-bit input, and four outputs. Build this circuit
+that recognizes these four scancodes and asserts the correct output.
+
+## Function 34
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - d -> n300 (top-level input)
+  - q -> n820 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  d
+ - output q
+
+A dual-edge triggered flip-flop is triggered on both edges of the clock.
+However, FPGAs don't have dual-edge triggered flip-flops, and using an
+always @(posedge clk or negedge clk) is not accepted as a legal
+sensitivity list. Build a circuit that functionally behaves like a
+dual-edge triggered flip-flop.
+
+## Function 35
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - reset -> n269 (top-level input)
+  - q -> n054 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - output q (32 bits)
+
+A linear feedback shift register is a shift register usually with a few
+XOR gates to produce the next state of the shift register. A Galois LFSR
+is one particular arrangement that shifts right, where a bit position with
+a "tap" is XORed with the LSB output bit (q[0]) to produce its next value,
+while bit positions without a tap shift right unchanged. 
+
+The module should implement a 32-bit Galois LFSR with taps at bit
+positions 32, 22, 2, and 1. Reset should be active high synchronous, and
+should reset the output q to 32'h1. Assume all sequential logic is
+triggered on the positive edge of the clock.
+
+## Function 36
+
+Signal names in TopModule:
+  - a -> n697 (driven internally by another function's output)
+  - b -> n697 (driven internally by another function's output)
+  - c -> n697 (driven internally by another function's output)
+  - d -> n554 (top-level input)
+  - e -> n697 (driven internally by another function's output)
+  - f -> n697 (driven internally by another function's output)
+  - w -> n157 (top-level output)
+  - x -> n976 (top-level output)
+  - y -> n136 (top-level output)
+  - z -> n536 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a (5 bits)
+ - input  b (5 bits)
+ - input  c (5 bits)
+ - input  d (5 bits)
+ - input  e (5 bits)
+ - input  f (5 bits)
+ - output w (8 bits)
+ - output x (8 bits)
+ - output y (8 bits)
+ - output z (8 bits)
+
+The module should concatenate the input vectors together then split them
+up into several output vectors. There are six 5-bit input vectors: a, b,
+c, d, e, and f, for a total of 30 bits of input. There are four 8-bit
+output vectors: w, x, y, and z, for 32 bits of output. The output should
+be a concatenation of the input vectors followed by two 1 bits (the two 1
+bits should be in the LSB positions).
+
+## Function 37
+
+Signal names in TopModule:
+  - in1 -> n665 (top-level input)
+  - in2 -> n470 (driven internally by another function's output)
+  - out -> n316 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in1
+ - input  in2
+ - output out
+
+The module should implement the following circuit in Verilog. Two inputs
+(in1 and in2) go to an AND gate, but the in2 input to the AND gate has a
+bubble. The output of the AND gate is connected to 'out'.
+
+## Function 38
+
+Signal names in TopModule:
+  - clk -> clk (shared clock)
+  - reset -> n091 (top-level input)
+  - in -> n054 (driven internally by another function's output)
+  - out -> n119 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  clk
+ - input  reset
+ - input  in    (32 bits)
+ - output out   (32 bits)
+
+The module should examine each bit in the 32-bit input vector, and
+capture when the input signal changes from 1 in one clock cycle to 0 the
+next. "Capture" means that the output will remain 1 until the register is
+reset (active high synchronous reset). Assume all sequential logic is
+triggered on the positive edge of the clock.
+
+## Function 39
+
+Signal names in TopModule:
+  - a -> n848 (driven internally by another function's output)
+  - b -> n850 (driven internally by another function's output)
+  - sel_b1 -> n419 (driven internally by another function's output)
+  - sel_b2 -> n076 (driven internally by another function's output)
+  - out_assign -> n578 (top-level output)
+  - out_always -> n403 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - input  sel_b1
+ - input  sel_b2
+ - output out_assign
+ - output out_always
+
+The module should implement a 2-to-1 mux that chooses between a and b.
+Choose b if both sel_b1 and sel_b2 are true. Otherwise, choose a. Do the
+same twice, once using assign statements and once using a procedural if
+statement.
+
+## Function 40
+
+Signal names in TopModule:
+  - in1 -> n748 (driven internally by another function's output)
+  - in2 -> n090 (driven internally by another function's output)
+  - in3 -> n411 (driven internally by another function's output)
+  - out -> n944 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in1
+ - input  in2
+ - input  in3
+ - output out
+
+The module should impement the following circuit: A two-input XNOR
+(connected to 'in1' and 'in2) has an output connected to the input of a
+two-input XOR. The second input of the XOR is 'in3.' The output of the
+XOR is 'out'.
+
+## Function 41
+
+Signal names in TopModule:
+  - vec -> n256 (top-level input)
+  - outv -> n265 (top-level output)
+  - o2 -> n137 (top-level output)
+  - o1 -> n972 (top-level output)
+  - o0 -> n593 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  vec  (3 bits)
+ - output outv (3 bits)
+ - output o2
+ - output o1
+ - output o0
+
+The module has one 3-bit input, then outputs the same vector, and also
+splits it into three separate 1-bit outputs. Connect output o0 to the
+input vector's position 0, o1 to position 1, etc.
+
+## Function 42
+
+Signal names in TopModule:
+  - in -> n407 (top-level input)
+  - out -> n587 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (100 bits)
+ - output out (100 bits)
+
+The module should reverse the bit ordering of the input and write to the
+output.
+
+## Function 43
+
+Signal names in TopModule:
+  - a -> n960 (top-level input)
+  - b -> n578 (driven internally by another function's output)
+  - out -> n677 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  a
+ - input  b
+ - output out
+
+The module should implement a NOR gate.
+
+## Function 44
+
+Signal names in TopModule:
+  - in -> n119 (driven internally by another function's output)
+  - out -> n565 (top-level output)
+
+This function has the following interface. All input and output ports are one bit unless otherwise
+specified.
+
+ - input  in  (32 bits)
+ - output out (32 bits)
+
+The module should reverse the byte order of a 32-bit vector.

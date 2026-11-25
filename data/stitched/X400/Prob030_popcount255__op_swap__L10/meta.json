@@ -1,0 +1,251 @@
+{
+  "pair": "Prob030_popcount255__op_swap__L10",
+  "problem": "Prob030_popcount255",
+  "operator": "op_swap",
+  "source_bug_line": 10,
+  "bug_lines": [
+    367
+  ],
+  "fragment": [
+    364,
+    368
+  ],
+  "code_lines": 372,
+  "total_lines": 439,
+  "fillers": [
+    "Prob118_history_shift",
+    "Prob005_notgate",
+    "Prob021_mux256to1v",
+    "Prob087_gates",
+    "Prob083_mt2015_q4b",
+    "Prob068_countbcd",
+    "Prob119_fsm3",
+    "Prob076_always_case",
+    "Prob106_always_nolatches",
+    "Prob017_mux2to1v",
+    "Prob100_fsm3comb",
+    "Prob029_m2014_q4g",
+    "Prob016_m2014_q4j",
+    "Prob036_ringer",
+    "Prob035_count1to10",
+    "Prob046_dff8p",
+    "Prob070_ece241_2013_q2",
+    "Prob041_dff8r",
+    "Prob045_edgedetect2",
+    "Prob113_2012_q1g",
+    "Prob096_review2015_fsmseq",
+    "Prob033_ece241_2014_q1c",
+    "Prob105_rotate100",
+    "Prob047_dff8ar",
+    "Prob093_ece241_2014_q3",
+    "Prob063_review2015_shiftcount",
+    "Prob072_thermostat",
+    "Prob064_vector3",
+    "Prob066_edgecapture",
+    "Prob122_kmap4",
+    "Prob058_alwaysblock2",
+    "Prob006_vectorr",
+    "Prob075_counter_2bc",
+    "Prob092_gatesv100",
+    "Prob023_vector100r",
+    "Prob124_rule110",
+    "Prob089_ece241_2014_q5a"
+  ],
+  "chains": [
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob070_ece241_2013_q2",
+      "input": "a"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xnor",
+      "consumer": "Prob070_ece241_2013_q2",
+      "input": "b"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_or",
+      "consumer": "Prob070_ece241_2013_q2",
+      "input": "d"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob105_rotate100",
+      "input": "load"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_anotb",
+      "consumer": "Prob005_notgate",
+      "input": "in"
+    },
+    {
+      "producer": "Prob075_counter_2bc",
+      "output": "state",
+      "consumer": "Prob100_fsm3comb",
+      "input": "state"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xor",
+      "consumer": "Prob036_ringer",
+      "input": "ring"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_and",
+      "consumer": "Prob036_ringer",
+      "input": "vibrate_mode"
+    },
+    {
+      "producer": "Prob089_ece241_2014_q5a",
+      "output": "z",
+      "consumer": "Prob124_rule110",
+      "input": "load"
+    },
+    {
+      "producer": "Prob041_dff8r",
+      "output": "q",
+      "consumer": "Prob006_vectorr",
+      "input": "in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nor",
+      "consumer": "Prob118_history_shift",
+      "input": "predict_taken"
+    },
+    {
+      "producer": "Prob029_m2014_q4g",
+      "output": "out",
+      "consumer": "Prob118_history_shift",
+      "input": "train_mispredicted"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xnor",
+      "consumer": "Prob118_history_shift",
+      "input": "train_taken"
+    },
+    {
+      "producer": "Prob066_edgecapture",
+      "output": "out",
+      "consumer": "Prob118_history_shift",
+      "input": "train_history"
+    },
+    {
+      "producer": "Prob036_ringer",
+      "output": "ringer",
+      "consumer": "Prob063_review2015_shiftcount",
+      "input": "shift_ena"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nor",
+      "consumer": "Prob063_review2015_shiftcount",
+      "input": "count_ena"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_and",
+      "consumer": "Prob063_review2015_shiftcount",
+      "input": "data"
+    },
+    {
+      "producer": "Prob105_rotate100",
+      "output": "q",
+      "consumer": "Prob092_gatesv100",
+      "input": "in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob072_thermostat",
+      "input": "too_cold"
+    },
+    {
+      "producer": "Prob100_fsm3comb",
+      "output": "out",
+      "consumer": "Prob072_thermostat",
+      "input": "too_hot"
+    },
+    {
+      "producer": "Prob070_ece241_2013_q2",
+      "output": "out_sop",
+      "consumer": "Prob072_thermostat",
+      "input": "fan_on"
+    },
+    {
+      "producer": "Prob036_ringer",
+      "output": "motor",
+      "consumer": "Prob122_kmap4",
+      "input": "d"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_and",
+      "consumer": "Prob058_alwaysblock2",
+      "input": "b"
+    },
+    {
+      "producer": "Prob030_popcount255",
+      "output": "out",
+      "consumer": "Prob033_ece241_2014_q1c",
+      "input": "b"
+    },
+    {
+      "producer": "Prob030_popcount255",
+      "output": "out",
+      "consumer": "Prob046_dff8p",
+      "input": "d"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nor",
+      "consumer": "Prob119_fsm3",
+      "input": "in"
+    },
+    {
+      "producer": "Prob068_countbcd",
+      "output": "ena",
+      "consumer": "Prob076_always_case",
+      "input": "sel"
+    },
+    {
+      "producer": "Prob021_mux256to1v",
+      "output": "out",
+      "consumer": "Prob076_always_case",
+      "input": "data3"
+    },
+    {
+      "producer": "Prob005_notgate",
+      "output": "out",
+      "consumer": "Prob083_mt2015_q4b",
+      "input": "x"
+    },
+    {
+      "producer": "Prob070_ece241_2013_q2",
+      "output": "out_pos",
+      "consumer": "Prob096_review2015_fsmseq",
+      "input": "data"
+    }
+  ],
+  "downstream_outputs": [
+    "n038",
+    "n112",
+    "n043",
+    "n083"
+  ],
+  "failing_outputs": [
+    "n043",
+    "n038",
+    "n112",
+    "n083"
+  ],
+  "baseline_mismatches": 784,
+  "tb_seed": 42,
+  "seed": 42
+}

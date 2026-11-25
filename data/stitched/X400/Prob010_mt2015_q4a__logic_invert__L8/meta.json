@@ -1,0 +1,260 @@
+{
+  "pair": "Prob010_mt2015_q4a__logic_invert__L8",
+  "problem": "Prob010_mt2015_q4a",
+  "operator": "logic_invert",
+  "source_bug_line": 8,
+  "bug_lines": [
+    399
+  ],
+  "fragment": [
+    399,
+    399
+  ],
+  "code_lines": 375,
+  "total_lines": 445,
+  "fillers": [
+    "Prob024_hadd",
+    "Prob060_m2014_q4k",
+    "Prob045_edgedetect2",
+    "Prob069_truthtable1",
+    "Prob017_mux2to1v",
+    "Prob093_ece241_2014_q3",
+    "Prob012_xnorgate",
+    "Prob039_always_if",
+    "Prob111_fsm2s",
+    "Prob092_gatesv100",
+    "Prob102_circuit3",
+    "Prob023_vector100r",
+    "Prob035_count1to10",
+    "Prob040_count10",
+    "Prob105_rotate100",
+    "Prob100_fsm3comb",
+    "Prob063_review2015_shiftcount",
+    "Prob025_reduction",
+    "Prob124_rule110",
+    "Prob019_m2014_q4f",
+    "Prob067_countslow",
+    "Prob117_circuit9",
+    "Prob020_mt2015_eq2",
+    "Prob077_wire_decl",
+    "Prob110_fsm2",
+    "Prob075_counter_2bc",
+    "Prob047_dff8ar",
+    "Prob030_popcount255",
+    "Prob038_count15",
+    "Prob101_circuit4",
+    "Prob027_fadd",
+    "Prob051_gates4",
+    "Prob086_lfsr5",
+    "Prob015_vector1",
+    "Prob006_vectorr",
+    "Prob013_m2014_q4e",
+    "Prob115_shift18",
+    "Prob120_fsm3s",
+    "Prob041_dff8r",
+    "Prob065_7420",
+    "Prob064_vector3",
+    "Prob082_lfsr32",
+    "Prob121_2014_q3bfsm"
+  ],
+  "chains": [
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_or",
+      "consumer": "Prob111_fsm2s",
+      "input": "j"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_and",
+      "consumer": "Prob111_fsm2s",
+      "input": "k"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob039_always_if",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob039_always_if",
+      "input": "b"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob039_always_if",
+      "input": "sel_b1"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob067_countslow",
+      "input": "slowena"
+    },
+    {
+      "producer": "Prob039_always_if",
+      "output": "out_always",
+      "consumer": "Prob012_xnorgate",
+      "input": "b"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_or",
+      "consumer": "Prob069_truthtable1",
+      "input": "x1"
+    },
+    {
+      "producer": "Prob012_xnorgate",
+      "output": "out",
+      "consumer": "Prob110_fsm2",
+      "input": "j"
+    },
+    {
+      "producer": "Prob100_fsm3comb",
+      "output": "out",
+      "consumer": "Prob110_fsm2",
+      "input": "k"
+    },
+    {
+      "producer": "Prob025_reduction",
+      "output": "parity",
+      "consumer": "Prob077_wire_decl",
+      "input": "c"
+    },
+    {
+      "producer": "Prob075_counter_2bc",
+      "output": "state",
+      "consumer": "Prob115_shift18",
+      "input": "amount"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob101_circuit4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_or",
+      "consumer": "Prob101_circuit4",
+      "input": "b"
+    },
+    {
+      "producer": "Prob111_fsm2s",
+      "output": "out",
+      "consumer": "Prob101_circuit4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob025_reduction",
+      "output": "parity",
+      "consumer": "Prob101_circuit4",
+      "input": "d"
+    },
+    {
+      "producer": "Prob075_counter_2bc",
+      "output": "state",
+      "consumer": "Prob020_mt2015_eq2",
+      "input": "A"
+    },
+    {
+      "producer": "Prob077_wire_decl",
+      "output": "out_n",
+      "consumer": "Prob102_circuit3",
+      "input": "b"
+    },
+    {
+      "producer": "Prob100_fsm3comb",
+      "output": "out",
+      "consumer": "Prob027_fadd",
+      "input": "a"
+    },
+    {
+      "producer": "Prob110_fsm2",
+      "output": "out",
+      "consumer": "Prob105_rotate100",
+      "input": "load"
+    },
+    {
+      "producer": "Prob025_reduction",
+      "output": "parity",
+      "consumer": "Prob013_m2014_q4e",
+      "input": "in2"
+    },
+    {
+      "producer": "Prob111_fsm2s",
+      "output": "out",
+      "consumer": "Prob117_circuit9",
+      "input": "a"
+    },
+    {
+      "producer": "Prob077_wire_decl",
+      "output": "out",
+      "consumer": "Prob019_m2014_q4f",
+      "input": "in1"
+    },
+    {
+      "producer": "Prob023_vector100r",
+      "output": "out",
+      "consumer": "Prob092_gatesv100",
+      "input": "in"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_and",
+      "consumer": "Prob024_hadd",
+      "input": "a"
+    },
+    {
+      "producer": "Prob027_fadd",
+      "output": "cout",
+      "consumer": "Prob024_hadd",
+      "input": "b"
+    },
+    {
+      "producer": "Prob025_reduction",
+      "output": "parity",
+      "consumer": "Prob120_fsm3s",
+      "input": "in"
+    },
+    {
+      "producer": "Prob010_mt2015_q4a",
+      "output": "z",
+      "consumer": "Prob065_7420",
+      "input": "p1d"
+    },
+    {
+      "producer": "Prob013_m2014_q4e",
+      "output": "out",
+      "consumer": "Prob065_7420",
+      "input": "p2a"
+    },
+    {
+      "producer": "Prob013_m2014_q4e",
+      "output": "out",
+      "consumer": "Prob065_7420",
+      "input": "p2b"
+    },
+    {
+      "producer": "Prob111_fsm2s",
+      "output": "out",
+      "consumer": "Prob065_7420",
+      "input": "p2d"
+    }
+  ],
+  "downstream_outputs": [
+    "n131",
+    "n521",
+    "n049"
+  ],
+  "failing_outputs": [
+    "n131",
+    "n521"
+  ],
+  "baseline_mismatches": 803,
+  "tb_seed": 42,
+  "seed": 42
+}

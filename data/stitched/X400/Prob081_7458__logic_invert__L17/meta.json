@@ -1,0 +1,361 @@
+{
+  "pair": "Prob081_7458__logic_invert__L17",
+  "problem": "Prob081_7458",
+  "operator": "logic_invert",
+  "source_bug_line": 17,
+  "bug_lines": [
+    373
+  ],
+  "fragment": [
+    373,
+    373
+  ],
+  "code_lines": 373,
+  "total_lines": 439,
+  "fillers": [
+    "Prob125_kmap3",
+    "Prob016_m2014_q4j",
+    "Prob071_always_casez",
+    "Prob073_dff16e",
+    "Prob026_alwaysblock1",
+    "Prob075_counter_2bc",
+    "Prob097_mux9to1v",
+    "Prob088_ece241_2014_q5b",
+    "Prob020_mt2015_eq2",
+    "Prob013_m2014_q4e",
+    "Prob099_m2014_q6c",
+    "Prob074_ece241_2014_q4",
+    "Prob104_mt2015_muxdff",
+    "Prob053_m2014_q4d",
+    "Prob121_2014_q3bfsm",
+    "Prob024_hadd",
+    "Prob022_mux2to1",
+    "Prob047_dff8ar",
+    "Prob127_lemmings1",
+    "Prob014_andgate",
+    "Prob098_circuit7",
+    "Prob031_dff",
+    "Prob116_m2014_q3",
+    "Prob006_vectorr",
+    "Prob115_shift18",
+    "Prob094_gatesv",
+    "Prob025_reduction",
+    "Prob103_circuit2",
+    "Prob040_count10",
+    "Prob002_m2014_q4i",
+    "Prob080_timer",
+    "Prob048_m2014_q4c",
+    "Prob035_count1to10",
+    "Prob029_m2014_q4g",
+    "Prob058_alwaysblock2",
+    "Prob010_mt2015_q4a",
+    "Prob067_countslow",
+    "Prob018_mux256to1",
+    "Prob118_history_shift",
+    "Prob045_edgedetect2",
+    "Prob091_2012_q2b",
+    "Prob085_shift4"
+  ],
+  "chains": [
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob085_shift4",
+      "input": "load"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob085_shift4",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob085_shift4",
+      "output": "q",
+      "consumer": "Prob116_m2014_q3",
+      "input": "x"
+    },
+    {
+      "producer": "Prob085_shift4",
+      "output": "q",
+      "consumer": "Prob094_gatesv",
+      "input": "in"
+    },
+    {
+      "producer": "Prob116_m2014_q3",
+      "output": "f",
+      "consumer": "Prob121_2014_q3bfsm",
+      "input": "x"
+    },
+    {
+      "producer": "Prob121_2014_q3bfsm",
+      "output": "z",
+      "consumer": "Prob080_timer",
+      "input": "load"
+    },
+    {
+      "producer": "Prob121_2014_q3bfsm",
+      "output": "z",
+      "consumer": "Prob091_2012_q2b",
+      "input": "w"
+    },
+    {
+      "producer": "Prob091_2012_q2b",
+      "output": "Y1",
+      "consumer": "Prob115_shift18",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob029_m2014_q4g",
+      "input": "in1"
+    },
+    {
+      "producer": "Prob121_2014_q3bfsm",
+      "output": "z",
+      "consumer": "Prob029_m2014_q4g",
+      "input": "in2"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob074_ece241_2014_q4",
+      "input": "x"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob010_mt2015_q4a",
+      "input": "y"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob026_alwaysblock1",
+      "input": "a"
+    },
+    {
+      "producer": "Prob074_ece241_2014_q4",
+      "output": "z",
+      "consumer": "Prob026_alwaysblock1",
+      "input": "b"
+    },
+    {
+      "producer": "Prob006_vectorr",
+      "output": "out",
+      "consumer": "Prob025_reduction",
+      "input": "in"
+    },
+    {
+      "producer": "Prob026_alwaysblock1",
+      "output": "out_assign",
+      "consumer": "Prob022_mux2to1",
+      "input": "b"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob088_ece241_2014_q5b",
+      "input": "x"
+    },
+    {
+      "producer": "Prob026_alwaysblock1",
+      "output": "out_assign",
+      "consumer": "Prob127_lemmings1",
+      "input": "bump_left"
+    },
+    {
+      "producer": "Prob074_ece241_2014_q4",
+      "output": "z",
+      "consumer": "Prob013_m2014_q4e",
+      "input": "in1"
+    },
+    {
+      "producer": "Prob088_ece241_2014_q5b",
+      "output": "z",
+      "consumer": "Prob013_m2014_q4e",
+      "input": "in2"
+    },
+    {
+      "producer": "Prob006_vectorr",
+      "output": "out",
+      "consumer": "Prob018_mux256to1",
+      "input": "sel"
+    },
+    {
+      "producer": "Prob022_mux2to1",
+      "output": "out",
+      "consumer": "Prob075_counter_2bc",
+      "input": "train_valid"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob075_counter_2bc",
+      "input": "train_taken"
+    },
+    {
+      "producer": "Prob091_2012_q2b",
+      "output": "Y3",
+      "consumer": "Prob099_m2014_q6c",
+      "input": "w"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p1y",
+      "consumer": "Prob058_alwaysblock2",
+      "input": "a"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p2y",
+      "consumer": "Prob058_alwaysblock2",
+      "input": "b"
+    },
+    {
+      "producer": "Prob022_mux2to1",
+      "output": "out",
+      "consumer": "Prob104_mt2015_muxdff",
+      "input": "L"
+    },
+    {
+      "producer": "Prob010_mt2015_q4a",
+      "output": "z",
+      "consumer": "Prob014_andgate",
+      "input": "b"
+    },
+    {
+      "producer": "Prob029_m2014_q4g",
+      "output": "out",
+      "consumer": "Prob125_kmap3",
+      "input": "a"
+    },
+    {
+      "producer": "Prob099_m2014_q6c",
+      "output": "Y3",
+      "consumer": "Prob125_kmap3",
+      "input": "c"
+    },
+    {
+      "producer": "Prob099_m2014_q6c",
+      "output": "Y1",
+      "consumer": "Prob125_kmap3",
+      "input": "d"
+    },
+    {
+      "producer": "Prob006_vectorr",
+      "output": "out",
+      "consumer": "Prob071_always_casez",
+      "input": "in"
+    },
+    {
+      "producer": "Prob121_2014_q3bfsm",
+      "output": "z",
+      "consumer": "Prob118_history_shift",
+      "input": "predict_valid"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob118_history_shift",
+      "input": "predict_taken"
+    },
+    {
+      "producer": "Prob081_7458",
+      "output": "p2y",
+      "consumer": "Prob118_history_shift",
+      "input": "train_mispredicted"
+    },
+    {
+      "producer": "Prob026_alwaysblock1",
+      "output": "out_alwaysblock",
+      "consumer": "Prob048_m2014_q4c",
+      "input": "r"
+    },
+    {
+      "producer": "Prob006_vectorr",
+      "output": "out",
+      "consumer": "Prob047_dff8ar",
+      "input": "d"
+    },
+    {
+      "producer": "Prob058_alwaysblock2",
+      "output": "out_assign",
+      "consumer": "Prob067_countslow",
+      "input": "slowena"
+    }
+  ],
+  "downstream_outputs": [
+    "n572",
+    "n400",
+    "n861",
+    "n334",
+    "n288",
+    "n423",
+    "n383",
+    "n214",
+    "n415",
+    "n327",
+    "n035",
+    "n137",
+    "n286",
+    "n887",
+    "n323",
+    "n518",
+    "n152",
+    "n416",
+    "n468",
+    "n721",
+    "n910",
+    "n447",
+    "n790",
+    "n547",
+    "n741",
+    "n413",
+    "n526",
+    "n055",
+    "n751",
+    "n750",
+    "n603",
+    "n663",
+    "n412",
+    "n492"
+  ],
+  "failing_outputs": [
+    "n334",
+    "n447",
+    "n741",
+    "n750",
+    "n572",
+    "n415",
+    "n468",
+    "n413",
+    "n286",
+    "n137",
+    "n861",
+    "n518",
+    "n055",
+    "n721",
+    "n423",
+    "n214",
+    "n887",
+    "n412",
+    "n152",
+    "n035",
+    "n547",
+    "n416",
+    "n492",
+    "n663",
+    "n288",
+    "n323",
+    "n910",
+    "n327",
+    "n751",
+    "n526",
+    "n603"
+  ],
+  "baseline_mismatches": 803,
+  "tb_seed": 42,
+  "seed": 42
+}

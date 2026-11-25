@@ -1,0 +1,291 @@
+{
+  "pair": "Prob028_m2014_q4a__if_negate__L9",
+  "problem": "Prob028_m2014_q4a",
+  "operator": "if_negate",
+  "source_bug_line": 9,
+  "bug_lines": [
+    398
+  ],
+  "fragment": [
+    397,
+    400
+  ],
+  "code_lines": 363,
+  "total_lines": 434,
+  "fillers": [
+    "Prob084_ece241_2013_q12",
+    "Prob015_vector1",
+    "Prob108_rule90",
+    "Prob023_vector100r",
+    "Prob032_vector0",
+    "Prob080_timer",
+    "Prob030_popcount255",
+    "Prob119_fsm3",
+    "Prob122_kmap4",
+    "Prob104_mt2015_muxdff",
+    "Prob116_m2014_q3",
+    "Prob065_7420",
+    "Prob007_wire",
+    "Prob036_ringer",
+    "Prob059_wire4",
+    "Prob072_thermostat",
+    "Prob039_always_if",
+    "Prob076_always_case",
+    "Prob024_hadd",
+    "Prob053_m2014_q4d",
+    "Prob040_count10",
+    "Prob063_review2015_shiftcount",
+    "Prob127_lemmings1",
+    "Prob087_gates",
+    "Prob089_ece241_2014_q5a",
+    "Prob009_popcount3",
+    "Prob126_circuit6",
+    "Prob092_gatesv100",
+    "Prob109_fsm1",
+    "Prob060_m2014_q4k",
+    "Prob035_count1to10",
+    "Prob027_fadd",
+    "Prob102_circuit3",
+    "Prob095_review2015_fsmshift",
+    "Prob107_fsm1s",
+    "Prob018_mux256to1",
+    "Prob054_edgedetect"
+  ],
+  "chains": [
+    {
+      "producer": "Prob065_7420",
+      "output": "p1y",
+      "consumer": "Prob024_hadd",
+      "input": "b"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p1y",
+      "consumer": "Prob089_ece241_2014_q5a",
+      "input": "x"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p2y",
+      "consumer": "Prob027_fadd",
+      "input": "a"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p2y",
+      "consumer": "Prob027_fadd",
+      "input": "b"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p2y",
+      "consumer": "Prob027_fadd",
+      "input": "cin"
+    },
+    {
+      "producer": "Prob027_fadd",
+      "output": "cout",
+      "consumer": "Prob059_wire4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob027_fadd",
+      "output": "cout",
+      "consumer": "Prob059_wire4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob040_count10",
+      "output": "q",
+      "consumer": "Prob076_always_case",
+      "input": "data1"
+    },
+    {
+      "producer": "Prob040_count10",
+      "output": "q",
+      "consumer": "Prob076_always_case",
+      "input": "data2"
+    },
+    {
+      "producer": "Prob040_count10",
+      "output": "q",
+      "consumer": "Prob076_always_case",
+      "input": "data3"
+    },
+    {
+      "producer": "Prob040_count10",
+      "output": "q",
+      "consumer": "Prob076_always_case",
+      "input": "data4"
+    },
+    {
+      "producer": "Prob040_count10",
+      "output": "q",
+      "consumer": "Prob076_always_case",
+      "input": "data5"
+    },
+    {
+      "producer": "Prob116_m2014_q3",
+      "output": "f",
+      "consumer": "Prob109_fsm1",
+      "input": "in"
+    },
+    {
+      "producer": "Prob023_vector100r",
+      "output": "out",
+      "consumer": "Prob092_gatesv100",
+      "input": "in"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p1y",
+      "consumer": "Prob087_gates",
+      "input": "b"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "x",
+      "consumer": "Prob119_fsm3",
+      "input": "in"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob072_thermostat",
+      "input": "mode"
+    },
+    {
+      "producer": "Prob024_hadd",
+      "output": "cout",
+      "consumer": "Prob072_thermostat",
+      "input": "too_hot"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "w",
+      "consumer": "Prob072_thermostat",
+      "input": "fan_on"
+    },
+    {
+      "producer": "Prob107_fsm1s",
+      "output": "out",
+      "consumer": "Prob028_m2014_q4a",
+      "input": "d"
+    },
+    {
+      "producer": "Prob072_thermostat",
+      "output": "aircon",
+      "consumer": "Prob028_m2014_q4a",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob024_hadd",
+      "output": "sum",
+      "consumer": "Prob036_ringer",
+      "input": "ring"
+    },
+    {
+      "producer": "Prob072_thermostat",
+      "output": "aircon",
+      "consumer": "Prob036_ringer",
+      "input": "vibrate_mode"
+    },
+    {
+      "producer": "Prob030_popcount255",
+      "output": "out",
+      "consumer": "Prob054_edgedetect",
+      "input": "in"
+    },
+    {
+      "producer": "Prob119_fsm3",
+      "output": "out",
+      "consumer": "Prob039_always_if",
+      "input": "a"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o1",
+      "consumer": "Prob039_always_if",
+      "input": "b"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o2",
+      "consumer": "Prob039_always_if",
+      "input": "sel_b1"
+    },
+    {
+      "producer": "Prob028_m2014_q4a",
+      "output": "q",
+      "consumer": "Prob039_always_if",
+      "input": "sel_b2"
+    },
+    {
+      "producer": "Prob027_fadd",
+      "output": "sum",
+      "consumer": "Prob007_wire",
+      "input": "in"
+    },
+    {
+      "producer": "Prob109_fsm1",
+      "output": "out",
+      "consumer": "Prob122_kmap4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob119_fsm3",
+      "output": "out",
+      "consumer": "Prob122_kmap4",
+      "input": "b"
+    },
+    {
+      "producer": "Prob024_hadd",
+      "output": "cout",
+      "consumer": "Prob122_kmap4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_or",
+      "consumer": "Prob122_kmap4",
+      "input": "d"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p1y",
+      "consumer": "Prob104_mt2015_muxdff",
+      "input": "r_in"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o0",
+      "consumer": "Prob102_circuit3",
+      "input": "c"
+    },
+    {
+      "producer": "Prob065_7420",
+      "output": "p2y",
+      "consumer": "Prob102_circuit3",
+      "input": "d"
+    },
+    {
+      "producer": "Prob072_thermostat",
+      "output": "heater",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "C"
+    }
+  ],
+  "downstream_outputs": [
+    "n609",
+    "n807",
+    "n895"
+  ],
+  "failing_outputs": [
+    "n807",
+    "n895",
+    "n609"
+  ],
+  "baseline_mismatches": 250,
+  "tb_seed": 42,
+  "seed": 42
+}

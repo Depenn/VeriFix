@@ -1,0 +1,286 @@
+{
+  "pair": "Prob074_ece241_2014_q4__posedge_to_negedge__L10",
+  "problem": "Prob074_ece241_2014_q4",
+  "operator": "posedge_to_negedge",
+  "source_bug_line": 10,
+  "bug_lines": [
+    222
+  ],
+  "fragment": [
+    222,
+    224
+  ],
+  "code_lines": 368,
+  "total_lines": 437,
+  "fillers": [
+    "Prob033_ece241_2014_q1c",
+    "Prob102_circuit3",
+    "Prob001_zero",
+    "Prob119_fsm3",
+    "Prob093_ece241_2014_q3",
+    "Prob106_always_nolatches",
+    "Prob080_timer",
+    "Prob086_lfsr5",
+    "Prob018_mux256to1",
+    "Prob043_vector5",
+    "Prob061_2014_q4a",
+    "Prob066_edgecapture",
+    "Prob101_circuit4",
+    "Prob048_m2014_q4c",
+    "Prob051_gates4",
+    "Prob021_mux256to1v",
+    "Prob015_vector1",
+    "Prob019_m2014_q4f",
+    "Prob077_wire_decl",
+    "Prob006_vectorr",
+    "Prob082_lfsr32",
+    "Prob126_circuit6",
+    "Prob116_m2014_q3",
+    "Prob099_m2014_q6c",
+    "Prob032_vector0",
+    "Prob011_norgate",
+    "Prob042_vector4",
+    "Prob026_alwaysblock1",
+    "Prob012_xnorgate",
+    "Prob057_kmap2",
+    "Prob020_mt2015_eq2",
+    "Prob084_ece241_2013_q12",
+    "Prob124_rule110",
+    "Prob112_always_case2",
+    "Prob007_wire",
+    "Prob037_review2015_count1k",
+    "Prob059_wire4",
+    "Prob121_2014_q3bfsm",
+    "Prob071_always_casez",
+    "Prob076_always_case",
+    "Prob089_ece241_2014_q5a",
+    "Prob092_gatesv100"
+  ],
+  "chains": [
+    {
+      "producer": "Prob015_vector1",
+      "output": "out_hi",
+      "consumer": "Prob021_mux256to1v",
+      "input": "sel"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob059_wire4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob059_wire4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob048_m2014_q4c",
+      "input": "d"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob048_m2014_q4c",
+      "input": "r"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob011_norgate",
+      "input": "a"
+    },
+    {
+      "producer": "Prob048_m2014_q4c",
+      "output": "q",
+      "consumer": "Prob077_wire_decl",
+      "input": "a"
+    },
+    {
+      "producer": "Prob012_xnorgate",
+      "output": "out",
+      "consumer": "Prob077_wire_decl",
+      "input": "b"
+    },
+    {
+      "producer": "Prob011_norgate",
+      "output": "out",
+      "consumer": "Prob077_wire_decl",
+      "input": "c"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob077_wire_decl",
+      "input": "d"
+    },
+    {
+      "producer": "Prob077_wire_decl",
+      "output": "out_n",
+      "consumer": "Prob101_circuit4",
+      "input": "b"
+    },
+    {
+      "producer": "Prob012_xnorgate",
+      "output": "out",
+      "consumer": "Prob101_circuit4",
+      "input": "d"
+    },
+    {
+      "producer": "Prob015_vector1",
+      "output": "out_lo",
+      "consumer": "Prob033_ece241_2014_q1c",
+      "input": "a"
+    },
+    {
+      "producer": "Prob015_vector1",
+      "output": "out_hi",
+      "consumer": "Prob071_always_casez",
+      "input": "in"
+    },
+    {
+      "producer": "Prob011_norgate",
+      "output": "out",
+      "consumer": "Prob061_2014_q4a",
+      "input": "w"
+    },
+    {
+      "producer": "Prob012_xnorgate",
+      "output": "out",
+      "consumer": "Prob061_2014_q4a",
+      "input": "R"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "outv",
+      "consumer": "Prob126_circuit6",
+      "input": "a"
+    },
+    {
+      "producer": "Prob106_always_nolatches",
+      "output": "right",
+      "consumer": "Prob102_circuit3",
+      "input": "a"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob102_circuit3",
+      "input": "b"
+    },
+    {
+      "producer": "Prob101_circuit4",
+      "output": "q",
+      "consumer": "Prob102_circuit3",
+      "input": "c"
+    },
+    {
+      "producer": "Prob011_norgate",
+      "output": "out",
+      "consumer": "Prob102_circuit3",
+      "input": "d"
+    },
+    {
+      "producer": "Prob012_xnorgate",
+      "output": "out",
+      "consumer": "Prob089_ece241_2014_q5a",
+      "input": "x"
+    },
+    {
+      "producer": "Prob080_timer",
+      "output": "tc",
+      "consumer": "Prob043_vector5",
+      "input": "a"
+    },
+    {
+      "producer": "Prob061_2014_q4a",
+      "output": "Q",
+      "consumer": "Prob043_vector5",
+      "input": "c"
+    },
+    {
+      "producer": "Prob106_always_nolatches",
+      "output": "right",
+      "consumer": "Prob121_2014_q3bfsm",
+      "input": "x"
+    },
+    {
+      "producer": "Prob106_always_nolatches",
+      "output": "left",
+      "consumer": "Prob057_kmap2",
+      "input": "a"
+    },
+    {
+      "producer": "Prob033_ece241_2014_q1c",
+      "output": "s",
+      "consumer": "Prob006_vectorr",
+      "input": "in"
+    },
+    {
+      "producer": "Prob101_circuit4",
+      "output": "q",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "enable"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o2",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "S"
+    },
+    {
+      "producer": "Prob099_m2014_q6c",
+      "output": "Y1",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "A"
+    },
+    {
+      "producer": "Prob101_circuit4",
+      "output": "q",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "B"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob084_ece241_2013_q12",
+      "input": "C"
+    },
+    {
+      "producer": "Prob021_mux256to1v",
+      "output": "out",
+      "consumer": "Prob076_always_case",
+      "input": "data1"
+    },
+    {
+      "producer": "Prob021_mux256to1v",
+      "output": "out",
+      "consumer": "Prob076_always_case",
+      "input": "data2"
+    },
+    {
+      "producer": "Prob093_ece241_2014_q3",
+      "output": "mux_in",
+      "consumer": "Prob076_always_case",
+      "input": "data3"
+    },
+    {
+      "producer": "Prob093_ece241_2014_q3",
+      "output": "mux_in",
+      "consumer": "Prob076_always_case",
+      "input": "data4"
+    }
+  ],
+  "downstream_outputs": [
+    "n293"
+  ],
+  "failing_outputs": [
+    "n293"
+  ],
+  "baseline_mismatches": 295,
+  "tb_seed": 42,
+  "seed": 42
+}

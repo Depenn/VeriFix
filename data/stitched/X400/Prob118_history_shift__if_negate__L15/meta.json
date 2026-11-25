@@ -1,0 +1,248 @@
+{
+  "pair": "Prob118_history_shift__if_negate__L15",
+  "problem": "Prob118_history_shift",
+  "operator": "if_negate",
+  "source_bug_line": 15,
+  "bug_lines": [
+    288
+  ],
+  "fragment": [
+    287,
+    295
+  ],
+  "code_lines": 373,
+  "total_lines": 453,
+  "fillers": [
+    "Prob115_shift18",
+    "Prob087_gates",
+    "Prob030_popcount255",
+    "Prob100_fsm3comb",
+    "Prob041_dff8r",
+    "Prob055_conditional",
+    "Prob043_vector5",
+    "Prob067_countslow",
+    "Prob020_mt2015_eq2",
+    "Prob093_ece241_2014_q3",
+    "Prob018_mux256to1",
+    "Prob111_fsm2s",
+    "Prob079_fsm3onehot",
+    "Prob104_mt2015_muxdff",
+    "Prob042_vector4",
+    "Prob074_ece241_2014_q4",
+    "Prob114_bugs_case",
+    "Prob031_dff",
+    "Prob092_gatesv100",
+    "Prob032_vector0",
+    "Prob058_alwaysblock2",
+    "Prob073_dff16e",
+    "Prob051_gates4",
+    "Prob002_m2014_q4i",
+    "Prob026_alwaysblock1",
+    "Prob053_m2014_q4d",
+    "Prob054_edgedetect",
+    "Prob107_fsm1s",
+    "Prob056_ece241_2013_q7",
+    "Prob122_kmap4",
+    "Prob021_mux256to1v",
+    "Prob120_fsm3s",
+    "Prob080_timer",
+    "Prob013_m2014_q4e",
+    "Prob028_m2014_q4a",
+    "Prob066_edgecapture",
+    "Prob096_review2015_fsmseq",
+    "Prob057_kmap2",
+    "Prob060_m2014_q4k",
+    "Prob091_2012_q2b"
+  ],
+  "chains": [
+    {
+      "producer": "Prob028_m2014_q4a",
+      "output": "q",
+      "consumer": "Prob043_vector5",
+      "input": "b"
+    },
+    {
+      "producer": "Prob028_m2014_q4a",
+      "output": "q",
+      "consumer": "Prob096_review2015_fsmseq",
+      "input": "data"
+    },
+    {
+      "producer": "Prob028_m2014_q4a",
+      "output": "q",
+      "consumer": "Prob087_gates",
+      "input": "b"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nor",
+      "consumer": "Prob120_fsm3s",
+      "input": "in"
+    },
+    {
+      "producer": "Prob114_bugs_case",
+      "output": "valid",
+      "consumer": "Prob104_mt2015_muxdff",
+      "input": "q_in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob104_mt2015_muxdff",
+      "input": "r_in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_anotb",
+      "consumer": "Prob056_ece241_2013_q7",
+      "input": "k"
+    },
+    {
+      "producer": "Prob056_ece241_2013_q7",
+      "output": "Q",
+      "consumer": "Prob091_2012_q2b",
+      "input": "w"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob057_kmap2",
+      "input": "c"
+    },
+    {
+      "producer": "Prob114_bugs_case",
+      "output": "valid",
+      "consumer": "Prob057_kmap2",
+      "input": "d"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob080_timer",
+      "input": "load"
+    },
+    {
+      "producer": "Prob028_m2014_q4a",
+      "output": "q",
+      "consumer": "Prob111_fsm2s",
+      "input": "j"
+    },
+    {
+      "producer": "Prob041_dff8r",
+      "output": "q",
+      "consumer": "Prob055_conditional",
+      "input": "a"
+    },
+    {
+      "producer": "Prob041_dff8r",
+      "output": "q",
+      "consumer": "Prob055_conditional",
+      "input": "c"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_or",
+      "consumer": "Prob053_m2014_q4d",
+      "input": "in"
+    },
+    {
+      "producer": "Prob114_bugs_case",
+      "output": "valid",
+      "consumer": "Prob115_shift18",
+      "input": "load"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob115_shift18",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob104_mt2015_muxdff",
+      "output": "Q",
+      "consumer": "Prob122_kmap4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_or",
+      "consumer": "Prob122_kmap4",
+      "input": "b"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xor",
+      "consumer": "Prob122_kmap4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o0",
+      "consumer": "Prob122_kmap4",
+      "input": "d"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_and",
+      "consumer": "Prob107_fsm1s",
+      "input": "in"
+    },
+    {
+      "producer": "Prob091_2012_q2b",
+      "output": "Y1",
+      "consumer": "Prob079_fsm3onehot",
+      "input": "in"
+    },
+    {
+      "producer": "Prob021_mux256to1v",
+      "output": "out",
+      "consumer": "Prob079_fsm3onehot",
+      "input": "state"
+    },
+    {
+      "producer": "Prob091_2012_q2b",
+      "output": "Y1",
+      "consumer": "Prob013_m2014_q4e",
+      "input": "in2"
+    },
+    {
+      "producer": "Prob107_fsm1s",
+      "output": "out",
+      "consumer": "Prob026_alwaysblock1",
+      "input": "a"
+    },
+    {
+      "producer": "Prob091_2012_q2b",
+      "output": "Y1",
+      "consumer": "Prob026_alwaysblock1",
+      "input": "b"
+    },
+    {
+      "producer": "Prob030_popcount255",
+      "output": "out",
+      "consumer": "Prob042_vector4",
+      "input": "in"
+    },
+    {
+      "producer": "Prob032_vector0",
+      "output": "o1",
+      "consumer": "Prob058_alwaysblock2",
+      "input": "a"
+    },
+    {
+      "producer": "Prob056_ece241_2013_q7",
+      "output": "Q",
+      "consumer": "Prob031_dff",
+      "input": "d"
+    }
+  ],
+  "downstream_outputs": [
+    "n666"
+  ],
+  "failing_outputs": [
+    "n666"
+  ],
+  "baseline_mismatches": 747,
+  "tb_seed": 42,
+  "seed": 42
+}

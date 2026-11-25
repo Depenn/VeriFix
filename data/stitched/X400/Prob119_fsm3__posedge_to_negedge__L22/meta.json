@@ -1,0 +1,279 @@
+{
+  "pair": "Prob119_fsm3__posedge_to_negedge__L22",
+  "problem": "Prob119_fsm3",
+  "operator": "posedge_to_negedge",
+  "source_bug_line": 22,
+  "bug_lines": [
+    346
+  ],
+  "fragment": [
+    346,
+    349
+  ],
+  "code_lines": 369,
+  "total_lines": 438,
+  "fillers": [
+    "Prob093_ece241_2014_q3",
+    "Prob012_xnorgate",
+    "Prob033_ece241_2014_q1c",
+    "Prob101_circuit4",
+    "Prob035_count1to10",
+    "Prob087_gates",
+    "Prob059_wire4",
+    "Prob010_mt2015_q4a",
+    "Prob095_review2015_fsmshift",
+    "Prob122_kmap4",
+    "Prob008_m2014_q4h",
+    "Prob066_edgecapture",
+    "Prob021_mux256to1v",
+    "Prob020_mt2015_eq2",
+    "Prob037_review2015_count1k",
+    "Prob023_vector100r",
+    "Prob094_gatesv",
+    "Prob022_mux2to1",
+    "Prob029_m2014_q4g",
+    "Prob085_shift4",
+    "Prob103_circuit2",
+    "Prob032_vector0",
+    "Prob018_mux256to1",
+    "Prob043_vector5",
+    "Prob108_rule90",
+    "Prob113_2012_q1g",
+    "Prob105_rotate100",
+    "Prob028_m2014_q4a",
+    "Prob024_hadd",
+    "Prob097_mux9to1v",
+    "Prob051_gates4",
+    "Prob056_ece241_2013_q7",
+    "Prob060_m2014_q4k",
+    "Prob100_fsm3comb",
+    "Prob001_zero",
+    "Prob112_always_case2",
+    "Prob057_kmap2",
+    "Prob118_history_shift",
+    "Prob002_m2014_q4i",
+    "Prob109_fsm1",
+    "Prob017_mux2to1v"
+  ],
+  "chains": [
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob059_wire4",
+      "input": "b"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob059_wire4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob060_m2014_q4k",
+      "input": "in"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob105_rotate100",
+      "input": "load"
+    },
+    {
+      "producer": "Prob119_fsm3",
+      "output": "out",
+      "consumer": "Prob057_kmap2",
+      "input": "b"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "w",
+      "consumer": "Prob057_kmap2",
+      "input": "c"
+    },
+    {
+      "producer": "Prob060_m2014_q4k",
+      "output": "out",
+      "consumer": "Prob057_kmap2",
+      "input": "d"
+    },
+    {
+      "producer": "Prob001_zero",
+      "output": "zero",
+      "consumer": "Prob093_ece241_2014_q3",
+      "input": "c"
+    },
+    {
+      "producer": "Prob105_rotate100",
+      "output": "q",
+      "consumer": "Prob017_mux2to1v",
+      "input": "a"
+    },
+    {
+      "producer": "Prob119_fsm3",
+      "output": "out",
+      "consumer": "Prob017_mux2to1v",
+      "input": "sel"
+    },
+    {
+      "producer": "Prob060_m2014_q4k",
+      "output": "out",
+      "consumer": "Prob109_fsm1",
+      "input": "in"
+    },
+    {
+      "producer": "Prob001_zero",
+      "output": "zero",
+      "consumer": "Prob118_history_shift",
+      "input": "predict_taken"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob118_history_shift",
+      "input": "train_mispredicted"
+    },
+    {
+      "producer": "Prob109_fsm1",
+      "output": "out",
+      "consumer": "Prob028_m2014_q4a",
+      "input": "d"
+    },
+    {
+      "producer": "Prob057_kmap2",
+      "output": "out",
+      "consumer": "Prob028_m2014_q4a",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob094_gatesv",
+      "output": "out_any",
+      "consumer": "Prob051_gates4",
+      "input": "in"
+    },
+    {
+      "producer": "Prob095_review2015_fsmshift",
+      "output": "shift_ena",
+      "consumer": "Prob022_mux2to1",
+      "input": "a"
+    },
+    {
+      "producer": "Prob022_mux2to1",
+      "output": "out",
+      "consumer": "Prob087_gates",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_xor",
+      "consumer": "Prob008_m2014_q4h",
+      "input": "in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xor",
+      "consumer": "Prob101_circuit4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_nand",
+      "consumer": "Prob029_m2014_q4g",
+      "input": "in1"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob029_m2014_q4g",
+      "input": "in2"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xnor",
+      "consumer": "Prob122_kmap4",
+      "input": "a"
+    },
+    {
+      "producer": "Prob100_fsm3comb",
+      "output": "out",
+      "consumer": "Prob122_kmap4",
+      "input": "c"
+    },
+    {
+      "producer": "Prob105_rotate100",
+      "output": "q",
+      "consumer": "Prob023_vector100r",
+      "input": "in"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_xor",
+      "consumer": "Prob043_vector5",
+      "input": "b"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_and",
+      "consumer": "Prob043_vector5",
+      "input": "c"
+    },
+    {
+      "producer": "Prob087_gates",
+      "output": "out_or",
+      "consumer": "Prob103_circuit2",
+      "input": "b"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_and",
+      "consumer": "Prob103_circuit2",
+      "input": "c"
+    },
+    {
+      "producer": "Prob020_mt2015_eq2",
+      "output": "z",
+      "consumer": "Prob085_shift4",
+      "input": "ena"
+    },
+    {
+      "producer": "Prob059_wire4",
+      "output": "y",
+      "consumer": "Prob012_xnorgate",
+      "input": "a"
+    },
+    {
+      "producer": "Prob029_m2014_q4g",
+      "output": "out",
+      "consumer": "Prob024_hadd",
+      "input": "a"
+    },
+    {
+      "producer": "Prob051_gates4",
+      "output": "out_and",
+      "consumer": "Prob024_hadd",
+      "input": "b"
+    },
+    {
+      "producer": "Prob002_m2014_q4i",
+      "output": "out",
+      "consumer": "Prob056_ece241_2013_q7",
+      "input": "j"
+    }
+  ],
+  "downstream_outputs": [
+    "n087",
+    "n155",
+    "n980",
+    "n287"
+  ],
+  "failing_outputs": [
+    "n087",
+    "n155",
+    "n287",
+    "n980"
+  ],
+  "baseline_mismatches": 83,
+  "tb_seed": 42,
+  "seed": 42
+}

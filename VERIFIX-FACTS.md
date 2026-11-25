@@ -2,11 +2,15 @@
 
 > **Dokumen ini adalah acuan utama.** Kalau ada dokumen lain yang bertentangan
 > dengan isi file ini, file ini yang benar.
-> Terakhir diverifikasi: **7 November 2026** (audit akses tool Agent B dan jalur `cli_sandbox`, lihat §6d; GATE 2 §6c;
+> Terakhir diperbarui: **25 November 2026** (Blueprint v3 diadopsi §7, status DGX §6d). Angka terakhir
+> diverifikasi 7 November 2026 (audit akses tool Agent B dan jalur `cli_sandbox`, lihat §6d; GATE 2 §6c;
 > sebelumnya 5 Nov §6b, 2 Nov §6). Semua angka di sini dijalankan ulang, bukan dikutip dari laporan lama.
 >
+> **Rencana aktif (sejak 25 Nov 2026):** `VeriFix-Project-Details(new).md` (Blueprint v3). Blueprint itu
+> rencana, bukan sumber angka; angka paper di dalamnya berasal dari ringkasan AI dan harus dicek ke PDF.
+>
 > Dokumen historis yang **tidak berlaku lagi** untuk scope:
-> `(Original)VeriFix-Project-Details.md`, `NotebookLMRangkumPaper.md`
+> `VeriFix-Project-Details(old).md` (blueprint v2, 5 Okt), `NotebookLMRangkumPaper.md`
 > (bagian "relevansi"-nya masih membahas Llama/LoRA/Docker).
 
 ---
@@ -47,6 +51,12 @@ Proposal awal terlalu besar untuk waktu 11 minggu, jadi dipangkas pada 5 Okt 202
 
 **Yang tidak berubah:** 3 agent (Cari → Perbaiki → Cek), loop berulang, dan
 prinsip "AI memperbaiki kode yang ada, bukan menulis dari nol".
+
+**Perubahan v3 (diadopsi 25 Nov, belum dibangun):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
+panjang modul), Agent A berbasis bukti simulasi (aturan regex v1 tetap disimpan sebagai pembanding `statis`),
+Agent B menulis edit cari-ganti, hakim akhir terpisah (stimulus baru + ekuivalensi formal), backend resmi hanya
+`http`, dan benchmark bertingkat S/X/O/R. Rinciannya di Blueprint v3 §1 dan §4–§6. Tabel di atas dan §4 masih
+menggambarkan kode v1 yang ada sekarang.
 
 ---
 
@@ -115,7 +125,7 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
 | Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
 | Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
-| Test otomatis | **919 lulus** (7 Nov, termasuk perkakas fase 8, mode tanpa Agent A, jalur `http` dengan server tiruan, dan jalur `cli_sandbox`) | `python -m pytest tests -q` |
+| Test otomatis | **933 lulus** (25 Nov, termasuk perkakas fase 8, mode tanpa Agent A, jalur `http` dengan server tiruan termasuk `FIXER_REASONING_EFFORT`, jalur `cli_sandbox`, dan pengaman backend `results/v3/`) | `python -m pytest tests -q` |
 | Kunci anti-curang | 312 berkas: 156 testbench + 156 referensi (5 Nov) | `python tools/tb_guard.py verify` |
 | Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
 | Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
@@ -233,7 +243,8 @@ panggilan, jadi batasnya tidak tetap (6 Nov: 100 `opencode run`). Fase 8 belum d
 mati, balasan kosong dihitung gangguan layanan, identitas model dicatat di `fix_*.json`. Prompt, guard,
 batas, Agent A, dan kunci cache jalur `cli` tidak berubah. **Baru diuji dengan server tiruan, belum dengan
 model sungguhan**, jadi belum ada angka baru. Pengaturan lewat env: `FIXER_BACKEND=http`, `ZEN_BASE_URL`,
-`FIXER_MODEL`, `FIXER_API_KEY`, `FIXER_SEED`, `FIXER_PROVIDER` (khusus OpenRouter). Kandidat mesin: DGX Spark
+`FIXER_MODEL`, `FIXER_API_KEY`, `FIXER_SEED`, `FIXER_PROVIDER` (khusus OpenRouter), dan sejak 25 Nov
+`FIXER_REASONING_EFFORT` (mis. `none` untuk mematikan thinking; hanya dikirim dan masuk kunci cache kalau diisi). Kandidat mesin: DGX Spark
 128 GB jurusan, cadangan OpenRouter.
 
 **Akses DGX (9 Nov):** akun `s111310521` aktif, SSH memakai kunci, sudah masuk grup docker. Kuota disk **soft 15 GB, hard 20 GB**.
@@ -248,6 +259,31 @@ Kecepatan ini belum layak untuk run, jadi belum ada hasil pipeline atau angka ak
 Penyebab yang terlihat (9 Nov): container baru dengan `--gpus=all` gagal CUDA (`No CUDA GPUs are available`), padahal `nvidia-smi -L` masih menampilkan GPU, dan `nvidia-smi` menunjukkan `ERR!`. Log Ollama 21 Okt masih menunjukkan model masuk penuh ke GPU. Akar masalahnya belum diketahui dan kemungkinan butuh admin.
 
 **Uji model gratis OpenRouter (10 Nov):** jalur `http` terbukti jalan dengan model sungguhan. Pada 10 pasangan dev yang soalnya tidak dipakai GATE 2, `nvidia/nemotron-3-ultra-550b-a55b:free` 10/10 PASS (16 panggilan) dan `cohere/north-mini-code:free` 8/10 PASS (30 panggilan). `google/gemma-4-26b-a4b-it:free` gagal 429 dari provider. Ini hasil pemilihan mesin di split dev, **bukan akurasi**, dan selisih 2 dari 10 belum berarti. Model untuk GATE 2 ulang dan fase 8–9 belum diputuskan. Rincian: `Documentation/Week 8/Pelaksanaan.md`.
+
+**Endpoint Modal (10 Nov):** `verifix-qwen38`, dari `Qwen/Qwen3.8-27B` revisi `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`,
+GPU preset H200 (sekitar $4,6–4,9/jam), turun sendiri ke nol saat tidak dipakai. Belum pernah menerima request dari
+pipeline, dan belum pasti apakah kredit $30 menanggungnya. Rincian: `Documentation/Week 8/Pelaksanaan.md`.
+
+**DGX, 25 Nov (output dari user):** `nvidia-smi` tidak lagi menunjukkan `ERR!` (68°C, sebelumnya 85°C), dan ada
+proses yang memakai memori GPU, antara lain `llama-server` 14,6 GB dan beberapa `python`. Utilisasi GPU 95%, jadi
+GPU sedang dipakai bersama. Ollama bersama di port 11434 tidak sedang memuat model (`/api/ps` kosong), jadi
+`llama-server` itu bukan dari server ini atau sudah lepas. Digest model kandidat: `qwen3.8:latest` `aaee06c39dcf`
+(17,7 GB), `qwen3.6:35b-a3b` `a7eb95c53bcf` (22,6 GB), `gemma4:26b-a4b-it-qat` `2dd70431afed` (15,6 GB).
+Uji kecepatan (25 Nov, output dari user, prompt XNOR pendek, `think: false`, maks 200 token, GPU sedang dipakai
+bersama): `qwen3.8:latest` (27,3B Q4_K_M) **masuk penuh ke GPU** (`size_vram` = `size` = 18,6 GB), muat 16,1 s,
+**5,6 token/detik** (46 token). `qwen3.6:35b-a3b` muat 101,9 s, 1,6 token/detik (44 token), lebih lambat dari dugaan
+untuk model MoE; `size_vram`-nya tidak dicek dan model 27B masih termuat saat itu, jadi sebabnya belum diketahui.
+Sampelnya kecil dan GPU sedang rebutan, jadi ini **bukan angka kecepatan resmi**.
+Lewat tunnel `ssh -L 11435:localhost:11434` (dibuka user, 25 Nov): **pipeline v1 Prob012 (dev) PASS**, 1 panggilan,
+32,3 s termasuk memuat model, 455 token masuk / 40 keluar, `finish_reason=stop`, tanpa blok thinking
+(`FIXER_REASONING_EFFORT=none`), `results/dgx_smoke/`. Uji uji coba, bukan angka. Kecepatan baca prompt (API native, 20
+token keluar): 2.596 token dalam 16,1 s (162 token/detik) dan 10.426 token dalam 50,3 s (207 token/detik); token keluar
+turun ke 3,4 dan 2,5 token/detik pada konteks sepanjang itu. Akibatnya: menulis ulang modul ratusan baris (ribuan token
+keluar) tidak muat di batas 300 s, jadi di DGX format edit v3 wajib, dan K0 `regen` di tier X tidak layak.
+**Perbandingan 10 pasangan dev (25 Nov), aturan sama dengan 10 Nov kecuali thinking mati:** Qwen3.8 di DGX 9/10 PASS,
+9/10 PASS ronde 1 menyentuh baris bug (Nemotron 9/10 dan 10/10), 24 panggilan, 19 menit, 0 gangguan layanan. Gagal:
+`Prob113` (`FAIL max_iters`, jawaban yang sama diulang). Selisihnya belum berarti; ini pemilihan mesin, **bukan akurasi**.
+`results/dgx/compare_qwen38/`, rincian `Documentation/Week 8/Pelaksanaan.md`.
 
 ---
 
@@ -270,6 +306,20 @@ dikerjakan 5–12 Okt 2026.
 | 8 | Eksperimen utama: 40 pasangan **dengan** Agent A (dari heldout) | 🔴 **Dijeda sejak ±15:15, 6 Nov.** Kuota gratis sempat habis (sudah pulih saat dicek 7 Nov 10:08, sekitar 15:15 s.d. 20:48 masih habis), dan audit menemukan model bisa membaca kunci jawaban (§6d). 34/40 final, 6 belum final, kelompok sekunder 0/10. Hasil yang ada jangan dikutip. **Jangan `--resume` di folder ini**, karena hasilnya akan tercampur dengan jalur lama. Akun DGX Spark jurusan sudah aktif 9 Nov, tapi run belum dimulai (kuota disk, §6d); jalur `cli_sandbox` dengan `big-pickle` jadi cadangan |
 | 9 | Eksperimen pembanding: 40 pasangan **tanpa** Agent A | ⬜ Mode `--no-agent-a` sudah ada, run belum disetujui |
 | 10–11 | Laporan + latihan demo | ⬜ |
+
+**Sejak 25 Nov 2026, fase 8–11 digantikan rencana Blueprint v3** (keputusan user). Hasil v1 diarsipkan dan tidak
+digabung dengan hasil v3. Mode `--no-agent-a` dari fase 9 setara kondisi K1 `tanpa-lok` di v3.
+
+| Fase v3 | Isi | Status |
+|---|---|---|
+| F0 | Persiapan: arsip hasil v1, pasang Yosys, kunci backend `http`, putuskan model dan kuota | 🟡 **Model diputuskan user 25 Nov: `qwen3.8:latest` (digest `aaee06c39dcf`, 27,3B Q4_K_M) di Ollama bersama DGX, thinking mati (`FIXER_REASONING_EFFORT=none`), seed 42, temperatur 0**, lewat tunnel yang dibuka user. Tanpa kuota harian. ✅ **Selesai 25 Nov:** Yosys 0.66 terpasang (`C:\msys64\ucrt64\bin\yosys.exe`, uji `equiv_make` Prob012: kode sama dan `a == b` setara, kode bug tidak); hasil v1 diberi label arsip di `results/README.md` (tidak dipindah); hasil v3 wajib di `results/v3/` dan `run_pipeline.py` menolak backend selain `http` di sana (`src/official_run.py`) |
+| F1 | Eksperimen nol: Tier X400, mode `--oracle-loc` dan `--regen`, K0/K1/K4 di 20 pasangan dev, **Gerbang H** | ⬜ |
+| F2 | Agent C v3: paket bukti, skor bergradasi, hakim akhir | ⬜ |
+| F3 | Agent A v3 berbasis bukti, dibekukan sebelum heldout | ⬜ |
+| F4 | Agent B v3 (edit cari-ganti, guard v2) + tangga eskalasi | ⬜ |
+| F5 | Pembekuan benchmark: Tier O, manifest, uji kelayakan Tier R | ⬜ |
+| F6 | Eksperimen utama (paket Inti dulu) | ⬜ |
+| F7 | Laporan dan demo | ⬜ |
 
 Perkiraan selesai: ±20 Des 2026 (11 minggu sejak 5 Okt). **Konfirmasi tanggal
 pastinya ke dosen pembimbing.**

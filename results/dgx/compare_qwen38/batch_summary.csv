@@ -1,0 +1,11 @@
+pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
+Prob003_step_one__logic_invert__L6,logic_invert,6,PASS,ok,True,1,1,0,28.5,1,6,False,1,0
+Prob014_andgate__logic_invert__L8,logic_invert,8,PASS,ok,True,1,1,0,13.2,1,8,False,1,0
+Prob024_hadd__op_swap__L9,op_swap,9,PASS,ok,True,1,1,0,14.92,1,9,False,1,0
+Prob027_fadd__op_swap__L10,op_swap,10,PASS,ok,True,1,1,0,14.83,1,10,False,1,0
+Prob084_ece241_2013_q12__logic_invert__L18,logic_invert,18,PASS,ok,True,1,1,0,28.81,1,18,False,1,0
+Prob086_lfsr5__if_negate__L16,if_negate,16,PASS,ok,True,1,1,0,31.14,1,9 16,False,1,0
+Prob107_fsm1s__cmp_flip__L25,cmp_flip,25,PASS,ok,True,1,1,0,29.69,4,25,False,1,0
+Prob110_fsm2__posedge_to_negedge__L21,posedge_to_negedge,21,PASS,ok,True,1,1,0,32.59,1,21,False,1,0
+Prob113_2012_q1g__case_value__L11,case_value,11,FAIL,max_iters,False,15,10,10,905.11,1,,True,,0
+Prob120_fsm3s__if_negate__L23,if_negate,23,PASS,ok,True,1,1,0,47.51,1,23,False,1,0

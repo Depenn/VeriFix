@@ -94,7 +94,7 @@ def serve():
 
 @pytest.fixture(autouse=True)
 def clean_env(monkeypatch):
-    for k in ("FIXER_SEED", "FIXER_PROVIDER", "ZEN_BASE_URL", "ZEN_API_KEY"):
+    for k in ("FIXER_SEED", "FIXER_PROVIDER", "FIXER_REASONING_EFFORT", "ZEN_BASE_URL", "ZEN_API_KEY"):
         monkeypatch.setenv(k, "")
     monkeypatch.setenv("FIXER_API_KEY", "test-key")
 
@@ -142,6 +142,21 @@ def test_seed_and_provider_are_sent_only_when_set(tmp_path, serve, monkeypatch):
     body = s.requests[-1]["body"]
     assert body["seed"] == 42
     assert body["provider"] == {"only": ["z-ai"], "allow_fallbacks": False, "require_parameters": True}
+
+
+def test_reasoning_effort_is_sent_recorded_and_keyed_only_when_set(tmp_path, serve, monkeypatch):
+    s = serve(lambda h: send_json(h, completion(OK_TEXT)))
+    msgs = build_messages("spec", CODE, [2])
+    r = fix(http_fixer(tmp_path / "a", s))
+    assert "reasoning_effort" not in s.requests[-1]["body"]
+    default_key = http_fixer(tmp_path / "a", s)._cache_key(msgs)
+    monkeypatch.setenv("FIXER_REASONING_EFFORT", "none")
+    f = http_fixer(tmp_path / "b", s)
+    r = fix(f)
+    assert s.requests[-1]["body"]["reasoning_effort"] == "none"
+    rec = json.loads((tmp_path / "b" / "res" / f"fix_{r.cache_key}.json").read_text(encoding="utf-8"))
+    assert rec["reasoning_effort"] == "none"
+    assert f._cache_key(msgs) != default_key
 
 
 # --- Gangguan layanan -------------------------------------------------------

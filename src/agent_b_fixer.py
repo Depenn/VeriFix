@@ -348,6 +348,8 @@ class Fixer:
         seed = os.environ.get("FIXER_SEED", "").strip()
         self.seed = int(seed) if seed else None
         self.provider = os.environ.get("FIXER_PROVIDER", "").strip() or None
+        # Mis. "none" untuk mematikan thinking di Ollama. Kosong = bawaan model.
+        self.reasoning_effort = os.environ.get("FIXER_REASONING_EFFORT", "").strip() or None
         self._last_usage = None
         self._last_meta = {}
         self.model = model or os.environ.get("FIXER_MODEL") or os.environ.get("ZEN_MODEL") or DEFAULT_MODEL
@@ -363,6 +365,8 @@ class Fixer:
         identity = {"backend": self.backend, "agent": self.agent, "model": self.model, "t": self.temperature, "messages": messages}
         if self.backend == "http":  # kunci jalur cli tidak boleh berubah
             identity.update(seed=self.seed, provider=self.provider)
+            if self.reasoning_effort:  # hanya kalau diisi, supaya kunci cache lama tetap
+                identity["reasoning_effort"] = self.reasoning_effort
         blob = json.dumps(identity, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
 
@@ -492,6 +496,8 @@ class Fixer:
         request = {"model": self.model, "messages": messages, "temperature": self.temperature}
         if self.seed is not None:
             request["seed"] = self.seed
+        if self.reasoning_effort:
+            request["reasoning_effort"] = self.reasoning_effort
         if self.provider:
             # Khusus OpenRouter: satu provider saja, tanpa pindah otomatis.
             request["extra_body"] = {"provider": {"only": [self.provider], "allow_fallbacks": False, "require_parameters": True}}
@@ -520,6 +526,7 @@ class Fixer:
         self._last_usage = usage
         self._last_meta = {
             "base_url": self.base_url, "seed": self.seed, "provider": self.provider,
+            "reasoning_effort": self.reasoning_effort,
             "served_model": getattr(resp, "model", None),
             "served_provider": getattr(resp, "provider", None),
             "system_fingerprint": getattr(resp, "system_fingerprint", None),

@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from src.official_run import check_official_backend  # noqa: E402
 from src.orchestrator import Orchestrator  # noqa: E402
 from src.spec import load_spec  # noqa: E402
 
@@ -116,6 +117,7 @@ def main() -> None:
         names = all_pairs
 
     out_dir = Path(args.out)
+    check_official_backend(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     orch = Orchestrator(results_dir=str(out_dir), work_dir=args.work, **({"use_localizer": False} if args.no_agent_a else {}))
 

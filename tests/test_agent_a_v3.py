@@ -75,6 +75,17 @@ def test_api_takes_only_code_and_log():
         assert forbidden not in src.split('"""', 2)[-1], forbidden
 
 
+def test_agent_a_v3_is_unchanged_since_freeze():
+    import subprocess
+    freeze = ROOT / "eval" / "agent_a_v3_freeze.json"
+    if not freeze.exists():
+        pytest.skip("belum dibekukan")
+    commit = json.loads(freeze.read_text(encoding="utf-8"))["commit"]
+    # tools/stitch.py ikut: parser fragmen Agent A ada di sana.
+    r = subprocess.run(["git", "diff", "--quiet", "--ignore-cr-at-eol", commit, "--", "src/agent_a_v3.py", "tools/stitch.py"], cwd=ROOT)
+    assert r.returncode == 0, "Agent A v3 berubah setelah dibekukan; angka heldout tidak berlaku lagi"
+
+
 def _cases(tier):
     if tier == "S":
         for p in sorted((ROOT / "data" / "injected").glob("*.json")):

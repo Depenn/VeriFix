@@ -1,0 +1,60 @@
+{
+  "key": "Prob126_circuit6__case_value__L11",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    185
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 158,
+  "tokens": {
+    "prompt": 17409,
+    "completion": 86
+  },
+  "seconds": 0.6,
+  "fragment": [
+    181,
+    191
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 157.2,
+      "usage": {
+        "prompt_tokens": 17409,
+        "completion_tokens": 86
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        185
+      ],
+      "reply_key": "v3_517f4846b58e7c1e",
+      "stage": 1,
+      "ranges": [
+        [
+          181,
+          191
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

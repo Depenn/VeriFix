@@ -1,0 +1,60 @@
+{
+  "key": "Prob018_mux256to1__logic_invert__L8",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    316
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 17866,
+    "completion": 53
+  },
+  "seconds": 0.6,
+  "fragment": [
+    316,
+    316
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 48.4,
+      "usage": {
+        "prompt_tokens": 17866,
+        "completion_tokens": 53
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        316
+      ],
+      "reply_key": "v3_fe3b016efb91c17c",
+      "stage": 1,
+      "ranges": [
+        [
+          316,
+          316
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

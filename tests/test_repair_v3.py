@@ -165,3 +165,112 @@ def test_original_lines_changed():
     assert original_lines_changed(a, "x\nY\nz\n") == [2]
     assert original_lines_changed(a, "x\ny\ny2\nz\n") == [2]
     assert original_lines_changed(a, "x\nz\n") == [2]
+
+
+# --- F4: tangga K3v2 (Documentation/F4/Rencana.md) ---------------------------------
+
+class _Frag:
+    def __init__(self, first, last, candidate=True, score=1.0):
+        self.first, self.last, self.candidate, self.score = first, last, candidate, score
+
+
+def _k3_fixed(tmp_path, cond, replies, ranked):
+    c = load_case("S", PAIR)
+    client = FakeClient(replies)
+    rec = run_v3(client, cond, c["buggy"], c["spec"], c["tb"], c["ref"], str(tmp_path), PAIR,
+                 bug_lines=c["bug_lines"], localizer=lambda code, log: ranked)
+    return rec, client
+
+
+def test_k3v2_out_of_region_edit_in_cone_is_expanded_and_applied(tmp_path):
+    ranked = [_Frag(3, 3, score=2.0), _Frag(8, 8, score=1.0)]
+    rec, client = _k3_fixed(tmp_path / "v2", "K3v2", [FIX], ranked)
+    assert rec["status"] == "PASS" and rec["calls"] == 1 and rec["pass_stage"] == 1
+    assert rec["steps"][0]["expanded"] == [[8, 8]] and rec["steps"][0]["ranges"] == [[3, 3]]
+    v1, _ = _k3_fixed(tmp_path / "v1", "K3", [FIX, FIX, FIX, FIX, FIX], ranked)
+    assert "may not be edited" in v1["steps"][0]["edit_error"]
+
+
+def test_k3v2_does_not_expand_outside_the_cone(tmp_path):
+    ranked = [_Frag(3, 3, score=2.0), _Frag(8, 8, candidate=False, score=0.0)]
+    rec, _c = _k3_fixed(tmp_path, "K3v2", [FIX, FIX, FIX, FIX, FIX], ranked)
+    s0 = rec["steps"][0]
+    assert s0["expanded"] is None and "may not be edited" in s0["edit_error"]
+
+
+def test_k3v2_repeated_reply_shifts_the_ladder_up(tmp_path):
+    rec, _c, _l = _k3v2(tmp_path, [WRONG] * 5)
+    assert [s["stage"] for s in rec["steps"]] == [1, 1, 3, 4, 4]
+    assert [s["repeat"] for s in rec["steps"]] == [False, True, True, True, True]
+    assert rec["calls"] == 5  # anggaran tidak berubah
+
+
+def test_k3v2_first_prompt_equals_k3_first_prompt(tmp_path):
+    a, ca, _ = _k3(tmp_path / "a", [FIX])
+    b, cb, _ = _k3v2(tmp_path / "b", [FIX])
+    assert ca.seen[0] == cb.seen[0]  # cache K3 bisa dipakai K3v2
+
+
+def _k3v2(tmp_path, replies):
+    from src.agent_a_v3 import localize_v3
+    calls = []
+
+    def loc(code, log):
+        calls.append(log)
+        return localize_v3(code, log, {"ochiai": 1, "distance": 1, "lint": 0})
+
+    c = load_case("S", PAIR)
+    client = FakeClient(replies)
+    rec = run_v3(client, "K3v2", c["buggy"], c["spec"], c["tb"], c["ref"], str(tmp_path), PAIR,
+                 bug_lines=c["bug_lines"], localizer=loc)
+    return rec, client, calls
+
+
+def test_offline_client_never_calls_the_model(tmp_path):
+    from src.agent_b_v3 import ModelClient
+
+    class Boom:
+        backend = "http"
+
+        def _cache_key(self, m):
+            return "x"
+
+        def _call_api(self, m):
+            raise AssertionError("model called in offline replay")
+
+    r = ModelClient(str(tmp_path), fixer=Boom(), offline=True).ask([{"role": "user", "content": "hi"}])
+    assert r.infra_error and r.text is None
+
+
+def test_replay_from_cache_gives_identical_record(tmp_path):
+    """F4 'selesai kalau': replay dari cache menghasilkan hasil identik."""
+    from src.agent_b_v3 import ModelClient
+
+    class Once:
+        backend, model, temperature = "http", "fake", 0
+        _last_usage, _last_meta = {"prompt_tokens": 1, "completion_tokens": 1}, {}
+
+        def __init__(self, replies):
+            self.replies = list(replies)
+
+        def _cache_key(self, m):
+            import hashlib
+            return hashlib.sha256(json.dumps(m, sort_keys=True).encode()).hexdigest()[:16]
+
+        def _call_api(self, m):
+            return self.replies.pop(0)
+
+    c = load_case("S", PAIR)
+    cache = tmp_path / "cache"
+    recs = []
+    for k, client in enumerate([ModelClient(str(cache), fixer=Once([WRONG, WRONG, FIX])),
+                                ModelClient(str(cache), fixer=Once([]), offline=True)]):
+        from src.agent_a_v3 import localize_v3
+        rec = run_v3(client, "K3v2", c["buggy"], c["spec"], c["tb"], c["ref"], str(tmp_path / f"w{k}"), PAIR,
+                     bug_lines=c["bug_lines"],
+                     localizer=lambda code, log: localize_v3(code, log, {"ochiai": 1, "distance": 1, "lint": 0}))
+        recs.append(rec)
+    strip = lambda r: {k: v for k, v in r.items() if k != "seconds"} | {  # noqa: E731
+        "steps": [{k: v for k, v in s.items() if k not in ("cached", "seconds")} for s in r["steps"]]}
+    assert recs[1]["status"] == "PASS" and all(s["cached"] for s in recs[1]["steps"])
+    assert strip(recs[0]) == strip(recs[1])

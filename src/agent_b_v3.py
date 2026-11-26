@@ -28,7 +28,7 @@ from typing import List, Optional, Sequence
 from src.agent_b_fixer import Fixer, ModelTimeout, parse_code
 from src.edit_format import MAX_CHANGED_LINES
 
-CONDITIONS = ("K0", "K1", "K3", "K4")
+CONDITIONS = ("K0", "K1", "K3", "K3v2", "K4")
 
 EDIT_SYSTEM = (
     "You are an expert Verilog repair engineer. The module TopModule below fails its testbench. "
@@ -129,7 +129,10 @@ class Reply:
 class ModelClient:
     """Satu panggilan model = satu jawaban, disimpan apa pun isinya."""
 
-    def __init__(self, results_dir: str, fixer: Optional[Fixer] = None):
+    def __init__(self, results_dir: str, fixer: Optional[Fixer] = None, offline: bool = False):
+        """`offline=True`: replay murni. Jawaban yang tidak ada di cache -> gangguan layanan
+        (tidak memanggil model), sehingga replay yang tidak lengkap terlihat sebagai LIMIT."""
+        self.offline = offline
         self.results_dir = Path(results_dir)
         self.results_dir.mkdir(parents=True, exist_ok=True)
         self.fixer = fixer or Fixer(results_dir=str(self.results_dir), backend="http")
@@ -143,6 +146,8 @@ class ModelClient:
         if path.exists():
             rec = json.loads(path.read_text(encoding="utf-8"))
             return Reply(rec["response"], True, key, rec.get("seconds", 0.0), rec.get("usage"))
+        if self.offline:
+            return Reply(None, False, key, 0.0, error="offline replay: reply not in cache", infra_error=True)
         t0 = time.time()
         try:
             text = f._call_api(messages)

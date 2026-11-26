@@ -33,7 +33,7 @@ from typing import Callable, List, Optional, Sequence
 
 from src.agent_b_v3 import ModelClient, build_edit_messages, build_regen_messages, regen_candidate
 from src.agent_c_validator import Validator
-from src.edit_format import apply_edits
+from src.edit_format import apply_edits, parse_edits
 from src.orchestrator import describe_attempt, score_result
 
 MAX_INFRA_STREAK = 3
@@ -42,6 +42,46 @@ MAX_INFRA_STREAK = 3
 # Documentation/F3/K3-Rencana.md): jawaban 1-2 fragmen ke-1, 3 tiga teratas,
 # 4 seluruh kerucut, 5 seluruh modul.
 K3_STAGE_BY_CALLS = (1, 1, 2, 3, 4)
+
+# K3v2 (F4, aturan di Documentation/F4/Rencana.md, ditulis sebelum run): tangga v1 +
+#  (a) edit di luar wilayah yang seluruh barisnya jatuh di fragmen kandidat (kerucut
+#      output gagal) -> fragmen itu ditambahkan ke wilayah dan jawaban yang SAMA
+#      diterapkan ulang (tanpa panggilan baru);
+#  (b) jawaban yang hunk-nya sama persis dengan percobaan yang sudah ditolak pada kode
+#      terbaik yang sama -> sisa jadwal naik satu anak tangga (offset +1).
+# Anggaran dan cara hitung sama dengan K3. Prompt dibangun persis seperti K3.
+K3_CONDS = ("K3", "K3v2")
+
+
+def merge_ranges(ranges):
+    out: List[List[int]] = []
+    for lo, hi in sorted([int(a), int(b)] for a, b in ranges):
+        if out and lo <= out[-1][1] + 1:
+            out[-1][1] = max(out[-1][1], hi)
+        else:
+            out.append([lo, hi])
+    return out
+
+
+def reply_signature(text: Optional[str]):
+    """Hunk ternormalisasi; None kalau tidak ada blok EDIT (tidak dianggap 'mengulang')."""
+    hs = parse_edits(text or "")
+    if not hs:
+        return None
+    n = lambda xs: tuple(" ".join(x.split()) for x in xs)  # noqa: E731
+    return tuple(sorted((h.first, h.last, n(h.old), n(h.new)) for h in hs))
+
+
+def expand_to_cone(ranked, hunks, allowed) -> Optional[List[List[int]]]:
+    """Fragmen kandidat yang menutup SEMUA baris hunk di luar `allowed`, atau None."""
+    out_lines = {ln for h in hunks for ln in range(h.first, h.last + 1) if ln not in allowed}
+    if not out_lines:
+        return None
+    add = [f for f in ranked if f.candidate and any(f.first <= ln <= f.last for ln in out_lines)]
+    covered = {ln for f in add for ln in range(f.first, f.last + 1)}
+    if not out_lines <= covered:
+        return None
+    return merge_ranges([f.first, f.last] for f in add)
 
 
 def k3_regions(ranked, stage: int):
@@ -82,6 +122,8 @@ class Step:
     stage: Optional[int] = None  # K3: anak tangga (1 fragmen ke-1, 2 tiga teratas, 3 kerucut, 4 modul)
     ranges: Optional[List[List[int]]] = None  # K3: rentang baris yang boleh diedit
     top1_ties: Optional[int] = None  # K3: jumlah fragmen seri di peringkat 1
+    expanded: Optional[List[List[int]]] = None  # K3v2 (a): rentang yang ditambahkan ke wilayah
+    repeat: bool = False  # K3v2 (b): jawaban mengulang percobaan yang sudah ditolak
 
 
 def _sha(p: str) -> str:
@@ -105,7 +147,7 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
            validator: Optional[Validator] = None,
            localizer: Optional[Callable[[str, str], list]] = None) -> dict:
     """`localizer(code, sim_log)` -> fragmen berperingkat (K3 saja, Agent A v3)."""
-    if cond == "K3" and localizer is None:
+    if cond in K3_CONDS and localizer is None:
         raise ValueError("K3 needs a localizer")
     work = Path(work_dir) / key
     work.mkdir(parents=True, exist_ok=True)
@@ -122,7 +164,19 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
     vb = v.validate(str(base), tb_path, ref_v_path=ref_path)
     best_text, best_score, trace = buggy, score_result(vb), vb.trace_lines[:10]
     best_log = _log_text(vb)  # K3: log lengkap kode terbaik (masukan Agent A)
-    ranked = localizer(best_text, best_log) if cond == "K3" else None
+    ranked = localizer(best_text, best_log) if cond in K3_CONDS else None
+    offset = 0  # K3v2 (b)
+    extra: List[List[int]] = []  # K3v2 (a): wilayah tambahan, dibuang saat relokalisasi
+    rejected_sigs: set = set()  # K3v2 (b): percobaan ditolak pada kode terbaik saat ini
+
+    def note_rejected(st: "Step", sig) -> None:
+        nonlocal offset
+        if sig is None:
+            return
+        if sig in rejected_sigs:
+            st.repeat = True
+            offset += 1
+        rejected_sigs.add(sig)
     if cond == "K0":
         # K0 tidak pernah melihat kode rusak, jadi kandidat pertamanya (walau gagal
         # compile) harus jadi "modul terbaiknya sendiri" dan error-nya jadi umpan
@@ -145,17 +199,21 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
         stage = regions = None
         if cond == "K0":
             msgs = build_regen_messages(spec, best_regen, trace if best_regen is not None else None, history)
-        elif cond == "K3":
+        elif cond in K3_CONDS:
             stage = K3_STAGE_BY_CALLS[min(calls, len(K3_STAGE_BY_CALLS) - 1)]
+            if cond == "K3v2":
+                stage = min(4, stage + offset)
             regions = k3_regions(ranked, stage)
-            msgs = build_edit_messages(cond, spec, best_text, None, trace, history, ranges=regions)
+            if cond == "K3v2" and regions is not None and extra:
+                regions = merge_ranges(regions + extra)
+            msgs = build_edit_messages("K3", spec, best_text, None, trace, history, ranges=regions)
         else:
             msgs = build_edit_messages(cond, spec, best_text, fragment, trace, history)
         r = client.ask(msgs)
         st = Step(iter=it, cached=r.cached, seconds=r.seconds, usage=r.usage, error=r.error,
                   infra_error=r.infra_error, timed_out=r.timed_out, reply_key=r.key,
                   stage=stage, ranges=regions)
-        if cond == "K3":
+        if cond in K3_CONDS:
             top = ranked[0]
             st.top1_ties = sum(1 for f in ranked if f.candidate == top.candidate and round(f.score, 9) == round(top.score, 9))
         if tampered():
@@ -189,14 +247,22 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
         else:
             if cond == "K4":
                 allowed = range(fragment[0], fragment[1] + 1)
-            elif cond == "K3" and regions is not None:
+            elif cond in K3_CONDS and regions is not None:
                 allowed = sorted({ln for lo, hi in regions for ln in range(lo, hi + 1)})
             else:
                 allowed = range(1, len(best_text.split("\n")) + 1)
             er = apply_edits(best_text, r.text, allowed)
+            if cond == "K3v2" and regions is not None and er.candidate is None and er.hunks:
+                add = expand_to_cone(ranked, er.hunks, set(allowed))
+                if add:
+                    st.expanded = add
+                    extra = merge_ranges(extra + add)
+                    er = apply_edits(best_text, r.text, set(allowed) | {ln for lo, hi in add for ln in range(lo, hi + 1)})
             cand, st.edit_error = er.candidate, er.error
+        sig = reply_signature(r.text) if cond == "K3v2" else None
         if cand is None:
             history.append(f"Rejected before simulation: {st.edit_error}")
+            note_rejected(st, sig)
             steps.append(st)
             continue
 
@@ -209,18 +275,21 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
         if sc < best_score:
             st.accepted = True
             best_score, trace, history = sc, vc.trace_lines[:10], []
+            rejected_sigs.clear()
             if cond == "K0":
                 best_regen = cand
             else:
                 best_text = cand
-            if cond == "K3" and vc.status != "PASS":
+            if cond in K3_CONDS and vc.status != "PASS":
                 best_log = _log_text(vc)  # kode berubah -> Agent A dihitung ulang
                 ranked = localizer(best_text, best_log)
+                extra = []
             if vc.status == "PASS":
                 status, reason = "PASS", "ok"
         else:
             before = best_regen if cond == "K0" else best_text
             history.append(describe_attempt(before or "", cand, vc) if before is not None else f"attempt -> {vc.status}, {vc.mismatches} mismatches")
+            note_rejected(st, sig)
         steps.append(st)
 
     if status not in ("TAMPERED",) and tampered():

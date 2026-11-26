@@ -1,0 +1,60 @@
+{
+  "key": "Prob102_circuit3__op_swap__L10",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    183
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 361,
+  "tokens": {
+    "prompt": 17873,
+    "completion": 80
+  },
+  "seconds": 0.8,
+  "fragment": [
+    183,
+    183
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 182.1,
+      "usage": {
+        "prompt_tokens": 17873,
+        "completion_tokens": 80
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        183
+      ],
+      "reply_key": "v3_1d2f318fbf193407",
+      "stage": 1,
+      "ranges": [
+        [
+          183,
+          183
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

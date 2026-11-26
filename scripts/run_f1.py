@@ -84,16 +84,18 @@ def main() -> None:
     ap.add_argument("--max-calls", type=int, default=5)
     ap.add_argument("--digest", default="aaee06c39dcf")
     ap.add_argument("--resume", action="store_true")
+    ap.add_argument("--offline", action="store_true",
+                    help="replay: hanya cache, tidak ada panggilan model (cache kosong -> LIMIT api_unavailable)")
     args = ap.parse_args()
 
     out = ROOT / args.out if not Path(args.out).is_absolute() else Path(args.out)
     check_official_backend(out)
-    digest = check_digest(args.digest)
+    digest = "offline-replay" if args.offline else check_digest(args.digest)
     out.mkdir(parents=True, exist_ok=True)
     (out / "run_config.json").write_text(json.dumps({
         "model": os.environ.get("FIXER_MODEL"), "digest": digest, "base_url": os.environ.get("ZEN_BASE_URL"),
         "reasoning_effort": os.environ.get("FIXER_REASONING_EFFORT"), "seed": os.environ.get("FIXER_SEED"),
-        "max_calls": args.max_calls, "tiers": args.tiers, "conditions": args.conditions, "pairs_file": args.pairs_file,
+        "max_calls": args.max_calls, "tiers": args.tiers, "conditions": args.conditions, "pairs_file": args.pairs_file, "offline": args.offline,
     }, indent=2), encoding="utf-8")
 
     pairs = [l.split("#")[0].strip() for l in (ROOT / args.pairs_file).read_text(encoding="utf-8").splitlines()]
@@ -112,7 +114,7 @@ def main() -> None:
             w.writerows(rows)
 
     localizer = None
-    if "K3" in args.conditions.split(","):
+    if {"K3", "K3v2"} & set(args.conditions.split(",")):
         # Agent A v3 yang dibekukan (F3): bobot dari berkas pembekuan, tidak boleh diubah di sini.
         weights = json.loads(FREEZE.read_text(encoding="utf-8"))["weights"]
         localizer = lambda code, log: localize_v3(code, log, weights)  # noqa: E731
@@ -126,11 +128,14 @@ def main() -> None:
                 if (tier, cond, pair) in done:
                     continue
                 cdir = out / f"{tier}_{cond}"
-                client = clients.setdefault((tier, cond), ModelClient(str(cdir)))
+                cdir.mkdir(parents=True, exist_ok=True)
+                # K3v2 memakai cache K3: prompt yang sama -> jawaban yang sama, DGX tidak dipanggil dua kali.
+                cache_cond = "K3" if cond == "K3v2" else cond
+                client = clients.setdefault((tier, cache_cond), ModelClient(str(out / f"{tier}_{cache_cond}"), offline=args.offline))
                 rec = run_v3(client, cond, case["buggy"], case["spec"], case["tb"], case["ref"],
                              work_dir=str(out / "work" / f"{tier}_{cond}"), key=pair,
                              fragment=case["fragment"], bug_lines=case["bug_lines"], max_calls=args.max_calls,
-                             localizer=localizer if cond == "K3" else None)
+                             localizer=localizer if cond in ("K3", "K3v2") else None)
                 (cdir / f"run_{pair}.json").write_text(json.dumps(rec, indent=2), encoding="utf-8")
                 rows.append({
                     "tier": tier, "condition": cond, "pair": pair, "operator": case["operator"],

@@ -1,0 +1,60 @@
+{
+  "key": "Prob048_m2014_q4c__posedge_to_negedge__L9",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    219
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 212,
+  "tokens": {
+    "prompt": 16946,
+    "completion": 110
+  },
+  "seconds": 0.5,
+  "fragment": [
+    219,
+    224
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 175.9,
+      "usage": {
+        "prompt_tokens": 16946,
+        "completion_tokens": 110
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        219
+      ],
+      "reply_key": "v3_fa1e8ead3909306c",
+      "stage": 1,
+      "ranges": [
+        [
+          219,
+          224
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

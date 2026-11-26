@@ -1,2 +1,4 @@
 # Berkas Tier X dicek dengan SHA-256 (manifest.json): akhir baris harus tetap LF.
 data/stitched/** -text
+data/injected/** -text
+data/injected_o/** -text

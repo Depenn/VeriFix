@@ -3,7 +3,7 @@
 Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis sebelum run pertama).
 
 - Berkas beku tidak berubah: `git diff 2034914` pada daftar beku (FACTS §7 F4) kosong. Sampel dan hash tidak berubah sejak `10ab8c0`.
-- Model: `qwen3.8:latest` (digest `aaee06c39dcf`) di DGX lewat tunnel, thinking mati, seed 42, temperatur 0, anggaran 5 jawaban, tangga K3 v1.
+- Model: `qwen3.8:latest` di DGX lewat tunnel. Digest dicek `run_f1.py::check_digest` di awal setiap batch (batch berhenti kalau beda), dan `run_config.json` di ketiga folder mencatat `aaee06c39dcf2437…`. Setelan: thinking mati, seed 42, temperatur 0, anggaran 5 jawaban, tangga K3 v1.
 - **Semua run tuntas, 0 LIMIT:** Inti 400/400, Tier O 120/120, Tier R 32/32.
   - Tunnel sempat putus. Run yang terkena dilanjutkan dengan `--resume`, dan gangguan layanan tidak memakai anggaran (aturan hitung).
 - Laporan dibuat oleh `scripts/f6_report.py`. Skrip ini ditulis sesudah rencana dan tidak menambah metrik. Hasilnya ada di `results/v3/f6_{inti,o,r}/f6_report.{md,json}`. Log ada di `results/v3_f6_*_run.log`.
@@ -49,15 +49,15 @@ Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis 
    - Selisihnya kecil dan positif di tier panjang (+5 dan +2,5 poin), tapi semua selang memuat 0 dan semua p ≥ 0,6.
    - Dengan N = 40, efek sebesar ini tidak bisa dibedakan dari nol.
    - K3 juga lebih mahal: jawaban lebih banyak dan waktu sekitar 1,3–2× K1.
-2. **K4 vs K1: lokasi yang benar membantu, dan efeknya lebih besar di modul panjang.**
+2. **K4 vs K1: arahnya sama di ketiga tier (hanya-K4 : hanya-K1 = 3:0, 9:1, 7:2), tapi dengan uji rencana (McNemar) hanya X150 yang signifikan.** Selisihnya lebih besar di X150/X400 daripada di S, tapi tidak naik terus (+7,5 → +20 → +12,5).
    - Di X150, +20 poin dengan p = 0,0215, selang klaster di atas 0.
-   - Di X400, +12,5 poin; selang klaster di atas 0 tapi McNemar p = 0,18.
+   - Di X400, +12,5 poin; selang bootstrap klaster di atas 0 tapi McNemar p = 0,18. Bootstrap hanya dipakai untuk selang, uji yang direncanakan adalah McNemar.
    - Di S, +7,5 poin karena K1 sudah 90%, jadi ruang naiknya sedikit.
    - Hanya satu dari enam uji utama yang p < 0,05. Dengan 6 uji, satu p ≈ 0,02 harus dibaca hati-hati (Bonferroni 0,05/6 ≈ 0,008 tidak terlewati). Ini dicatat, bukan disembunyikan.
 3. **Celah K3 → K4 adalah ruang yang belum diambil lokalisasi.**
    - Eksploratif K3 vs K4: −7,5 / −15 / −10 poin (S / X150 / X400), p 0,25 / 0,07 / 0,22.
    - Agent A menaruh bug di peringkat 1 hanya pada 24/40 pasangan. Kalau lokasi meleset, K3 paling banter setara K1.
-   - **Kesimpulan F6:** nilai *lokasi* nyata (K4), tapi *lokalisasi Agent A versi beku* belum cukup tepat untuk memanennya.
+   - **Kesimpulan F6 (hati-hati):** ada indikasi bahwa *lokasi yang benar* membantu (K4, arah konsisten, signifikan di satu tier, tidak lolos koreksi), sedangkan *lokalisasi Agent A versi beku* tidak menghasilkan perbaikan yang terdeteksi.
 
 ### Eksploratif lain
 
@@ -83,7 +83,7 @@ Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis 
 | OX400 | K3 | 14 | 13 | 0,27–0,61 | 1 | 8 | 12/30 |
 
 - K3 vs K1: OS 19 vs 20 (2 : 3, p = 1,0), OX400 13 vs 12 (3 : 2, p = 1,0). Tidak ada beda.
-- Pada operator yang tidak pernah dipakai untuk menyetel Agent A, top-1 hanya memuat bug di **12/30** (Inti: 24/40). Di OS, K3 jauh lebih jarang lolos di jawaban pertama (5 vs 16), karena wilayah sempit yang salah menahan model.
+- Pada operator yang tidak pernah dipakai untuk menyetel Agent A, top-1 hanya memuat bug di **12/30** (Inti: 24/40). Di OS, K3 jauh lebih jarang lolos di jawaban pertama (5 vs 16). Dugaan, belum diperiksa per kasus: wilayah sempit yang salah menahan model sampai tangga naik.
 - Tier O lebih sulit daripada Inti: K1 66,7% → 40,0% dari OS ke OX400, versus 90 → 67,5 di Inti.
 
 ## Tier R (16 skenario CirFix) — eksploratif
@@ -95,6 +95,7 @@ Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis 
 
 - **Pasangan yang benar identik** di kedua kondisi (0 : 0, p = 1,0). Modulnya pendek (16–102 baris), sehingga lokasi tidak menambah apa-apa walaupun Agent A tepat di 14/16. Ini sesuai catatan F5: Tier R menguji jenis bug buatan manusia, bukan panjang.
 - 0 lolos-palsu. Hakim akhir tidak menemukan perbaikan palsu pada bug buatan manusia.
+- Di tiap kondisi, 1 dari 8 PASS **tidak menyentuh baris bug** tapi tetap dinilai benar, artinya perbaikan setara di tempat lain. Di Inti dan Tier O, PASS yang tidak menyentuh bug hanya ada di S K1 (1) dan OX400 K3 (1), dua sel yang juga punya lolos-palsu.
 
 ## Lolos-palsu (lolos testbench, gagal hakim akhir)
 

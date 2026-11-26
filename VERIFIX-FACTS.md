@@ -111,7 +111,7 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 
 ---
 
-## 5. Angka yang sudah diverifikasi (terakhir 6 Nov 2026)
+## 5. Angka yang sudah diverifikasi (terakhir 27 Nov 2026, F6; angka v1 terakhir 6 Nov)
 
 | Hal | Nilai | Cara cek |
 |---|---|---|
@@ -135,6 +135,10 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | Run stres (4 pasangan dev, baris bug di luar jangkauan, setelan khusus 2 iterasi/ronde) | **0/4 PASS di ronde 1, 4/4 di ronde 2**, 4/4 menyentuh baris bug. Menguji jalur eskalasi, **bukan tingkat keberhasilan** | `results/gate2_stress_v2/` |
 | Pasangan heldout yang pernah dijalankan AI sebelum fase 8 | **6 pasangan** (3 di `results/verify_*`, 3 di `results/leak_ablation/`). `results/e2e_specfix/` hanya berisi soal dev | `tests/test_phase8.py` |
 | Sampel fase 8 dan 9 (run fase 8 berjalan sebagian, lihat §7) | 40 pasangan heldout, 29 soal, maks 2 per soal, seed 42. Top-10 Agent A di sampel 97,5% vs 89,8% di pool (hanya 1/40 di luar top-10) | `python scripts/select_phase8_pairs.py`, `eval/phase8_pairs.txt` |
+| **F6 Inti (v3, 40 pasangan heldout, 22 soal) — % benar** | S: K0 62,5 / K1 90,0 / K3 90,0 / K4 97,5. X150: K1 70,0 / K3 75,0 / K4 90,0. X400: K1 67,5 / K3 70,0 / K4 80,0. 0 LIMIT (27 Nov) | `python scripts/f6_report.py --out results/v3/f6_inti` |
+| **F6 uji utama (McNemar eksak, benar)** | K3 vs K1: S 2:2 p 1,0; X150 3:1 p 0,625; X400 3:2 p 1,0. K4 vs K1: S 3:0 p 0,25; X150 9:1 **p 0,0215**; X400 7:2 p 0,18. 6 uji tanpa koreksi; Bonferroni (0,008) tidak terlewati | idem |
+| F6 Agent A di run (fragmen top-1 memuat bug) | Inti 24/40; Tier O 12/30; Tier R 14/16 | idem + `--out results/v3/f6_o`, `results/v3/f6_r` |
+| F6 Tier O / Tier R (eksploratif) — benar | OS K1 20 / K3 19; OX400 K1 12 / K3 13 (dari 30). R K1 8 / K3 8 (dari 16, pasangan identik) | `python scripts/f6_report.py --out results/v3/f6_o` / `f6_r` |
 
 > **Kenapa angkanya beda dengan laporan Minggu 1–6?**
 > - Laporan menyebut Top-1 33,3%. Itu hasil awal (N=30) **sebelum** aturan
@@ -320,17 +324,15 @@ digabung dengan hasil v3. Mode `--no-agent-a` dari fase 9 setara kondisi K1 `tan
 | F3 | Agent A v3 berbasis bukti, dibekukan sebelum heldout | ✅ **25 Nov** (`Documentation/F3/Pelaksanaan.md`). Kerucut + Ochiai + jarak, masukan hanya kode + log. Fragmen bug selalu di irisan kerucut (737/737 S, 47/47 + 386/386 + 238/238 X400). Disetel hanya di 386 pasangan X400 dev (bobot Ochiai 1, jarak 1, lint 0; lint tidak menyumbang), **dibekukan di commit `50072b9`**. **Heldout X400 (238): Top-1 fragmen 58,8% / Top-3 81,0% / MRR 0,721**, vs "penulis langsung output gagal" 44,4% / 54,9%, v1 29,0% / 48,7%, acak 1,2%. Kerucut median 28 dari 253 baris. Heldout S (272): v3 59,3% vs **v1 71,7%** (v1 menang di modul pendek, sesuai dugaan). Lemah untuk bug jauh dari output (`posedge_to_negedge` 18%, `if_negate` 37%). **Uji K3 cepat (26 Nov, dev, 47 X400, aturan di-commit sebelum run `13e00f3`, `Documentation/F3/K3-Pelaksanaan.md`): K3 45/47 vs K1 41 vs K4 46** (K3 vs K1 5:1 sumbang, p = 0,22; K3 vs K4 0:1). Benar (hakim akhir) K3 45/45: stimulus baru semua lolos, formal TAK-TAHU (X400), teks sama dengan referensi 41/45, 2 setara secara jelas (kurung, `~&`), 2 tidak terbantah (Prob070, Prob118, sama dengan F1). PASS jawaban pertama K3 39 vs K1 38 vs K4 45: lokalisasi membantu di 5 pasangan tapi mengurung model di fragmen salah di 4 pasangan `posedge_to_negedge`; tangga menyelamatkan semuanya kecuali Prob121. Top-1 memuat bug 41/47 (dev). Masukan untuk tangga F4, bukan klaim |
 | F4 | Agent B v3 (edit cari-ganti, guard v2) + tangga eskalasi | 🟡 Format edit dibangun lebih dulu untuk F1 (25 Nov): blok `EDIT a-b / OLD / NEW / END` bernomor baris dengan OLD diverifikasi (bukan cari-ganti murni, karena baris kembar seperti Prob113 ambigu), maks 5 baris, tambah statement boleh (`src/edit_format.py`). 737/737 kunci jawaban S dan 47/47 X400 lolos sebagai edit. **26 Nov (`Documentation/F4/Rencana.md`, commit `f2e438e`, aturan sebelum run):** prompt tetap seluruh modul + log (keputusan user, konteks lokal/paket bukti tidak dipakai); tangga `K3v2` = v1 + (a) edit di luar wilayah yang masih di kerucut dibuka + (b) jawaban mengulang menggeser sisa jadwal naik; replay offline (`run_f1.py --offline`) k3_dev 47/47 rekaman identik tanpa panggilan model. **Uji tangga (26 Nov, `Documentation/F4/Pelaksanaan.md`, dev, 40 pasangan X400_tune baru, 20 Top-1 meleset / 20 kena):** benar meleset K3 15 / K3v2 13 / K1 12, kena K3 17 / K3v2 17 / K1 15; 89/89 lolos juga lolos stimulus baru (0 lolos-palsu, formal TAK-TAHU). K3v2 vs K3 0:2 (p = 0,5) → **menurut aturan: v1 dipertahankan, v2 hasil negatif** (aturan (b) melompati anak tangga 2, tempat v1 lolos). K3 vs K1 total 7:2 (p = 0,18); di lapis meleset K1 lebih sering lolos di jawaban pertama (9 vs 2). Lapis tidak boleh digabung jadi satu rate. ✅ **Selesai 26 Nov. Agent B + orchestrator dibekukan** (tangga `K3` v1) di commit **`2034914`**. **Daftar beku lengkap (mengubah salah satunya membatalkan angka F6):** `src/agent_a_v3.py` + `eval/agent_a_v3_freeze.json`, `src/agent_b_v3.py`, `src/agent_b_fixer.py`, `src/repair_v3.py`, `src/edit_format.py`, `src/agent_c_validator.py`, `src/orchestrator.py`, `src/spec.py`, `src/final_judge.py`, plus data/manifest di `eval/f6_benchmark_sha256.json` |
 | F5 | Pembekuan benchmark: Tier O, manifest, uji kelayakan Tier R | ✅ **26 Nov** (`Documentation/F5/Pelaksanaan.md`, rencana `cd05341` sebelum sampel). **Tier O:** 6 operator satu-baris (`src/inject_o.py`, registri terpisah), 950 pasangan sah (`data/injected_o/`); assign_drop dan K2 dicoret (keputusan user). **X150 heldout** 239/272. **Sampel F6 beku sebelum run** (`cea96fc`, hash di `eval/f6_benchmark_sha256.json`): Inti 40 pasangan heldout acak (seed 5150) sah di S/X150/X400; Tier O 30 (5/operator, seed 5151) di OS + OX400; **Tier R layak: 16/21 skenario CirFix satu-modul** (`data/tier_r/`, MIT), sdram 3 dicoret (parameter, inout), 2 gugur (tidak compile; stimulus acak tidak memicu). Tier R: 12/16 kunci jawaban ≤5 baris; hakim akhir waras (benar 16/16 untuk kode benar, 0/16 untuk kode rusak, setelah 2 bug harness reset diperbaiki sebelum run). 4 soal debug VerilogEval menaruh kode di spec (bocor di Tier S lama, 9 pasangan; tidak pernah masuk F6). Replay k3_dev + f4_ladder identik setelah perubahan runner. Tidak ada panggilan model atau evaluasi Agent A di F5 |
-| F6 | Eksperimen utama (paket Inti dulu) | ✅ **26–27 Nov** (`Documentation/F6/Pelaksanaan.md`, rencana `fae2cf2` sebelum run; berkas beku tidak berubah sejak `2034914`; 0 LIMIT: Inti 400, O 120, R 32 run). **Inti (40 pasangan heldout, % benar):** S K0 62,5 / K1 90,0 / K3 90,0 / K4 97,5; X150 K1 70,0 / K3 75,0 / K4 90,0; X400 K1 67,5 / K3 70,0 / K4 80,0. **Utama K3 vs K1:** 0 / +5 / +2,5 poin (S/X150/X400), semua p ≥ 0,6, selang klaster memuat 0 → **tidak terdeteksi bahwa Agent A + tangga membantu**. **Utama K4 vs K1:** +7,5 (p 0,25) / **+20 (p 0,0215, selang 5,0–35,9)** / +12,5 (p 0,18, selang 2,7–23,1) → lokasi benar membantu, terutama di modul panjang; 6 uji utama tanpa koreksi (Bonferroni tidak terlewati). Agent A top-1 memuat bug 24/40. Eksploratif: K3 vs K4 −7,5/−15/−10; K0 vs K1 (S) −27,5 poin p 0,019. **Tier O** (eksploratif): OS K1 20 / K3 19, OX400 K1 12 / K3 13 dari 30; top-1 hanya 12/30. **Tier R:** K1 8/16 = K3 8/16, pasangan identik (top-1 14/16). Lolos-palsu 5 dari 402 PASS. Hasil `results/v3/f6_{inti,o,r}/f6_report.md` |
+| F6 | Eksperimen utama (paket Inti dulu) | ✅ **26–27 Nov** (`Documentation/F6/Pelaksanaan.md`, rencana `fae2cf2` sebelum run; berkas beku tidak berubah sejak `2034914`; 0 LIMIT: Inti 400, O 120, R 32 run). **Inti (40 pasangan heldout, % benar):** S K0 62,5 / K1 90,0 / K3 90,0 / K4 97,5; X150 K1 70,0 / K3 75,0 / K4 90,0; X400 K1 67,5 / K3 70,0 / K4 80,0. **Utama K3 vs K1:** 0 / +5 / +2,5 poin (S/X150/X400), semua p ≥ 0,6, selang klaster memuat 0 → **tidak terdeteksi bahwa Agent A + tangga membantu**. **Utama K4 vs K1:** +7,5 (p 0,25) / **+20 (p 0,0215, selang 5,0–35,9)** / +12,5 (p 0,18, selang 2,7–23,1) → arah sama di ketiga tier (3:0, 9:1, 7:2), signifikan hanya di X150 dengan uji rencana (McNemar), dan tidak lolos koreksi Bonferroni untuk 6 uji. Agent A top-1 memuat bug 24/40. Eksploratif: K3 vs K4 −7,5/−15/−10; K0 vs K1 (S) −27,5 poin p 0,019. **Tier O** (eksploratif): OS K1 20 / K3 19, OX400 K1 12 / K3 13 dari 30; top-1 hanya 12/30. **Tier R:** K1 8/16 = K3 8/16, pasangan identik (top-1 14/16). Lolos-palsu 5 dari 402 PASS. Hasil `results/v3/f6_{inti,o,r}/f6_report.md` |
 | F7 | Laporan dan demo | ⬜ |
 
 Perkiraan selesai: ±20 Des 2026 (11 minggu sejak 5 Okt). **Konfirmasi tanggal
 pastinya ke dosen pembimbing.**
 
-**Inti risetnya ada di fase 8 vs 9.** Pertanyaannya: *"Apakah menunjuk
-lokasi bug dulu (Agent A) membuat AI lebih sering berhasil memperbaiki?"*
-Tanpa perbandingan ini, VeriFix cuma demo, belum jadi riset. Metrik utama: **PASS di
-ronde 1** dan **PASS yang menyentuh baris bug**. Syarat lainnya ada di
-`Documentation/Week 7/Pelaksanaan.md` §6.
+**Inti risetnya (v3) ada di F6: K3 (Agent A + tangga) vs K1 (tanpa lokasi), dengan K4 (lokasi orakel) sebagai batas atas.**
+Metrik utama: **benar** (lolos testbench + stimulus baru + bukan BEDA formal). Hasilnya di §5 dan `Documentation/F6/Pelaksanaan.md`.
+(Sebelum 25 Nov: fase 8 vs 9 dengan metrik PASS ronde 1, sudah diganti.)
 
 ---
 
@@ -347,12 +349,12 @@ ronde 1** dan **PASS yang menyentuh baris bug**. Syarat lainnya ada di
 
 ## 9. Keterbatasan (jujur)
 
-1. Bug-nya **sintetis** (hasil mutasi otomatis, 12 jenis), bukan bug buatan manusia.
-   Agent A belum diuji pada jenis bug di luar 12 operator itu.
+1. Bug Inti **sintetis** (mutasi otomatis, 12 jenis). **Sejak F6 (27 Nov)** Agent A juga diuji di luar 12 operator itu:
+   Tier O (6 operator baru) top-1 memuat bug 12/30, Tier R (16 bug CirFix buatan manusia) 14/16. Tier R kecil dan modulnya pendek.
 2. Modul-modulnya kecil (soal latihan VerilogEval), bukan chip nyata.
-3. Model gratis via CLI: `temperature=0` tidak bisa dipaksakan, sehingga
+3. **(v1 saja; v3 memakai seed 42 + temperatur 0 dan mencatat token.)** Model gratis via CLI: `temperature=0` tidak bisa dipaksakan, sehingga
    hasilnya bisa beda tiap dijalankan. Diredam dengan replay cache.
-4. Token tidak tercatat (backend CLI tidak mengembalikan usage).
+4. (v1 saja) Token tidak tercatat (backend CLI tidak mengembalikan usage).
 5. Feedback Agent C sebatas petunjuk testbench per output (output mana yang salah,
    berapa kali, kapan pertama), tanpa nilai sinyal. (Sebelum 5 Nov hanya
    "mismatch detected at time #5".)
@@ -360,7 +362,7 @@ ronde 1** dan **PASS yang menyentuh baris bug**. Syarat lainnya ada di
 7. Eskalasi (sejak 6 Nov) hanya memperlebar daftar ke semua baris kode, karena Agent A
    deterministik dan aturannya dibekukan. Dengan batas 900 s, pasangan yang baris bug-nya
    di luar daftar bisa kehabisan waktu sebelum ronde 2.
-8. Eksperimen pemilihan model (3 model × 10 soal) belum dilakukan.
+8. (v1; di v3 model dipilih user 25 Nov: `qwen3.8:latest`) Eksperimen pemilihan model (3 model × 10 soal) belum dilakukan.
    Model yang dipakai sekarang `big-pickle` karena tersedia dan gratis.
 9. Line guard (5–6 Nov) hanya mengizinkan perubahan token di dalam baris curiga,
    maks +3 token per baris. Ini cocok untuk bug mutasi satu token di dataset, tapi

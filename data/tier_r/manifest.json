@@ -1,0 +1,442 @@
+{
+  "kept": 16,
+  "tried": 21,
+  "scenarios": [
+    {
+      "scenario": "decoder_3_to_8__decoder_3_to_8_kgoliya_buggy1",
+      "project": "decoder_3_to_8",
+      "buggy_file": "decoder_3_to_8_kgoliya_buggy1.v",
+      "good_file": "decoder_3_to_8.v",
+      "ok": false,
+      "buggy_status": "FAIL",
+      "mismatches": null,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": false,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": false,
+        "iii_agent_a_parses": true
+      }
+    },
+    {
+      "scenario": "decoder_3_to_8__decoder_3_to_8_wadden_buggy1",
+      "project": "decoder_3_to_8",
+      "buggy_file": "decoder_3_to_8_wadden_buggy1.v",
+      "good_file": "decoder_3_to_8.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 437,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "904b8f76e92d370eacf4073336de1ab560b42a9f08e29b8980d1bd4bfad11738",
+        "ref.sv": "c733fa7751d0db9137149c001a1639a4715789c4359c38849c1343d49a76fdf6",
+        "tb.sv": "f4f3771819cda32f77f3f105a6b0c6022689efeac9d65a9e7d6de65f62e3c098",
+        "spec.txt": "10815cf4395894c16d253917906dc126d606441193a223f04d2a99f3422e5362",
+        "meta.json": "eb5f1b4127dcbc61311e47dad9d41631bb81a09fae999618b488ba9425592644"
+      }
+    },
+    {
+      "scenario": "decoder_3_to_8__decoder_3_to_8_wadden_buggy2",
+      "project": "decoder_3_to_8",
+      "buggy_file": "decoder_3_to_8_wadden_buggy2.v",
+      "good_file": "decoder_3_to_8.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 753,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "cd2ce37831db3f7799cee214f2d2f93a30533c4e2f9b4300e15431dd624db594",
+        "ref.sv": "c733fa7751d0db9137149c001a1639a4715789c4359c38849c1343d49a76fdf6",
+        "tb.sv": "f4f3771819cda32f77f3f105a6b0c6022689efeac9d65a9e7d6de65f62e3c098",
+        "spec.txt": "10815cf4395894c16d253917906dc126d606441193a223f04d2a99f3422e5362",
+        "meta.json": "ebaa5c67bfb1107c4f7ca7c015b9d7437d05a18fa467999d77b75ea589bdf0a3"
+      }
+    },
+    {
+      "scenario": "first_counter_overflow__first_counter_overflow_kgoliya_buggy1",
+      "project": "first_counter_overflow",
+      "buggy_file": "first_counter_overflow_kgoliya_buggy1.v",
+      "good_file": "first_counter_overflow.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 802,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "c1e9bdcf95b300fa9a6763a92833cb7e880d19bc2daf1d70f8b864065fdf7c1e",
+        "ref.sv": "7b2ab5b6fb9a720336450234df213dd1ebff4ac5c63ff0cdbdd9361b1aee46ef",
+        "tb.sv": "c394c33910f047d27da5139c3637a78d3866f01f401164fa4270906140976139",
+        "spec.txt": "1b94e4262ea78b98884ab79da96912f9d402d56ef1326216916140129bf805f2",
+        "meta.json": "3b7476405dad26848cdcef441e12806ebbc28763f9f4f4e356f5e0af5550b59b"
+      }
+    },
+    {
+      "scenario": "first_counter_overflow__first_counter_overflow_wadden_buggy1",
+      "project": "first_counter_overflow",
+      "buggy_file": "first_counter_overflow_wadden_buggy1.v",
+      "good_file": "first_counter_overflow.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 688,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "f7a834a29e8dca4e68d168c164bbc98962dddb02a186cf44f843726587c622cf",
+        "ref.sv": "7b2ab5b6fb9a720336450234df213dd1ebff4ac5c63ff0cdbdd9361b1aee46ef",
+        "tb.sv": "c394c33910f047d27da5139c3637a78d3866f01f401164fa4270906140976139",
+        "spec.txt": "1b94e4262ea78b98884ab79da96912f9d402d56ef1326216916140129bf805f2",
+        "meta.json": "580639de8455638d7adcff618d6596d98cfe916b02f234d000a49a38118b0b88"
+      }
+    },
+    {
+      "scenario": "first_counter_overflow__first_counter_overflow_wadden_buggy2",
+      "project": "first_counter_overflow",
+      "buggy_file": "first_counter_overflow_wadden_buggy2.v",
+      "good_file": "first_counter_overflow.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 92,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "88bbefe31c60416cb08f389e9e006b4608a31286a24ba22dc7b5e020ba1caf54",
+        "ref.sv": "7b2ab5b6fb9a720336450234df213dd1ebff4ac5c63ff0cdbdd9361b1aee46ef",
+        "tb.sv": "c394c33910f047d27da5139c3637a78d3866f01f401164fa4270906140976139",
+        "spec.txt": "1b94e4262ea78b98884ab79da96912f9d402d56ef1326216916140129bf805f2",
+        "meta.json": "bac8c3e4f843df703ceec846b2c26ff72d1e3c7b27d12a3794a1ad19cdf9b252"
+      }
+    },
+    {
+      "scenario": "flip_flop__tff_wadden_buggy1",
+      "project": "flip_flop",
+      "buggy_file": "tff_wadden_buggy1.v",
+      "good_file": "tff.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 392,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "7650257f70e6552fe60d24b998e3604c8278ebf4db07f4cf03c39cf2af5b6c07",
+        "ref.sv": "ebaf5c0e40296dba9abe1b0a78d93f9842596d271f129394e6d754995ac312df",
+        "tb.sv": "3ca36d4c633959803ffbc9aa4bedf0028ca9e96cf12f18b14a4dd98fa80983be",
+        "spec.txt": "db53abb7932caf9d8b19a618b0ef7e5b792353927d95d84d71731de5b8ebd7b9",
+        "meta.json": "870883d9c8672f894a4d904bb18aca9555a6fb246f7ae05a5ada4e2dace9621e"
+      }
+    },
+    {
+      "scenario": "flip_flop__tff_wadden_buggy2",
+      "project": "flip_flop",
+      "buggy_file": "tff_wadden_buggy2.v",
+      "good_file": "tff.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 428,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "b7ac6faba0214abcd535a9b6400436a6c02767130c175000979a0f7a86bcd5ad",
+        "ref.sv": "ebaf5c0e40296dba9abe1b0a78d93f9842596d271f129394e6d754995ac312df",
+        "tb.sv": "3ca36d4c633959803ffbc9aa4bedf0028ca9e96cf12f18b14a4dd98fa80983be",
+        "spec.txt": "db53abb7932caf9d8b19a618b0ef7e5b792353927d95d84d71731de5b8ebd7b9",
+        "meta.json": "c37a1e66e26d3f5a74687e31be5a234bc2396e40e0c227be114b50e9fd8caf3a"
+      }
+    },
+    {
+      "scenario": "fsm_full__fsm_full_ssscrazy_buggy1",
+      "project": "fsm_full",
+      "buggy_file": "fsm_full_ssscrazy_buggy1.v",
+      "good_file": "fsm_full.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 370,
+      "n_fragments": 8,
+      "orig_tb_distinguishes": false,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "435264e1b2d8a19bb5e92a78adbe843fe20ff69d73c37a92815b691d11230082",
+        "ref.sv": "ceb33a6ca70fc4aaaa246e4eeee14a6c505e2827ba2435e142c43f04d451bd04",
+        "tb.sv": "97cb51855f879fee3f2deea34c19525c5a3afef27df38f1a9be1a289041c1ae5",
+        "spec.txt": "0f53e4d2b43461a431cb26d18dc00ce1809a93717bd8676196128901229359f4",
+        "meta.json": "a06b150723faa8169d29db8a5fb702c51439114536f60f5fbc3f99d39b84df3a"
+      }
+    },
+    {
+      "scenario": "fsm_full__fsm_full_ssscrazy_buggy2",
+      "project": "fsm_full",
+      "buggy_file": "fsm_full_ssscrazy_buggy2.v",
+      "good_file": "fsm_full.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 502,
+      "n_fragments": 8,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "16dceaef531e37b655eaf4d484982d3aad06126e11930fcbae1f22ecfb4671b0",
+        "ref.sv": "ceb33a6ca70fc4aaaa246e4eeee14a6c505e2827ba2435e142c43f04d451bd04",
+        "tb.sv": "97cb51855f879fee3f2deea34c19525c5a3afef27df38f1a9be1a289041c1ae5",
+        "spec.txt": "0f53e4d2b43461a431cb26d18dc00ce1809a93717bd8676196128901229359f4",
+        "meta.json": "1dd4ba6bd598981b3b2a0533d3debfdd89c63f4a5d6677241c00dc961b7f2073"
+      }
+    },
+    {
+      "scenario": "fsm_full__fsm_full_wadden_buggy1",
+      "project": "fsm_full",
+      "buggy_file": "fsm_full_wadden_buggy1.v",
+      "good_file": "fsm_full.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 30,
+      "n_fragments": 8,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "2ba6c90ceafc1b2e484594f613f1000e88c5858de79f381cee7ff3713afc787a",
+        "ref.sv": "ceb33a6ca70fc4aaaa246e4eeee14a6c505e2827ba2435e142c43f04d451bd04",
+        "tb.sv": "97cb51855f879fee3f2deea34c19525c5a3afef27df38f1a9be1a289041c1ae5",
+        "spec.txt": "0f53e4d2b43461a431cb26d18dc00ce1809a93717bd8676196128901229359f4",
+        "meta.json": "8d21f5b3dcfb505c0fc16b2a2aaeee571ce59781902aa076ffd81ddc52f4356c"
+      }
+    },
+    {
+      "scenario": "fsm_full__fsm_full_wadden_buggy2",
+      "project": "fsm_full",
+      "buggy_file": "fsm_full_wadden_buggy2.v",
+      "good_file": "fsm_full.v",
+      "ok": false,
+      "buggy_status": "PASS",
+      "mismatches": 0,
+      "n_fragments": 8,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": false,
+        "iii_agent_a_parses": true
+      }
+    },
+    {
+      "scenario": "lshift_reg__lshift_reg_kgoliya_buggy1",
+      "project": "lshift_reg",
+      "buggy_file": "lshift_reg_kgoliya_buggy1.v",
+      "good_file": "lshift_reg.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 217,
+      "n_fragments": 2,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "fb7146be2cde8cf2e40e4ffd946f2ff1f05f96f3344f48457fcb2a788df7a3c3",
+        "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
+        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
+        "meta.json": "467ba9dcc9781a1d1eeffe7820d634391a546946f0ec6b61368fd3f64a707e99"
+      }
+    },
+    {
+      "scenario": "lshift_reg__lshift_reg_wadden_buggy1",
+      "project": "lshift_reg",
+      "buggy_file": "lshift_reg_wadden_buggy1.v",
+      "good_file": "lshift_reg.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 88,
+      "n_fragments": 2,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "791fbff5df2ca065fda29b7e68834923363b034c33306e0d2fc1aa44bc003735",
+        "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
+        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
+        "meta.json": "6452287bf0f9b2007b0262a21e7a184657af9832d4f30021854d186c9cbe8714"
+      }
+    },
+    {
+      "scenario": "lshift_reg__lshift_reg_wadden_buggy2",
+      "project": "lshift_reg",
+      "buggy_file": "lshift_reg_wadden_buggy2.v",
+      "good_file": "lshift_reg.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 488,
+      "n_fragments": 2,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "8bd42d54120c92124e2c814933e7c9879e632f2bbf622cbf6d41f954e435263a",
+        "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
+        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
+        "meta.json": "dca08f690915b779954d7d6a500e0bf3f6cdd442f3ec8aac17a7da4e98f79e37"
+      }
+    },
+    {
+      "scenario": "mux_4_1__mux_4_1_kgoliya_buggy1",
+      "project": "mux_4_1",
+      "buggy_file": "mux_4_1_kgoliya_buggy1.v",
+      "good_file": "mux_4_1.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 705,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "6c7dfd85f5329dc804257e87d47df82c85c79e21b9cfce621a81c80e0705aed8",
+        "ref.sv": "45a3a27671872ea8d053a0b690d5628938e981bc50c6e149ea962caaebbef1da",
+        "tb.sv": "08b72f23b150e1a9899f87183e640077ce8ea545b06c75b5a7d82982a186daf8",
+        "spec.txt": "0f81c74d64d760a4b1d9258eab7088e5834fb779bff57c06640fc7ada0b6f692",
+        "meta.json": "449b127115f55cbcfa0792976c7644a860f53c275f600bac05eedfc45ae8719a"
+      }
+    },
+    {
+      "scenario": "mux_4_1__mux_4_1_wadden_buggy1",
+      "project": "mux_4_1",
+      "buggy_file": "mux_4_1_wadden_buggy1.v",
+      "good_file": "mux_4_1.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 561,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "f248160062c56bb25858ecb5cf1107b5c205569a7046040b38e7d27f3d88560a",
+        "ref.sv": "45a3a27671872ea8d053a0b690d5628938e981bc50c6e149ea962caaebbef1da",
+        "tb.sv": "08b72f23b150e1a9899f87183e640077ce8ea545b06c75b5a7d82982a186daf8",
+        "spec.txt": "0f81c74d64d760a4b1d9258eab7088e5834fb779bff57c06640fc7ada0b6f692",
+        "meta.json": "b479ee7f75c31ceca4cceed09401e566460e6f2be4f6c0a400dbf7ecf0817723"
+      }
+    },
+    {
+      "scenario": "mux_4_1__mux_4_1_wadden_buggy2",
+      "project": "mux_4_1",
+      "buggy_file": "mux_4_1_wadden_buggy2.v",
+      "good_file": "mux_4_1.v",
+      "ok": true,
+      "buggy_status": "FAIL",
+      "mismatches": 376,
+      "n_fragments": 1,
+      "orig_tb_distinguishes": true,
+      "orig_tb_compile": true,
+      "checks": {
+        "i_ref_vs_ref": true,
+        "ii_buggy_fails": true,
+        "iii_agent_a_parses": true
+      },
+      "sha256": {
+        "buggy.sv": "862a4cf4f9a953cbfeef696cbf6757f7f7271b05247c522597c0c40edaf6c3d6",
+        "ref.sv": "45a3a27671872ea8d053a0b690d5628938e981bc50c6e149ea962caaebbef1da",
+        "tb.sv": "08b72f23b150e1a9899f87183e640077ce8ea545b06c75b5a7d82982a186daf8",
+        "spec.txt": "0f81c74d64d760a4b1d9258eab7088e5834fb779bff57c06640fc7ada0b6f692",
+        "meta.json": "fa9d90c4261bdea62904d1a19b8e229d73d935d666608c9e10f5517907673d13"
+      }
+    },
+    {
+      "scenario": "sdram_controller__sdram_controller_kgoliya_buggy2",
+      "project": "sdram_controller",
+      "ok": false,
+      "error": "unsupported: parameterized range [HADDR_WIDTH-1:0]"
+    },
+    {
+      "scenario": "sdram_controller__sdram_controller_wadden_buggy1",
+      "project": "sdram_controller",
+      "ok": false,
+      "error": "unsupported: parameterized range [HADDR_WIDTH-1:0]"
+    },
+    {
+      "scenario": "sdram_controller__sdram_controller_wadden_buggy2",
+      "project": "sdram_controller",
+      "ok": false,
+      "error": "unsupported: parameterized range [HADDR_WIDTH-1:0]"
+    }
+  ]
+}

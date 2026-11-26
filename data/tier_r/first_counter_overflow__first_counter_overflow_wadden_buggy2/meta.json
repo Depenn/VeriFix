@@ -1,0 +1,14 @@
+{
+  "scenario": "first_counter_overflow__first_counter_overflow_wadden_buggy2",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "first_counter_overflow",
+  "buggy_file": "first_counter_overflow_wadden_buggy2.v",
+  "good_file": "first_counter_overflow.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    38,
+    40
+  ],
+  "same_line_count": true,
+  "lines": 46
+}

@@ -1,0 +1,17 @@
+{
+  "scenario": "lshift_reg__lshift_reg_wadden_buggy1",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "lshift_reg",
+  "buggy_file": "lshift_reg_wadden_buggy1.v",
+  "good_file": "lshift_reg.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    14,
+    20,
+    23,
+    25,
+    31
+  ],
+  "same_line_count": false,
+  "lines": 31
+}

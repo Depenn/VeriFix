@@ -1,0 +1,3 @@
+The module TopModule below is a hardware design taken from an open-source project. It contains a functional bug: its outputs differ from the intended design for some input sequences. Keep the module name and all port names and directions unchanged.
+
+Ports: input clk, input rstn, input [7:0] load_val, input load_en, output [7:0] op

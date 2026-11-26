@@ -1,0 +1,13 @@
+{
+  "scenario": "lshift_reg__lshift_reg_kgoliya_buggy1",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "lshift_reg",
+  "buggy_file": "lshift_reg_kgoliya_buggy1.v",
+  "good_file": "lshift_reg.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    12
+  ],
+  "same_line_count": true,
+  "lines": 30
+}

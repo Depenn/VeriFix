@@ -58,6 +58,17 @@ def check_digest(expected: str) -> str:
 def load_case(tier: str, pair: str) -> dict:
     """Tier: `S`, `X400`, `X400_tune`, `X150_heldout`, `X400_heldout` (pasangan lama) atau
     `OS`, `OX400` (Tier O, pasangan dari `data/injected_o`, F5)."""
+    if tier == "R":  # Tier R (CirFix, F5): data/tier_r/<skenario>/, tanpa berkas injected
+        pdir = ROOT / "data" / "tier_r" / pair
+        meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
+        buggy = (pdir / "buggy.sv").read_text(encoding="utf-8")
+        m = parse_module(buggy)
+        c = next((c for c in m.chunks if c.first <= meta["bug_lines"][0] <= c.last), None)
+        return {
+            "buggy": buggy, "spec": (pdir / "spec.txt").read_text(encoding="utf-8"), "operator": "cirfix_" + meta["project"],
+            "tb": str(pdir / "tb.sv"), "ref": str(pdir / "ref.sv"),
+            "fragment": (c.first, c.last) if c else (1, len(buggy.split("\n"))), "bug_lines": meta["bug_lines"],
+        }
     injected = ROOT / "data" / ("injected_o" if tier.startswith("O") else "injected")
     d = json.loads((injected / f"{pair}.json").read_text(encoding="utf-8"))
     if tier in ("S", "OS"):

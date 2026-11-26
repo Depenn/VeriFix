@@ -1,0 +1,21 @@
+{
+  "scenario": "decoder_3_to_8__decoder_3_to_8_wadden_buggy2",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "decoder_3_to_8",
+  "buggy_file": "decoder_3_to_8_wadden_buggy2.v",
+  "good_file": "decoder_3_to_8.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+  ],
+  "same_line_count": true,
+  "lines": 35
+}

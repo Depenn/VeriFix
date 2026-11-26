@@ -71,7 +71,7 @@ def judge_row(out: Path, row: dict) -> dict:
         ref = (ROOT / "Dataset" / "patched" / f"{prob}_ref.sv").read_text(encoding="utf-8")
         ports = None
     else:
-        pdir = ROOT / "data" / "stitched" / tier / pair
+        pdir = ROOT / "data" / ("tier_r" if tier == "R" else "stitched") / ("" if tier == "R" else tier) / pair
         ref = (pdir / "ref.sv").read_text(encoding="utf-8")
         ports = x_ports(pdir)
     with tempfile.TemporaryDirectory() as d:

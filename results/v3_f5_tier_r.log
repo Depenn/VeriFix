@@ -1,0 +1,22 @@
+decoder_3_to_8__decoder_3_to_8_kgoliya_buggy1: DROP {'i_ref_vs_ref': True, 'ii_buggy_fails': False, 'iii_agent_a_parses': True} mism=None orig_tb=True 
+decoder_3_to_8__decoder_3_to_8_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=437 orig_tb=True 
+decoder_3_to_8__decoder_3_to_8_wadden_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=753 orig_tb=True 
+first_counter_overflow__first_counter_overflow_kgoliya_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=802 orig_tb=True 
+first_counter_overflow__first_counter_overflow_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=688 orig_tb=True 
+first_counter_overflow__first_counter_overflow_wadden_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=92 orig_tb=True 
+flip_flop__tff_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=392 orig_tb=True 
+flip_flop__tff_wadden_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=428 orig_tb=True 
+fsm_full__fsm_full_ssscrazy_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=370 orig_tb=False 
+fsm_full__fsm_full_ssscrazy_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=502 orig_tb=True 
+fsm_full__fsm_full_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=30 orig_tb=True 
+fsm_full__fsm_full_wadden_buggy2: DROP {'i_ref_vs_ref': True, 'ii_buggy_fails': False, 'iii_agent_a_parses': True} mism=0 orig_tb=True 
+lshift_reg__lshift_reg_kgoliya_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=217 orig_tb=True 
+lshift_reg__lshift_reg_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=88 orig_tb=True 
+lshift_reg__lshift_reg_wadden_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=488 orig_tb=True 
+mux_4_1__mux_4_1_kgoliya_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=705 orig_tb=True 
+mux_4_1__mux_4_1_wadden_buggy1: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=561 orig_tb=True 
+mux_4_1__mux_4_1_wadden_buggy2: OK {'i_ref_vs_ref': True, 'ii_buggy_fails': True, 'iii_agent_a_parses': True} mism=376 orig_tb=True 
+sdram_controller__sdram_controller_kgoliya_buggy2: DROP unsupported: parameterized range [HADDR_WIDTH-1:0]
+sdram_controller__sdram_controller_wadden_buggy1: DROP unsupported: parameterized range [HADDR_WIDTH-1:0]
+sdram_controller__sdram_controller_wadden_buggy2: DROP unsupported: parameterized range [HADDR_WIDTH-1:0]
+kept 16/21

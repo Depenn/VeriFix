@@ -1,0 +1,16 @@
+{
+  "scenario": "mux_4_1__mux_4_1_wadden_buggy2",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "mux_4_1",
+  "buggy_file": "mux_4_1_wadden_buggy2.v",
+  "good_file": "mux_4_1.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    12,
+    13,
+    14,
+    15
+  ],
+  "same_line_count": true,
+  "lines": 18
+}

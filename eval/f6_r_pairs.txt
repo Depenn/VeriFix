@@ -1,0 +1,18 @@
+# F6 Tier R: semua skenario CirFix satu-modul yang lolos uji kelayakan F5 (tanpa sampling)
+# 16/21 lolos; judge_blind = hakim akhir tidak bisa membedakan kode rusak dari benar
+decoder_3_to_8__decoder_3_to_8_wadden_buggy1
+decoder_3_to_8__decoder_3_to_8_wadden_buggy2
+first_counter_overflow__first_counter_overflow_kgoliya_buggy1
+first_counter_overflow__first_counter_overflow_wadden_buggy1
+first_counter_overflow__first_counter_overflow_wadden_buggy2 # judge_blind
+flip_flop__tff_wadden_buggy1
+flip_flop__tff_wadden_buggy2
+fsm_full__fsm_full_ssscrazy_buggy1
+fsm_full__fsm_full_ssscrazy_buggy2
+fsm_full__fsm_full_wadden_buggy1
+lshift_reg__lshift_reg_kgoliya_buggy1
+lshift_reg__lshift_reg_wadden_buggy1
+lshift_reg__lshift_reg_wadden_buggy2
+mux_4_1__mux_4_1_kgoliya_buggy1
+mux_4_1__mux_4_1_wadden_buggy1
+mux_4_1__mux_4_1_wadden_buggy2

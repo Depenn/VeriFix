@@ -1,0 +1,13 @@
+{
+  "scenario": "fsm_full__fsm_full_wadden_buggy1",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "fsm_full",
+  "buggy_file": "fsm_full_wadden_buggy1.v",
+  "good_file": "fsm_full.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    89
+  ],
+  "same_line_count": false,
+  "lines": 98
+}

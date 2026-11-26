@@ -149,3 +149,20 @@ def test_tier_o_answer_key_never_reaches_the_prompt(tier, pair):
         assert d["operator"] not in text and d["description"] not in text and d["detail"] not in text
         for k in keys:
             assert k not in text, (cond, k)
+
+
+# --- Tier R (CirFix, F5) -------------------------------------------------------------
+
+R_DIRS = sorted(p for p in (ROOT / "data" / "tier_r").glob("*") if (p / "meta.json").exists())
+
+
+@pytest.mark.parametrize("pdir", R_DIRS, ids=lambda p: p.name)
+def test_tier_r_has_no_planter_notes_and_loads(pdir):
+    from scripts.run_f1 import load_case
+    from src.agent_b_v3 import build_edit_messages
+    buggy = (pdir / "buggy.sv").read_text(encoding="utf-8").lower()
+    for w in ("hammad", "wadden", "kgoliya", "ssscrazy", "category", "does not compile"):
+        assert w not in buggy
+    c = load_case("R", pdir.name)
+    text = "\n".join(m["content"] for m in build_edit_messages("K1", c["spec"], c["buggy"], c["fragment"]))
+    assert "RefModule" not in text and pdir.name not in text and "cirfix" not in text.lower()

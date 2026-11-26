@@ -1,0 +1,28 @@
+{
+  "scenario": "fsm_full__fsm_full_ssscrazy_buggy2",
+  "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",
+  "project": "fsm_full",
+  "buggy_file": "fsm_full_ssscrazy_buggy2.v",
+  "good_file": "fsm_full.v",
+  "tb_seed": 42,
+  "bug_lines": [
+    1,
+    68,
+    69,
+    70,
+    71,
+    72,
+    74,
+    77,
+    78,
+    79,
+    80,
+    83,
+    86,
+    89,
+    92,
+    95
+  ],
+  "same_line_count": false,
+  "lines": 102
+}

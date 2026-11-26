@@ -1,0 +1,60 @@
+{
+  "key": "Prob086_lfsr5__if_negate__L16",
+  "condition": "K3v2",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    194
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 796,
+  "tokens": {
+    "prompt": 17088,
+    "completion": 114
+  },
+  "seconds": 0.6,
+  "fragment": [
+    193,
+    198
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 22.1,
+      "usage": {
+        "prompt_tokens": 17088,
+        "completion_tokens": 114
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        194
+      ],
+      "reply_key": "v3_586ba9cf72c5f36b",
+      "stage": 1,
+      "ranges": [
+        [
+          193,
+          198
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

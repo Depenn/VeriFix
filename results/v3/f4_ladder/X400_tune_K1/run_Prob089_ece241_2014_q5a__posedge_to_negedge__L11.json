@@ -1,0 +1,55 @@
+{
+  "key": "Prob089_ece241_2014_q5a__posedge_to_negedge__L11",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    164
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 483,
+  "tokens": {
+    "prompt": 17285,
+    "completion": 300
+  },
+  "seconds": 27.6,
+  "fragment": [
+    164,
+    174
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 27.2,
+      "usage": {
+        "prompt_tokens": 17285,
+        "completion_tokens": 300
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        164
+      ],
+      "reply_key": "v3_4583cacb9d797d09",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

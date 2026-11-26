@@ -1,0 +1,62 @@
+{
+  "key": "Prob040_count10__if_negate__L9",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    155,
+    158
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 16983,
+    "completion": 127
+  },
+  "seconds": 23.2,
+  "fragment": [
+    154,
+    158
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.8,
+      "usage": {
+        "prompt_tokens": 16983,
+        "completion_tokens": 127
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        155,
+        158
+      ],
+      "reply_key": "v3_ff745164144f4258",
+      "stage": 1,
+      "ranges": [
+        [
+          154,
+          158
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

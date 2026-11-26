@@ -1,0 +1,1781 @@
+{
+  "n_pairs": 40,
+  "groups": {
+    "meleset": {
+      "K3": {
+        "n": 20,
+        "lolos": 15,
+        "benar": 15,
+        "first": 2,
+        "calls": 75,
+        "stage": {
+          "1": 2,
+          "2": 5,
+          "3": 7,
+          "4": 1
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      },
+      "K3v2": {
+        "n": 20,
+        "lolos": 13,
+        "benar": 13,
+        "first": 2,
+        "calls": 73,
+        "stage": {
+          "1": 3,
+          "2": 1,
+          "3": 7,
+          "4": 2
+        },
+        "rule_a": 4,
+        "rule_b": 20,
+        "limit": 0
+      },
+      "K1": {
+        "n": 20,
+        "lolos": 12,
+        "benar": 12,
+        "first": 9,
+        "calls": 57,
+        "stage": {
+          "null": 12
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      }
+    },
+    "kena": {
+      "K3": {
+        "n": 20,
+        "lolos": 17,
+        "benar": 17,
+        "first": 15,
+        "calls": 35,
+        "stage": {
+          "1": 16,
+          "2": 1
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      },
+      "K3v2": {
+        "n": 20,
+        "lolos": 17,
+        "benar": 17,
+        "first": 15,
+        "calls": 35,
+        "stage": {
+          "1": 16,
+          "2": 1
+        },
+        "rule_a": 0,
+        "rule_b": 5,
+        "limit": 0
+      },
+      "K1": {
+        "n": 20,
+        "lolos": 15,
+        "benar": 15,
+        "first": 14,
+        "calls": 41,
+        "stage": {
+          "null": 15
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      }
+    },
+    "total": {
+      "K3": {
+        "n": 40,
+        "lolos": 32,
+        "benar": 32,
+        "first": 17,
+        "calls": 110,
+        "stage": {
+          "1": 18,
+          "2": 6,
+          "3": 7,
+          "4": 1
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      },
+      "K3v2": {
+        "n": 40,
+        "lolos": 30,
+        "benar": 30,
+        "first": 17,
+        "calls": 108,
+        "stage": {
+          "1": 19,
+          "2": 2,
+          "3": 7,
+          "4": 2
+        },
+        "rule_a": 4,
+        "rule_b": 25,
+        "limit": 0
+      },
+      "K1": {
+        "n": 40,
+        "lolos": 27,
+        "benar": 27,
+        "first": 23,
+        "calls": 98,
+        "stage": {
+          "null": 27
+        },
+        "rule_a": 0,
+        "rule_b": 0,
+        "limit": 0
+      }
+    }
+  },
+  "tests": {
+    "meleset|K3v2_vs_K3|lolos": {
+      "only_K3v2": [],
+      "only_K3": [
+        "Prob127_lemmings1__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "mcnemar_p": 0.5
+    },
+    "meleset|K3v2_vs_K3|benar": {
+      "only_K3v2": [],
+      "only_K3": [
+        "Prob127_lemmings1__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "mcnemar_p": 0.5
+    },
+    "meleset|K3v2_vs_K1|lolos": {
+      "only_K3v2": [
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12",
+        "Prob127_lemmings1__if_negate__L23"
+      ],
+      "mcnemar_p": 1.0
+    },
+    "meleset|K3v2_vs_K1|benar": {
+      "only_K3v2": [
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12",
+        "Prob127_lemmings1__if_negate__L23"
+      ],
+      "mcnemar_p": 1.0
+    },
+    "meleset|K3_vs_K1|lolos": {
+      "only_K3": [
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12"
+      ],
+      "mcnemar_p": 0.4531
+    },
+    "meleset|K3_vs_K1|benar": {
+      "only_K3": [
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12"
+      ],
+      "mcnemar_p": 0.4531
+    },
+    "kena|K3v2_vs_K3|lolos": {
+      "only_K3v2": [],
+      "only_K3": [],
+      "mcnemar_p": 1.0
+    },
+    "kena|K3v2_vs_K3|benar": {
+      "only_K3v2": [],
+      "only_K3": [],
+      "mcnemar_p": 1.0
+    },
+    "kena|K3v2_vs_K1|lolos": {
+      "only_K3v2": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob086_lfsr5__if_negate__L16"
+      ],
+      "only_K1": [],
+      "mcnemar_p": 0.5
+    },
+    "kena|K3v2_vs_K1|benar": {
+      "only_K3v2": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob086_lfsr5__if_negate__L16"
+      ],
+      "only_K1": [],
+      "mcnemar_p": 0.5
+    },
+    "kena|K3_vs_K1|lolos": {
+      "only_K3": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob086_lfsr5__if_negate__L16"
+      ],
+      "only_K1": [],
+      "mcnemar_p": 0.5
+    },
+    "kena|K3_vs_K1|benar": {
+      "only_K3": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob086_lfsr5__if_negate__L16"
+      ],
+      "only_K1": [],
+      "mcnemar_p": 0.5
+    },
+    "total|K3v2_vs_K3|lolos": {
+      "only_K3v2": [],
+      "only_K3": [
+        "Prob127_lemmings1__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "mcnemar_p": 0.5
+    },
+    "total|K3v2_vs_K3|benar": {
+      "only_K3v2": [],
+      "only_K3": [
+        "Prob127_lemmings1__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "mcnemar_p": 0.5
+    },
+    "total|K3v2_vs_K1|lolos": {
+      "only_K3v2": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob086_lfsr5__if_negate__L16",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12",
+        "Prob127_lemmings1__if_negate__L23"
+      ],
+      "mcnemar_p": 0.5078
+    },
+    "total|K3v2_vs_K1|benar": {
+      "only_K3v2": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob086_lfsr5__if_negate__L16",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12",
+        "Prob127_lemmings1__if_negate__L23"
+      ],
+      "mcnemar_p": 0.5078
+    },
+    "total|K3_vs_K1|lolos": {
+      "only_K3": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob086_lfsr5__if_negate__L16",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12"
+      ],
+      "mcnemar_p": 0.1797
+    },
+    "total|K3_vs_K1|benar": {
+      "only_K3": [
+        "Prob068_countbcd__if_negate__L15",
+        "Prob079_fsm3onehot__logic_invert__L13",
+        "Prob086_lfsr5__if_negate__L16",
+        "Prob088_ece241_2014_q5b__posedge_to_negedge__L11",
+        "Prob119_fsm3__if_negate__L23",
+        "Prob120_fsm3s__if_negate__L23",
+        "Prob127_lemmings1__posedge_to_negedge__L22"
+      ],
+      "only_K1": [
+        "Prob060_m2014_q4k__if_negate__L11",
+        "Prob079_fsm3onehot__logic_invert__L12"
+      ],
+      "mcnemar_p": 0.1797
+    }
+  },
+  "per_pair": {
+    "K3|Prob111_fsm2s__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob111_fsm2s__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob111_fsm2s__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob089_ece241_2014_q5a__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob089_ece241_2014_q5a__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob089_ece241_2014_q5a__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob070_ece241_2013_q2__op_swap__L14": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob070_ece241_2013_q2__op_swap__L14": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob070_ece241_2013_q2__op_swap__L14": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob074_ece241_2014_q4__op_swap__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob074_ece241_2014_q4__op_swap__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 1,
+      "repeat": 3,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob074_ece241_2014_q4__op_swap__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob093_ece241_2014_q3__logic_invert__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob093_ece241_2014_q3__logic_invert__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 2,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob093_ece241_2014_q3__logic_invert__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob110_fsm2__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob110_fsm2__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob110_fsm2__if_negate__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob127_lemmings1__posedge_to_negedge__L22": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob127_lemmings1__posedge_to_negedge__L22": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 2,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob127_lemmings1__posedge_to_negedge__L22": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob088_ece241_2014_q5b__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob088_ece241_2014_q5b__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob088_ece241_2014_q5b__posedge_to_negedge__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob079_fsm3onehot__logic_invert__L13": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob079_fsm3onehot__logic_invert__L13": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 4,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob079_fsm3onehot__logic_invert__L13": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob119_fsm3__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob119_fsm3__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob119_fsm3__if_negate__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob094_gatesv__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob094_gatesv__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob094_gatesv__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob127_lemmings1__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob127_lemmings1__if_negate__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 1,
+      "repeat": 2,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob127_lemmings1__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob031_dff__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob031_dff__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob031_dff__posedge_to_negedge__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob060_m2014_q4k__if_negate__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob060_m2014_q4k__if_negate__L11": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob060_m2014_q4k__if_negate__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob120_fsm3s__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 4,
+      "calls": 5,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob120_fsm3s__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 4,
+      "calls": 5,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 1,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob120_fsm3s__if_negate__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob033_ece241_2014_q1c__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob033_ece241_2014_q1c__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob033_ece241_2014_q1c__op_swap__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob080_timer__cmp_flip__L13": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob080_timer__cmp_flip__L13": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 1,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 1,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob080_timer__cmp_flip__L13": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob084_ece241_2013_q12__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob084_ece241_2013_q12__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob084_ece241_2013_q12__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": null,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob079_fsm3onehot__logic_invert__L12": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob079_fsm3onehot__logic_invert__L12": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 3,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob079_fsm3onehot__logic_invert__L12": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": null,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob095_review2015_fsmshift__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 3,
+      "calls": 4,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob095_review2015_fsmshift__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 1,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob095_review2015_fsmshift__if_negate__L23": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": null,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob064_vector3__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob064_vector3__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob064_vector3__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob055_conditional__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob055_conditional__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob055_conditional__if_negate__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob068_countbcd__if_negate__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 1,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob068_countbcd__if_negate__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 1,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob068_countbcd__if_negate__L15": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob122_kmap4__case_value__L18": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob122_kmap4__case_value__L18": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 3,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob122_kmap4__case_value__L18": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob116_m2014_q3__case_value__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob116_m2014_q3__case_value__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob116_m2014_q3__case_value__L23": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob040_count10__if_negate__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob040_count10__if_negate__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob040_count10__if_negate__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob113_2012_q1g__case_value__L20": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3v2|Prob113_2012_q1g__case_value__L20": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 2,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K1|Prob113_2012_q1g__case_value__L20": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob087_gates__op_swap__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob087_gates__op_swap__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob087_gates__op_swap__L14": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": null,
+      "calls": 2,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob092_gatesv100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob092_gatesv100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob092_gatesv100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob099_m2014_q6c__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob099_m2014_q6c__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob099_m2014_q6c__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob097_mux9to1v__case_value__L26": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob097_mux9to1v__case_value__L26": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob097_mux9to1v__case_value__L26": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob052_gates100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob052_gates100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob052_gates100__logic_invert__L9": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob114_bugs_case__case_value__L19": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob114_bugs_case__case_value__L19": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob114_bugs_case__case_value__L19": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob115_shift18__width_truncate__L16": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob115_shift18__width_truncate__L16": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob115_shift18__width_truncate__L16": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob112_always_case2__case_value__L17": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob112_always_case2__case_value__L17": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob112_always_case2__case_value__L17": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob011_norgate__paren_drop__L8": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob011_norgate__paren_drop__L8": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob011_norgate__paren_drop__L8": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob033_ece241_2014_q1c__cmp_flip__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob033_ece241_2014_q1c__cmp_flip__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": false,
+      "stage": 2,
+      "calls": 3,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob033_ece241_2014_q1c__cmp_flip__L11": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob086_lfsr5__if_negate__L16": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob086_lfsr5__if_negate__L16": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob086_lfsr5__if_negate__L16": {
+      "lolos": false,
+      "benar": false,
+      "first": false,
+      "stage": null,
+      "calls": 5,
+      "status": "FAIL",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": null,
+      "formal": null
+    },
+    "K3|Prob091_2012_q2b__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob091_2012_q2b__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob091_2012_q2b__logic_invert__L10": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3|Prob077_wire_decl__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K3v2|Prob077_wire_decl__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": 1,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    },
+    "K1|Prob077_wire_decl__logic_invert__L15": {
+      "lolos": true,
+      "benar": true,
+      "first": true,
+      "stage": null,
+      "calls": 1,
+      "status": "PASS",
+      "expanded": 0,
+      "repeat": 0,
+      "fresh_ok": true,
+      "formal": "TAK-TAHU"
+    }
+  },
+  "decision": "v1 (v1 lebih banyak benar-sendiri; v2 hasil negatif)"
+}

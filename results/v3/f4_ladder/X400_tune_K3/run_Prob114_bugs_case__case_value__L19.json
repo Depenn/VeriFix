@@ -1,0 +1,60 @@
+{
+  "key": "Prob114_bugs_case__case_value__L19",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    272
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 4,
+  "tokens": {
+    "prompt": 17679,
+    "completion": 50
+  },
+  "seconds": 21.8,
+  "fragment": [
+    265,
+    281
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.4,
+      "usage": {
+        "prompt_tokens": 17679,
+        "completion_tokens": 50
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        272
+      ],
+      "reply_key": "v3_fa7a37021af1ac36",
+      "stage": 1,
+      "ranges": [
+        [
+          265,
+          281
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

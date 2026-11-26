@@ -1,0 +1,55 @@
+{
+  "key": "Prob097_mux9to1v__case_value__L26",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    410
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 50,
+  "tokens": {
+    "prompt": 16227,
+    "completion": 52
+  },
+  "seconds": 20.2,
+  "fragment": [
+    400,
+    413
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 19.8,
+      "usage": {
+        "prompt_tokens": 16227,
+        "completion_tokens": 52
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        410
+      ],
+      "reply_key": "v3_0f9d0be83c18e961",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

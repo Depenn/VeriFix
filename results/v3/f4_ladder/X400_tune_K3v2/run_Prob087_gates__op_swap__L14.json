@@ -1,0 +1,60 @@
+{
+  "key": "Prob087_gates__op_swap__L14",
+  "condition": "K3v2",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    193
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 507,
+  "tokens": {
+    "prompt": 16352,
+    "completion": 54
+  },
+  "seconds": 0.7,
+  "fragment": [
+    193,
+    193
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 19.9,
+      "usage": {
+        "prompt_tokens": 16352,
+        "completion_tokens": 54
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        193
+      ],
+      "reply_key": "v3_e28181d93f00a0c8",
+      "stage": 1,
+      "ranges": [
+        [
+          193,
+          193
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

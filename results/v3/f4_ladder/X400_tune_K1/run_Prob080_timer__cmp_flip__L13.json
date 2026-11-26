@@ -1,0 +1,55 @@
+{
+  "key": "Prob080_timer__cmp_flip__L13",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    185
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 6,
+  "tokens": {
+    "prompt": 16598,
+    "completion": 120
+  },
+  "seconds": 22.2,
+  "fragment": [
+    183,
+    185
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.5,
+      "usage": {
+        "prompt_tokens": 16598,
+        "completion_tokens": 120
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        185
+      ],
+      "reply_key": "v3_63bfd88f0432a53f",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

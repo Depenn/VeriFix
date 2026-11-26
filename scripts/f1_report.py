@@ -30,7 +30,11 @@ sys.path.insert(0, str(ROOT))
 from src.final_judge import judge, single_module_ports  # noqa: E402
 from tools.stitch import RESET_NAMES  # noqa: E402
 
-RESET_LINE = re.compile(r"^\s*(n\d+) <= \(\(\$random\(sd\) & 15\) == 0\) \? 1'b([01])", re.M)
+# Jadwal reset dibaca dari tb.sv umpan balik (gen_diff_tb), supaya stimulus baru hakim akhir
+# memakai jadwal reset yang sama. Tier X: nama netral `n###`; Tier R (F5): nama asli
+# (`reset`, `rst_n`, ...). Sebelum 26 Nov malam hanya `n\d+`, sehingga di Tier R reset
+# diperlakukan sebagai data acak (ditemukan sebelum run F6).
+RESET_LINE = re.compile(r"^\s*([A-Za-z_]\w*) <= \(\(\$random\(sd\) & 15\) == 0\) \? 1'b([01])", re.M)
 
 
 def wilson(k: int, n: int, z: float = 1.96):

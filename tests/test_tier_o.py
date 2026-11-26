@@ -7,6 +7,7 @@
 """
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -166,3 +167,14 @@ def test_tier_r_has_no_planter_notes_and_loads(pdir):
     c = load_case("R", pdir.name)
     text = "\n".join(m["content"] for m in build_edit_messages("K1", c["spec"], c["buggy"], c["fragment"]))
     assert "RefModule" not in text and pdir.name not in text and "cirfix" not in text.lower()
+
+
+def test_judge_reads_reset_schedule_for_real_reset_names():
+    """Bug 26 Nov malam: hakim hanya mengenali reset bernama `n###`; Tier R memakai nama asli."""
+    from scripts.f1_report import x_ports
+    for pdir in R_DIRS:
+        tb = (pdir / "tb.sv").read_text(encoding="utf-8")
+        scheduled = set(re.findall(r"^\s*(\w+) <= \(\(\$random\(sd\) & 15\) == 0\)", tb, re.M))
+        assert set(x_ports(pdir).resets) == scheduled
+    names = {pdir.name.split("__")[0]: set(x_ports(pdir).resets) for pdir in R_DIRS}
+    assert names.get("first_counter_overflow") == {"reset"} and names.get("flip_flop") == {"rstn"}

@@ -55,8 +55,10 @@ Dikerjakan 26 November 2026 sesuai `Rencana.md` (commit `cd05341`, ditulis sebel
   3. Spec = kalimat netral + daftar port. CirFix tidak punya spec bahasa alami, dan penulis VeriFix sudah melihat perbaikannya, jadi spec tidak ditulis tangan.
 - **Sifat benchmark yang dilaporkan, bukan disaring:**
   - Hanya 12/16 kunci jawaban yang muat dalam ≤5 baris berubah, batas satu percobaan guard v2. Empat lainnya (decoder wadden2 9 baris, tff wadden1/2 masing-masing 6 baris, fsm ssscrazy2 16 baris) hanya bisa diperbaiki bertahap atau dengan perbaikan setara yang lebih kecil.
-  - **Titik buta hakim:** di `first_counter_overflow_wadden_buggy2`, kode rusak lolos stimulus baru (seed 7001–7003) dan formal TAK-TAHU, jadi hakim tidak bisa membedakannya dari kode benar. Skenario ini ditandai `judge_blind` di `eval/f6_r_pairs.txt`.
-  - Di 15 skenario lain, hakim membedakan kode rusak (13 BEDA formal, sisanya lewat stimulus baru), dan kode benar vs dirinya sendiri dinilai benar 16/16 (formal 13 SETARA, 3 TAK-TAHU di fsm_full).
+  - **Hakim akhir waras di 16/16:** kode benar vs dirinya sendiri dinilai benar 16/16 (formal 13 SETARA, 3 TAK-TAHU di fsm_full), dan kode rusak 0/16 dinilai benar (13 BEDA formal, 3 sisanya tertangkap stimulus baru).
+  - **Dua bug harness ditemukan dan diperbaiki sebelum run F6** (keduanya di luar daftar beku):
+    1. `scripts/f1_report.py::RESET_LINE` hanya mengenali nama reset netral `n###` (tier X). Akibatnya stimulus baru hakim di Tier R mengacak `reset` seperti data, aktif ±50% siklus, sehingga counter tidak pernah mencapai overflow. Sempat terlihat seperti "titik buta hakim" di `first_counter_overflow_wadden_buggy2`. Regex dilonggarkan ke nama apa pun; 940 testbench tier X dicek, reset terdeteksinya tidak berubah.
+    2. `rstn` (aktif rendah, tff dan lshift_reg) tidak ada di daftar nama reset, jadi di testbench umpan balik pun reset diacak. Ditambahkan di adaptor Tier R saja. Lima `tb.sv` berubah, dan hasil 4 pemeriksaan tetap 16/21.
   - Modulnya pendek (16–102 baris), jadi **Tier R tidak menguji panjang.** Yang diuji adalah jenis bug buatan pihak lain.
 
 ## Perubahan runner dan uji regresi

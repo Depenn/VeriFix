@@ -147,7 +147,9 @@ def to_ansi(text: str) -> str:
 
 def ports_obj(ref_text: str):
     ns = single_module_ports(ref_text)
-    resets = {p.name: RESET_NAMES[p.name] for p in ns.top_inputs if p.name in RESET_NAMES}
+    # `rstn` (aktif rendah, tff dan lshift_reg) tidak ada di RESET_NAMES tier X; ditambah di sini saja
+    names = {**RESET_NAMES, "rstn": 0}
+    resets = {p.name: names[p.name] for p in ns.top_inputs if p.name in names}
     from types import SimpleNamespace
     return SimpleNamespace(top_inputs=ns.top_inputs, top_outputs=ns.top_outputs, has_clk=ns.has_clk, resets=resets)
 

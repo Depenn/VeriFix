@@ -15,12 +15,12 @@ module tb();
   TopModule top_module1 (.clk(clk), .rstn(rstn), .load_val(load_val), .load_en(load_en), .op(op_dut));
 
   initial begin
-    rstn = $random(sd);
+    rstn = 1'b0;
     load_val = $random(sd);
     load_en = $random(sd);
     repeat (2) @(posedge clk);
     repeat (400) @(posedge clk) begin
-      rstn <= $random(sd);
+      rstn <= (($random(sd) & 15) == 0) ? 1'b0 : 1'b1;
       load_val <= $random(sd);
       load_en <= $random(sd);
     end

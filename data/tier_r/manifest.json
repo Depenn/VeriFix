@@ -146,7 +146,7 @@
       "good_file": "tff.v",
       "ok": true,
       "buggy_status": "FAIL",
-      "mismatches": 392,
+      "mismatches": 390,
       "n_fragments": 1,
       "orig_tb_distinguishes": true,
       "orig_tb_compile": true,
@@ -158,7 +158,7 @@
       "sha256": {
         "buggy.sv": "7650257f70e6552fe60d24b998e3604c8278ebf4db07f4cf03c39cf2af5b6c07",
         "ref.sv": "ebaf5c0e40296dba9abe1b0a78d93f9842596d271f129394e6d754995ac312df",
-        "tb.sv": "3ca36d4c633959803ffbc9aa4bedf0028ca9e96cf12f18b14a4dd98fa80983be",
+        "tb.sv": "4af3a6a2ff4c391b913a2f4f9f62394e94947148473331b2dfb0117cf23f13df",
         "spec.txt": "db53abb7932caf9d8b19a618b0ef7e5b792353927d95d84d71731de5b8ebd7b9",
         "meta.json": "870883d9c8672f894a4d904bb18aca9555a6fb246f7ae05a5ada4e2dace9621e"
       }
@@ -170,7 +170,7 @@
       "good_file": "tff.v",
       "ok": true,
       "buggy_status": "FAIL",
-      "mismatches": 428,
+      "mismatches": 386,
       "n_fragments": 1,
       "orig_tb_distinguishes": true,
       "orig_tb_compile": true,
@@ -182,7 +182,7 @@
       "sha256": {
         "buggy.sv": "b7ac6faba0214abcd535a9b6400436a6c02767130c175000979a0f7a86bcd5ad",
         "ref.sv": "ebaf5c0e40296dba9abe1b0a78d93f9842596d271f129394e6d754995ac312df",
-        "tb.sv": "3ca36d4c633959803ffbc9aa4bedf0028ca9e96cf12f18b14a4dd98fa80983be",
+        "tb.sv": "4af3a6a2ff4c391b913a2f4f9f62394e94947148473331b2dfb0117cf23f13df",
         "spec.txt": "db53abb7932caf9d8b19a618b0ef7e5b792353927d95d84d71731de5b8ebd7b9",
         "meta.json": "c37a1e66e26d3f5a74687e31be5a234bc2396e40e0c227be114b50e9fd8caf3a"
       }
@@ -283,7 +283,7 @@
       "good_file": "lshift_reg.v",
       "ok": true,
       "buggy_status": "FAIL",
-      "mismatches": 217,
+      "mismatches": 381,
       "n_fragments": 2,
       "orig_tb_distinguishes": true,
       "orig_tb_compile": true,
@@ -295,7 +295,7 @@
       "sha256": {
         "buggy.sv": "fb7146be2cde8cf2e40e4ffd946f2ff1f05f96f3344f48457fcb2a788df7a3c3",
         "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
-        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "tb.sv": "3e13bd16d80f6b84672cf75f4cbd95832d08b4a6a93198a7e812e5e6dc1fe5c3",
         "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
         "meta.json": "467ba9dcc9781a1d1eeffe7820d634391a546946f0ec6b61368fd3f64a707e99"
       }
@@ -307,7 +307,7 @@
       "good_file": "lshift_reg.v",
       "ok": true,
       "buggy_status": "FAIL",
-      "mismatches": 88,
+      "mismatches": 338,
       "n_fragments": 2,
       "orig_tb_distinguishes": true,
       "orig_tb_compile": true,
@@ -319,7 +319,7 @@
       "sha256": {
         "buggy.sv": "791fbff5df2ca065fda29b7e68834923363b034c33306e0d2fc1aa44bc003735",
         "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
-        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "tb.sv": "3e13bd16d80f6b84672cf75f4cbd95832d08b4a6a93198a7e812e5e6dc1fe5c3",
         "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
         "meta.json": "6452287bf0f9b2007b0262a21e7a184657af9832d4f30021854d186c9cbe8714"
       }
@@ -331,7 +331,7 @@
       "good_file": "lshift_reg.v",
       "ok": true,
       "buggy_status": "FAIL",
-      "mismatches": 488,
+      "mismatches": 746,
       "n_fragments": 2,
       "orig_tb_distinguishes": true,
       "orig_tb_compile": true,
@@ -343,7 +343,7 @@
       "sha256": {
         "buggy.sv": "8bd42d54120c92124e2c814933e7c9879e632f2bbf622cbf6d41f954e435263a",
         "ref.sv": "817fa3987ff4db6a9071181cc30b03078c24446809a497b27039644b551c3759",
-        "tb.sv": "f77e5124a88444e2e580315edf9b699b3c21ee22fa28c6669a0a605fc7223271",
+        "tb.sv": "3e13bd16d80f6b84672cf75f4cbd95832d08b4a6a93198a7e812e5e6dc1fe5c3",
         "spec.txt": "5160da57c8ba2f667bae322f99cd71e0da6a0553a0d67d39d29979f9b05f53d1",
         "meta.json": "dca08f690915b779954d7d6a500e0bf3f6cdd442f3ec8aac17a7da4e98f79e37"
       }

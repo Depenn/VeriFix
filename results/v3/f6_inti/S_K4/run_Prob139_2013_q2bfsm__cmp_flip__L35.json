@@ -1,0 +1,55 @@
+{
+  "key": "Prob139_2013_q2bfsm__cmp_flip__L35",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    35
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 501,
+  "tokens": {
+    "prompt": 1110,
+    "completion": 66
+  },
+  "seconds": 3.4,
+  "fragment": [
+    35,
+    35
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.9,
+      "usage": {
+        "prompt_tokens": 1110,
+        "completion_tokens": 66
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        35
+      ],
+      "reply_key": "v3_6a9e1718d75b00f7",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

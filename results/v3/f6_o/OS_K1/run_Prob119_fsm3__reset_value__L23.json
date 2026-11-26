@@ -1,0 +1,55 @@
+{
+  "key": "Prob119_fsm3__reset_value__L23",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    23
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 4,
+  "tokens": {
+    "prompt": 763,
+    "completion": 38
+  },
+  "seconds": 3.1,
+  "fragment": [
+    22,
+    25
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.3,
+      "usage": {
+        "prompt_tokens": 763,
+        "completion_tokens": 38
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        23
+      ],
+      "reply_key": "v3_d657c66d61bf9162",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

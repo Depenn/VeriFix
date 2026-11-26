@@ -1,0 +1,55 @@
+{
+  "key": "Prob151_review2015_fsm__if_negate__L46",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    46
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 5066,
+  "tokens": {
+    "prompt": 1354,
+    "completion": 46
+  },
+  "seconds": 3.4,
+  "fragment": [
+    40,
+    53
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.1,
+      "usage": {
+        "prompt_tokens": 1354,
+        "completion_tokens": 46
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        46
+      ],
+      "reply_key": "v3_20e14c8f035a0752",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

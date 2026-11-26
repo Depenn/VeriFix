@@ -1,0 +1,180 @@
+{
+  "key": "Prob149_ece241_2013_q4__if_negate__L16",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 4,
+  "iterations": 4,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 4,
+  "pass_stage": 3,
+  "pass_first_call": false,
+  "changed_lines": [
+    51
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 656,
+  "tokens": {
+    "prompt": 24069,
+    "completion": 364
+  },
+  "seconds": 31.4,
+  "fragment": [
+    50,
+    53
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 9.4,
+      "usage": {
+        "prompt_tokens": 5853,
+        "completion_tokens": 101
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 656,
+      "accepted": false,
+      "changed_lines": [
+        94
+      ],
+      "reply_key": "v3_df7f1c567dccf725",
+      "stage": 1,
+      "ranges": [
+        [
+          94,
+          94
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 4.1,
+      "usage": {
+        "prompt_tokens": 5976,
+        "completion_tokens": 101
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 656,
+      "accepted": false,
+      "changed_lines": [
+        94
+      ],
+      "reply_key": "v3_090187b66b8b09a1",
+      "stage": 1,
+      "ranges": [
+        [
+          94,
+          94
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 8.2,
+      "usage": {
+        "prompt_tokens": 6097,
+        "completion_tokens": 58
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "the edits change nothing; the bug is still there",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_cae22068eb99a882",
+      "stage": 2,
+      "ranges": [
+        [
+          38,
+          38
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          108,
+          118
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 9.3,
+      "usage": {
+        "prompt_tokens": 6143,
+        "completion_tokens": 104
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        51
+      ],
+      "reply_key": "v3_bbe9e0accc10eac5",
+      "stage": 3,
+      "ranges": [
+        [
+          36,
+          36
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          38,
+          38
+        ],
+        [
+          50,
+          53
+        ],
+        [
+          82,
+          92
+        ],
+        [
+          94,
+          94
+        ],
+        [
+          108,
+          118
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "key": "Prob136_m2014_q6__posedge_to_negedge__L12",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    12
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 41,
+  "tokens": {
+    "prompt": 826,
+    "completion": 32
+  },
+  "seconds": 2.2,
+  "fragment": [
+    12,
+    16
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.0,
+      "usage": {
+        "prompt_tokens": 826,
+        "completion_tokens": 32
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        12
+      ],
+      "reply_key": "v3_5ce9ee0956ac576c",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

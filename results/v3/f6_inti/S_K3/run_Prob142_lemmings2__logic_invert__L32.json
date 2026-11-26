@@ -1,0 +1,60 @@
+{
+  "key": "Prob142_lemmings2__logic_invert__L32",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    32
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 441,
+  "tokens": {
+    "prompt": 1118,
+    "completion": 39
+  },
+  "seconds": 3.1,
+  "fragment": [
+    32,
+    32
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.5,
+      "usage": {
+        "prompt_tokens": 1118,
+        "completion_tokens": 39
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        32
+      ],
+      "reply_key": "v3_1ca3a17a7b9958fe",
+      "stage": 1,
+      "ranges": [
+        [
+          32,
+          32
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

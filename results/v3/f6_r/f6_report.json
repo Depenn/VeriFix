@@ -1,0 +1,73 @@
+{
+  "cells": [
+    {
+      "tier": "R",
+      "condition": "K1",
+      "n": 16,
+      "lolos": 8,
+      "benar": 8,
+      "benar_ci": [
+        0.28,
+        0.72
+      ],
+      "lolos_palsu": 0,
+      "first": 5,
+      "touched_bug": 7,
+      "limit": 0,
+      "calls": 56,
+      "prompt_tokens_median": 3474.5,
+      "seconds_median": 15.600000000000001
+    },
+    {
+      "tier": "R",
+      "condition": "K3",
+      "n": 16,
+      "lolos": 8,
+      "benar": 8,
+      "benar_ci": [
+        0.28,
+        0.72
+      ],
+      "lolos_palsu": 0,
+      "first": 6,
+      "touched_bug": 7,
+      "limit": 0,
+      "calls": 55,
+      "prompt_tokens_median": 3513.5,
+      "seconds_median": 15.45,
+      "pass_stage": {
+        "1": 6,
+        "3": 1,
+        "4": 1
+      },
+      "top1_contains_bug": 14
+    }
+  ],
+  "primary": [
+    {
+      "tier": "R",
+      "a": "K3",
+      "b": "K1",
+      "n": 16,
+      "benar_a": 8,
+      "benar_b": 8,
+      "diff_points": 0.0,
+      "diff_ci_cluster": [
+        0.0,
+        0.0
+      ],
+      "only_a": [],
+      "only_b": [],
+      "mcnemar_p": 1.0
+    }
+  ],
+  "exploratory": [],
+  "curve": {
+    "K1": {
+      "R": 50.0
+    },
+    "K3": {
+      "R": 50.0
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "key": "Prob153_gshare__nonblocking_to_blocking__L41",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    33,
+    34
+  ],
+  "touched_bug": false,
+  "baseline_mismatches": 27,
+  "tokens": {
+    "prompt": 1618,
+    "completion": 91
+  },
+  "seconds": 4.9,
+  "fragment": [
+    27,
+    43
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 4.6,
+      "usage": {
+        "prompt_tokens": 1618,
+        "completion_tokens": 91
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        33,
+        34
+      ],
+      "reply_key": "v3_bfd00932a5e660d9",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

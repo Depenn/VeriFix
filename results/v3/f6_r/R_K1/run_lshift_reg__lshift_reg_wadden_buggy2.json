@@ -1,0 +1,59 @@
+{
+  "key": "lshift_reg__lshift_reg_wadden_buggy2",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    13,
+    14,
+    15
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 746,
+  "tokens": {
+    "prompt": 745,
+    "completion": 56
+  },
+  "seconds": 3.1,
+  "fragment": [
+    12,
+    28
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.4,
+      "usage": {
+        "prompt_tokens": 745,
+        "completion_tokens": 56
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        13,
+        14,
+        15
+      ],
+      "reply_key": "v3_00eabc95c92979f0",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "key": "Prob082_lfsr32__bit_index_shift__L14",
+  "condition": "K3",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": false,
+  "baseline_mismatches": 756,
+  "tokens": {
+    "prompt": 91198,
+    "completion": 692
+  },
+  "seconds": 68.2,
+  "fragment": [
+    267,
+    273
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 23.3,
+      "usage": {
+        "prompt_tokens": 18168,
+        "completion_tokens": 116
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "the edits change nothing; the bug is still there",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_56afe9b78fe6259f",
+      "stage": 1,
+      "ranges": [
+        [
+          297,
+          302
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 5.9,
+      "usage": {
+        "prompt_tokens": 18205,
+        "completion_tokens": 165
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "edits change 6 lines; at most 5 lines may change per attempt",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_8769d53777e1a3d2",
+      "stage": 1,
+      "ranges": [
+        [
+          297,
+          302
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 25.7,
+      "usage": {
+        "prompt_tokens": 18245,
+        "completion_tokens": 201
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 756,
+      "accepted": false,
+      "changed_lines": [
+        272
+      ],
+      "reply_key": "v3_12ea7cf9a0b309a2",
+      "stage": 2,
+      "ranges": [
+        [
+          141,
+          141
+        ],
+        [
+          267,
+          273
+        ],
+        [
+          297,
+          302
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 4.6,
+      "usage": {
+        "prompt_tokens": 18285,
+        "completion_tokens": 105
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 756,
+      "accepted": false,
+      "changed_lines": [
+        272
+      ],
+      "reply_key": "v3_d495583748db8d69",
+      "stage": 3,
+      "ranges": [
+        [
+          141,
+          141
+        ],
+        [
+          267,
+          273
+        ],
+        [
+          297,
+          302
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 5.0,
+      "usage": {
+        "prompt_tokens": 18295,
+        "completion_tokens": 105
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 756,
+      "accepted": false,
+      "changed_lines": [
+        272
+      ],
+      "reply_key": "v3_2211c84641390f0f",
+      "stage": 4,
+      "ranges": null,
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "key": "Prob156_review2015_fancytimer__cmp_flip__L50",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    50
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 199997,
+  "tokens": {
+    "prompt": 1837,
+    "completion": 46
+  },
+  "seconds": 6.4,
+  "fragment": [
+    44,
+    56
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.6,
+      "usage": {
+        "prompt_tokens": 1837,
+        "completion_tokens": 46
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        50
+      ],
+      "reply_key": "v3_7ded872baf6fab6b",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

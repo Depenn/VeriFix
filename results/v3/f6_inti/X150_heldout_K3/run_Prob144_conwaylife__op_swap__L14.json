@@ -1,0 +1,205 @@
+{
+  "key": "Prob144_conwaylife__op_swap__L14",
+  "condition": "K3",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": false,
+  "baseline_mismatches": 454,
+  "tokens": {
+    "prompt": 32479,
+    "completion": 2628
+  },
+  "seconds": 90.1,
+  "fragment": [
+    45,
+    55
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 24.5,
+      "usage": {
+        "prompt_tokens": 6300,
+        "completion_tokens": 711
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "edits change 8 lines; at most 5 lines may change per attempt",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_98eebe05f5602ce3",
+      "stage": 1,
+      "ranges": [
+        [
+          64,
+          76
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 18.6,
+      "usage": {
+        "prompt_tokens": 6342,
+        "completion_tokens": 711
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "edits change 8 lines; at most 5 lines may change per attempt",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_3ecded2e4712ce23",
+      "stage": 1,
+      "ranges": [
+        [
+          64,
+          76
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 18.7,
+      "usage": {
+        "prompt_tokens": 6380,
+        "completion_tokens": 478
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [
+        70
+      ],
+      "reply_key": "v3_cb61cf132bec9879",
+      "stage": 2,
+      "ranges": [
+        [
+          43,
+          43
+        ],
+        [
+          45,
+          55
+        ],
+        [
+          64,
+          76
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 12.5,
+      "usage": {
+        "prompt_tokens": 6645,
+        "completion_tokens": 212
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [
+        70
+      ],
+      "reply_key": "v3_5c4efb87e920b008",
+      "stage": 3,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          42,
+          42
+        ],
+        [
+          43,
+          43
+        ],
+        [
+          45,
+          55
+        ],
+        [
+          59,
+          62
+        ],
+        [
+          64,
+          76
+        ],
+        [
+          78,
+          87
+        ],
+        [
+          156,
+          156
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 13.5,
+      "usage": {
+        "prompt_tokens": 6812,
+        "completion_tokens": 516
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [
+        70
+      ],
+      "reply_key": "v3_d76aea8bc372e1c7",
+      "stage": 4,
+      "ranges": null,
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

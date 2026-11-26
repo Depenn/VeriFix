@@ -1,0 +1,55 @@
+{
+  "key": "Prob082_lfsr32__bit_index_shift__L11",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    11
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 199953,
+  "tokens": {
+    "prompt": 747,
+    "completion": 42
+  },
+  "seconds": 12.3,
+  "fragment": [
+    9,
+    15
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.5,
+      "usage": {
+        "prompt_tokens": 747,
+        "completion_tokens": 42
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        11
+      ],
+      "reply_key": "v3_237dce8d0ee3f341",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

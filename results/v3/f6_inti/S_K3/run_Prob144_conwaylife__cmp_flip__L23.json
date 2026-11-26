@@ -1,0 +1,60 @@
+{
+  "key": "Prob144_conwaylife__cmp_flip__L23",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    23
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 5002,
+  "tokens": {
+    "prompt": 1362,
+    "completion": 44
+  },
+  "seconds": 10.4,
+  "fragment": [
+    22,
+    34
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.3,
+      "usage": {
+        "prompt_tokens": 1362,
+        "completion_tokens": 44
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        23
+      ],
+      "reply_key": "v3_5c6220a7cdf3a36e",
+      "stage": 1,
+      "ranges": [
+        [
+          22,
+          34
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

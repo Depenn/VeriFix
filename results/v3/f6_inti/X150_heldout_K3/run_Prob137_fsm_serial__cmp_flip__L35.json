@@ -1,0 +1,60 @@
+{
+  "key": "Prob137_fsm_serial__cmp_flip__L35",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    170
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 7358,
+    "completion": 56
+  },
+  "seconds": 10.1,
+  "fragment": [
+    170,
+    170
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 9.9,
+      "usage": {
+        "prompt_tokens": 7358,
+        "completion_tokens": 56
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        170
+      ],
+      "reply_key": "v3_60d53a64e1f11be3",
+      "stage": 1,
+      "ranges": [
+        [
+          170,
+          170
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

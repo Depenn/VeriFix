@@ -1,0 +1,128 @@
+{
+  "key": "Prob146_fsm_serialdata__posedge_to_negedge__L38",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 3,
+  "iterations": 3,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 3,
+  "pass_stage": 2,
+  "pass_first_call": false,
+  "changed_lines": [
+    147
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 12,
+  "tokens": {
+    "prompt": 22292,
+    "completion": 236
+  },
+  "seconds": 24.9,
+  "fragment": [
+    147,
+    149
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 9.9,
+      "usage": {
+        "prompt_tokens": 7338,
+        "completion_tokens": 74
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 12,
+      "accepted": false,
+      "changed_lines": [
+        183
+      ],
+      "reply_key": "v3_6c44002a809ecdcc",
+      "stage": 1,
+      "ranges": [
+        [
+          183,
+          183
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 3.6,
+      "usage": {
+        "prompt_tokens": 7432,
+        "completion_tokens": 74
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 12,
+      "accepted": false,
+      "changed_lines": [
+        183
+      ],
+      "reply_key": "v3_227696930046369c",
+      "stage": 1,
+      "ranges": [
+        [
+          183,
+          183
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 10.8,
+      "usage": {
+        "prompt_tokens": 7522,
+        "completion_tokens": 88
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        147
+      ],
+      "reply_key": "v3_eef84b3dc0fb8faf",
+      "stage": 2,
+      "ranges": [
+        [
+          61,
+          61
+        ],
+        [
+          147,
+          149
+        ],
+        [
+          183,
+          183
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

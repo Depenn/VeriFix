@@ -1,0 +1,55 @@
+{
+  "key": "Prob152_lemmings3__state_target_swap__L32",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    32
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 28,
+  "tokens": {
+    "prompt": 1499,
+    "completion": 46
+  },
+  "seconds": 5.1,
+  "fragment": [
+    19,
+    35
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.5,
+      "usage": {
+        "prompt_tokens": 1499,
+        "completion_tokens": 46
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        32
+      ],
+      "reply_key": "v3_1d9ced1fa4c5fb77",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

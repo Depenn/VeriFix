@@ -1,0 +1,80 @@
+{
+  "key": "Prob146_fsm_serialdata__posedge_to_negedge__L38",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 2,
+  "iterations": 2,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 2,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [
+    273
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 18,
+  "tokens": {
+    "prompt": 36004,
+    "completion": 162
+  },
+  "seconds": 27.4,
+  "fragment": [
+    273,
+    275
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.1,
+      "usage": {
+        "prompt_tokens": 17955,
+        "completion_tokens": 74
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 18,
+      "accepted": false,
+      "changed_lines": [
+        377
+      ],
+      "reply_key": "v3_d5ec30a18fb16620",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 4.4,
+      "usage": {
+        "prompt_tokens": 18049,
+        "completion_tokens": 88
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        273
+      ],
+      "reply_key": "v3_d99da7683aaf91c8",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

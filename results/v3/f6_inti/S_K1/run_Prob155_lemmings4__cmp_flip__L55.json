@@ -1,0 +1,55 @@
+{
+  "key": "Prob155_lemmings4__cmp_flip__L55",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    55
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 1003,
+  "tokens": {
+    "prompt": 1800,
+    "completion": 38
+  },
+  "seconds": 4.2,
+  "fragment": [
+    55,
+    55
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.5,
+      "usage": {
+        "prompt_tokens": 1800,
+        "completion_tokens": 38
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        55
+      ],
+      "reply_key": "v3_6d846fa4e7523006",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

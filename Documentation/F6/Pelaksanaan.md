@@ -1,0 +1,110 @@
+# F6: Eksperimen utama (hasil)
+
+Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis sebelum run pertama).
+
+- Berkas beku tidak berubah: `git diff 2034914` pada daftar beku (FACTS §7 F4) kosong. Sampel dan hash tidak berubah sejak `10ab8c0`.
+- Model: `qwen3.8:latest` (digest `aaee06c39dcf`) di DGX lewat tunnel, thinking mati, seed 42, temperatur 0, anggaran 5 jawaban, tangga K3 v1.
+- **Semua run tuntas, 0 LIMIT:** Inti 400/400, Tier O 120/120, Tier R 32/32.
+  - Tunnel sempat putus. Run yang terkena dilanjutkan dengan `--resume`, dan gangguan layanan tidak memakai anggaran (aturan hitung).
+- Laporan dibuat oleh `scripts/f6_report.py`. Skrip ini ditulis sesudah rencana dan tidak menambah metrik. Hasilnya ada di `results/v3/f6_{inti,o,r}/f6_report.{md,json}`. Log ada di `results/v3_f6_*_run.log`.
+- **"Benar"** = lolos testbench + lolos stimulus baru (seed 7001–7003) + bukan BEDA formal.
+
+## Paket Inti (40 pasangan heldout, 22 soal)
+
+| Tier | Kondisi | Lolos | **Benar** | Benar 95% (Wilson) | Lolos-palsu | PASS jawaban ke-1 | Jawaban total | Token masuk (median) | Detik (median) |
+|---|---|---|---|---|---|---|---|---|---|
+| S | K0 regen | 25 | **25** | 0,47–0,76 | 0 | 12 | 125 | 2943 | 17,1 |
+| S | K1 tanpa lokasi | 37 | **36** | 0,77–0,96 | 1 | 36 | 53 | 1354 | 4,1 |
+| S | K3 Agent A + tangga | 37 | **36** | 0,77–0,96 | 1 | 22 | 91 | 1839 | 8,3 |
+| S | K4 lokasi orakel | 39 | **39** | 0,87–1,00 | 0 | 35 | 52 | 1360 | 4,0 |
+| X150 | K1 | 28 | **28** | 0,55–0,82 | 0 | 24 | 95 | 7376 | 11,4 |
+| X150 | K3 | 30 | **30** | 0,60–0,86 | 0 | 20 | 102 | 10548 | 23,4 |
+| X150 | K4 | 37 | **36** | 0,77–0,96 | 1 | 35 | 56 | 6735 | 10,6 |
+| X400 | K1 | 27 | **27** | 0,52–0,80 | 0 | 23 | 96 | 18574 | 25,4 |
+| X400 | K3 | 28 | **28** | 0,55–0,82 | 0 | 21 | 103 | 18844 | 32,8 |
+| X400 | K4 | 33 | **32** | 0,65–0,90 | 1 | 32 | 69 | 17714 | 23,6 |
+
+- **Lokalisasi Agent A di run ini:** fragmen peringkat 1 memuat baris bug di jawaban pertama pada **24/40** pasangan, di ketiga tier.
+- **Anak tangga tempat K3 lolos:**
+  - S: tangga 1 sebanyak 23, tangga 2 sebanyak 4, tangga 3 sebanyak 10.
+  - X150: 21 / 6 / 3.
+  - X400: 22 / 4 / 2.
+  - Tidak ada yang lolos di tangga 4.
+- **Menyentuh bug:** semua PASS K1/K3/K4 menyentuh baris bug, kecuali satu (S K1: 36 dari 37). Untuk K0 kolom ini tidak bermakna, karena modul ditulis ulang dan tidak ada edit per baris.
+
+### Perbandingan utama (metrik benar, McNemar eksak, bootstrap klaster per soal 10.000×, seed 6000)
+
+| Tier | Uji | Benar | Selisih | Selang 95% | Hanya kiri : hanya kanan | McNemar p |
+|---|---|---|---|---|---|---|
+| S | K3 vs K1 | 36 vs 36 | 0,0 poin | −9,8 s.d. 10,0 | 2 : 2 | 1,0 |
+| X150 | K3 vs K1 | 30 vs 28 | +5,0 poin | −5,0 s.d. 14,6 | 3 : 1 | 0,625 |
+| X400 | K3 vs K1 | 28 vs 27 | +2,5 poin | −7,9 s.d. 13,2 | 3 : 2 | 1,0 |
+| S | K4 vs K1 | 39 vs 36 | +7,5 poin | 0,0 s.d. 16,3 | 3 : 0 | 0,25 |
+| X150 | K4 vs K1 | 36 vs 28 | **+20,0 poin** | **5,0 s.d. 35,9** | 9 : 1 | **0,0215** |
+| X400 | K4 vs K1 | 32 vs 27 | +12,5 poin | 2,7 s.d. 23,1 | 7 : 2 | 0,18 |
+
+**Bacaan (sesuai rencana, tanpa koreksi multiple comparison; ada 6 uji utama):**
+
+1. **K3 vs K1: tidak ada bukti bahwa Agent A + tangga membantu.**
+   - Selisihnya kecil dan positif di tier panjang (+5 dan +2,5 poin), tapi semua selang memuat 0 dan semua p ≥ 0,6.
+   - Dengan N = 40, efek sebesar ini tidak bisa dibedakan dari nol.
+   - K3 juga lebih mahal: jawaban lebih banyak dan waktu sekitar 1,3–2× K1.
+2. **K4 vs K1: lokasi yang benar membantu, dan efeknya lebih besar di modul panjang.**
+   - Di X150, +20 poin dengan p = 0,0215, selang klaster di atas 0.
+   - Di X400, +12,5 poin; selang klaster di atas 0 tapi McNemar p = 0,18.
+   - Di S, +7,5 poin karena K1 sudah 90%, jadi ruang naiknya sedikit.
+   - Hanya satu dari enam uji utama yang p < 0,05. Dengan 6 uji, satu p ≈ 0,02 harus dibaca hati-hati (Bonferroni 0,05/6 ≈ 0,008 tidak terlewati). Ini dicatat, bukan disembunyikan.
+3. **Celah K3 → K4 adalah ruang yang belum diambil lokalisasi.**
+   - Eksploratif K3 vs K4: −7,5 / −15 / −10 poin (S / X150 / X400), p 0,25 / 0,07 / 0,22.
+   - Agent A menaruh bug di peringkat 1 hanya pada 24/40 pasangan. Kalau lokasi meleset, K3 paling banter setara K1.
+   - **Kesimpulan F6:** nilai *lokasi* nyata (K4), tapi *lokalisasi Agent A versi beku* belum cukup tepat untuk memanennya.
+
+### Eksploratif lain
+
+- **K0 vs K1 (Tier S):** 25 vs 36 benar (−27,5 poin, selang −52,6 s.d. −2,4, 4 : 15, p = 0,019). Menulis ulang seluruh modul jauh lebih buruk daripada edit kecil, bahkan tanpa lokasi.
+- **Kurva dilusi (% benar), grafik utama F7:**
+
+| Kondisi | S | X150 | X400 |
+|---|---|---|---|
+| K0 | 62,5 | — | — |
+| K1 | 90,0 | 70,0 | 67,5 |
+| K3 | 90,0 | 75,0 | 70,0 |
+| K4 | 97,5 | 90,0 | 80,0 |
+
+- Semua kondisi turun saat modul makin panjang. K4 turun paling pelan dari S ke X150. Celah K4 − K1 melebar dari 7,5 poin (S) ke 20 (X150) dan 12,5 (X400).
+
+## Tier O (30 pasangan, 6 operator baru) — eksploratif
+
+| Tier | Kondisi | Lolos | Benar | Benar 95% | Lolos-palsu | PASS ke-1 | K3: top-1 memuat bug |
+|---|---|---|---|---|---|---|---|
+| OS | K1 | 20 | 20 | 0,49–0,81 | 0 | 16 | |
+| OS | K3 | 19 | 19 | 0,46–0,78 | 0 | 5 | 12/30 |
+| OX400 | K1 | 12 | 12 | 0,25–0,58 | 0 | 11 | |
+| OX400 | K3 | 14 | 13 | 0,27–0,61 | 1 | 8 | 12/30 |
+
+- K3 vs K1: OS 19 vs 20 (2 : 3, p = 1,0), OX400 13 vs 12 (3 : 2, p = 1,0). Tidak ada beda.
+- Pada operator yang tidak pernah dipakai untuk menyetel Agent A, top-1 hanya memuat bug di **12/30** (Inti: 24/40). Di OS, K3 jauh lebih jarang lolos di jawaban pertama (5 vs 16), karena wilayah sempit yang salah menahan model.
+- Tier O lebih sulit daripada Inti: K1 66,7% → 40,0% dari OS ke OX400, versus 90 → 67,5 di Inti.
+
+## Tier R (16 skenario CirFix) — eksploratif
+
+| Kondisi | Lolos | Benar | Benar 95% | PASS ke-1 | K3: top-1 memuat bug | K3: anak tangga PASS |
+|---|---|---|---|---|---|---|
+| K1 | 8 | 8 | 0,28–0,72 | 5 | | |
+| K3 | 8 | 8 | 0,28–0,72 | 6 | 14/16 | 1: 6, 3: 1, 4: 1 |
+
+- **Pasangan yang benar identik** di kedua kondisi (0 : 0, p = 1,0). Modulnya pendek (16–102 baris), sehingga lokasi tidak menambah apa-apa walaupun Agent A tepat di 14/16. Ini sesuai catatan F5: Tier R menguji jenis bug buatan manusia, bukan panjang.
+- 0 lolos-palsu. Hakim akhir tidak menemukan perbaikan palsu pada bug buatan manusia.
+
+## Lolos-palsu (lolos testbench, gagal hakim akhir)
+
+Total 5 dari 402 PASS (Inti + O + R): S K1 1, S K3 1, X150 K4 1, X400 K4 1, OX400 K3 1. Rinciannya:
+
+(Rincian jenis kegagalan, yaitu stimulus baru atau BEDA formal, menyusul. Pencariannya menjalankan ulang hakim akhir pada PASS di sel terkait.)
+
+## Keterbatasan yang lahir dari F6
+
+- N = 40 (Inti) cukup untuk efek ±20 poin, tidak untuk ±5 poin. Kesimpulan "K3 tidak membantu" berarti **tidak terdeteksi**, bukan terbukti nol.
+- Satu model, satu seed, temperatur 0 (rencana: variasi model tidak diukur).
+- Tier S memakai soal heldout yang sama dengan X150/X400 (pasangan berpasangan). Tier ini bukan sampel independen.
+- Agent A dibekukan dengan penyetelan di X400 dev, dan Tier O menunjukkan ia kurang general ke operator baru (12/30 top-1).

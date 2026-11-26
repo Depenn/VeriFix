@@ -1,0 +1,97 @@
+{
+  "key": "Prob151_review2015_fsm__if_negate__L46",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 3,
+  "iterations": 3,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 3,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 5066,
+  "tokens": {
+    "prompt": 2511,
+    "completion": 6570
+  },
+  "seconds": 201.6,
+  "fragment": [
+    40,
+    53
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 14.4,
+      "usage": {
+        "prompt_tokens": 432,
+        "completion_tokens": 474
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 288,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_b396218ec0c5df48",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 165.8,
+      "usage": {
+        "prompt_tokens": 1024,
+        "completion_tokens": 5391
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "no complete TopModule in a ```verilog block",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_3358157388aa6c34",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 20.8,
+      "usage": {
+        "prompt_tokens": 1055,
+        "completion_tokens": 705
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_4b7388ded07f091a",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

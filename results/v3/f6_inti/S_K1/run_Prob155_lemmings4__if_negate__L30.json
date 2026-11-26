@@ -1,0 +1,55 @@
+{
+  "key": "Prob155_lemmings4__if_negate__L30",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    30
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 37,
+  "tokens": {
+    "prompt": 1810,
+    "completion": 42
+  },
+  "seconds": 5.6,
+  "fragment": [
+    21,
+    38
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.9,
+      "usage": {
+        "prompt_tokens": 1810,
+        "completion_tokens": 42
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        30
+      ],
+      "reply_key": "v3_ca58a45dd77eab48",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

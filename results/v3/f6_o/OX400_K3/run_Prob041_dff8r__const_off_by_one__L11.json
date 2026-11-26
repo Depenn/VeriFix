@@ -1,0 +1,60 @@
+{
+  "key": "Prob041_dff8r__const_off_by_one__L11",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    225
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 48,
+  "tokens": {
+    "prompt": 15739,
+    "completion": 102
+  },
+  "seconds": 23.1,
+  "fragment": [
+    223,
+    227
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 20.5,
+      "usage": {
+        "prompt_tokens": 15739,
+        "completion_tokens": 102
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        225
+      ],
+      "reply_key": "v3_b1bba01699d57df1",
+      "stage": 1,
+      "ranges": [
+        [
+          223,
+          227
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

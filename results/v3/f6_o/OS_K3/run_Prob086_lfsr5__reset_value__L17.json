@@ -1,0 +1,60 @@
+{
+  "key": "Prob086_lfsr5__reset_value__L17",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    17
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 4442,
+  "tokens": {
+    "prompt": 749,
+    "completion": 90
+  },
+  "seconds": 3.8,
+  "fragment": [
+    15,
+    20
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.2,
+      "usage": {
+        "prompt_tokens": 749,
+        "completion_tokens": 90
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        17
+      ],
+      "reply_key": "v3_83d67d92dc289381",
+      "stage": 1,
+      "ranges": [
+        [
+          15,
+          20
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

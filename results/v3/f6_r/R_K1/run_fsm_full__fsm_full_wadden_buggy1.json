@@ -1,0 +1,59 @@
+{
+  "key": "fsm_full__fsm_full_wadden_buggy1",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    90,
+    91,
+    92
+  ],
+  "touched_bug": false,
+  "baseline_mismatches": 30,
+  "tokens": {
+    "prompt": 1735,
+    "completion": 57
+  },
+  "seconds": 4.2,
+  "fragment": [
+    64,
+    95
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.6,
+      "usage": {
+        "prompt_tokens": 1735,
+        "completion_tokens": 57
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        90,
+        91,
+        92
+      ],
+      "reply_key": "v3_41081470109f1c27",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

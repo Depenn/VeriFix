@@ -1,0 +1,55 @@
+{
+  "key": "Prob130_circuit5__case_value__L15",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    104
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 92,
+  "tokens": {
+    "prompt": 7018,
+    "completion": 202
+  },
+  "seconds": 13.6,
+  "fragment": [
+    100,
+    107
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 12.9,
+      "usage": {
+        "prompt_tokens": 7018,
+        "completion_tokens": 202
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        104
+      ],
+      "reply_key": "v3_87ac13e1f19e37b9",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

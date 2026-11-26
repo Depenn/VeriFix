@@ -1,0 +1,149 @@
+{
+  "cells": [
+    {
+      "tier": "OS",
+      "condition": "K1",
+      "n": 30,
+      "lolos": 20,
+      "benar": 20,
+      "benar_ci": [
+        0.488,
+        0.808
+      ],
+      "lolos_palsu": 0,
+      "first": 16,
+      "touched_bug": 20,
+      "limit": 0,
+      "calls": 77,
+      "prompt_tokens_median": 1498.5,
+      "seconds_median": 7.9
+    },
+    {
+      "tier": "OS",
+      "condition": "K3",
+      "n": 30,
+      "lolos": 19,
+      "benar": 19,
+      "benar_ci": [
+        0.455,
+        0.781
+      ],
+      "lolos_palsu": 0,
+      "first": 5,
+      "touched_bug": 19,
+      "limit": 0,
+      "calls": 114,
+      "prompt_tokens_median": 4338.0,
+      "seconds_median": 13.3,
+      "pass_stage": {
+        "1": 7,
+        "2": 1,
+        "3": 8,
+        "4": 3
+      },
+      "top1_contains_bug": 12
+    },
+    {
+      "tier": "OX400",
+      "condition": "K1",
+      "n": 30,
+      "lolos": 12,
+      "benar": 12,
+      "benar_ci": [
+        0.246,
+        0.577
+      ],
+      "lolos_palsu": 0,
+      "first": 11,
+      "touched_bug": 12,
+      "limit": 0,
+      "calls": 103,
+      "prompt_tokens_median": 82668.5,
+      "seconds_median": 42.95
+    },
+    {
+      "tier": "OX400",
+      "condition": "K3",
+      "n": 30,
+      "lolos": 14,
+      "benar": 13,
+      "benar_ci": [
+        0.274,
+        0.608
+      ],
+      "lolos_palsu": 1,
+      "first": 8,
+      "touched_bug": 13,
+      "limit": 0,
+      "calls": 111,
+      "prompt_tokens_median": 81426.0,
+      "seconds_median": 82.6,
+      "pass_stage": {
+        "1": 8,
+        "2": 2,
+        "3": 3,
+        "4": 1
+      },
+      "top1_contains_bug": 12
+    }
+  ],
+  "primary": [
+    {
+      "tier": "OS",
+      "a": "K3",
+      "b": "K1",
+      "n": 30,
+      "benar_a": 19,
+      "benar_b": 20,
+      "diff_points": -3.3,
+      "diff_ci_cluster": [
+        -20.6,
+        13.8
+      ],
+      "only_a": [
+        "Prob117_circuit9__const_off_by_one__L10",
+        "Prob156_review2015_fancytimer__branch_swap__L26"
+      ],
+      "only_b": [
+        "Prob082_lfsr32__bit_index_shift__L11",
+        "Prob141_count_clock__bit_index_shift__L29",
+        "Prob141_count_clock__reset_value__L23"
+      ],
+      "mcnemar_p": 1.0
+    },
+    {
+      "tier": "OX400",
+      "a": "K3",
+      "b": "K1",
+      "n": 30,
+      "benar_a": 13,
+      "benar_b": 12,
+      "diff_points": 3.3,
+      "diff_ci_cluster": [
+        -10.7,
+        18.5
+      ],
+      "only_a": [
+        "Prob096_review2015_fsmseq__branch_swap__L15",
+        "Prob129_ece241_2013_q8__state_target_swap__L20",
+        "Prob134_2014_q3c__const_off_by_one__L18"
+      ],
+      "only_b": [
+        "Prob088_ece241_2014_q5b__state_target_swap__L16",
+        "Prob099_m2014_q6c__var_swap__L10"
+      ],
+      "mcnemar_p": 1.0
+    }
+  ],
+  "exploratory": [],
+  "curve": {
+    "K1": {
+      "OS": 66.7,
+      "OX400": 40.0
+    },
+    "K3": {
+      "OS": 63.3,
+      "OX400": 43.3
+    }
+  }
+}

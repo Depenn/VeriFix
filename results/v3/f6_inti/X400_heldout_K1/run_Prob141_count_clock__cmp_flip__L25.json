@@ -1,0 +1,55 @@
+{
+  "key": "Prob141_count_clock__cmp_flip__L25",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    375
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 682,
+  "tokens": {
+    "prompt": 16577,
+    "completion": 164
+  },
+  "seconds": 23.7,
+  "fragment": [
+    371,
+    394
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.8,
+      "usage": {
+        "prompt_tokens": 16577,
+        "completion_tokens": 164
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        375
+      ],
+      "reply_key": "v3_83ba9b46c58b5f0b",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

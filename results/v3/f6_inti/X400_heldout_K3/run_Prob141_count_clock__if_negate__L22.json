@@ -1,0 +1,60 @@
+{
+  "key": "Prob141_count_clock__if_negate__L22",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    272
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 732,
+  "tokens": {
+    "prompt": 16909,
+    "completion": 118
+  },
+  "seconds": 24.1,
+  "fragment": [
+    271,
+    294
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.2,
+      "usage": {
+        "prompt_tokens": 16909,
+        "completion_tokens": 118
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        272
+      ],
+      "reply_key": "v3_1f3a01782ecf9b21",
+      "stage": 1,
+      "ranges": [
+        [
+          271,
+          294
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

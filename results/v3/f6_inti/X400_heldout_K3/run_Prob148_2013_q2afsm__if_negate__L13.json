@@ -1,0 +1,213 @@
+{
+  "key": "Prob148_2013_q2afsm__if_negate__L13",
+  "condition": "K3",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [
+    258,
+    281
+  ],
+  "touched_bug": false,
+  "baseline_mismatches": 542,
+  "tokens": {
+    "prompt": 88706,
+    "completion": 350
+  },
+  "seconds": 113.1,
+  "fragment": [
+    156,
+    159
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.7,
+      "usage": {
+        "prompt_tokens": 17682,
+        "completion_tokens": 70
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 530,
+      "accepted": true,
+      "changed_lines": [
+        258
+      ],
+      "reply_key": "v3_aa70532cd85649c5",
+      "stage": 1,
+      "ranges": [
+        [
+          258,
+          258
+        ]
+      ],
+      "top1_ties": 3,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 21.5,
+      "usage": {
+        "prompt_tokens": 17690,
+        "completion_tokens": 70
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 542,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_2838cac9d6531578",
+      "stage": 1,
+      "ranges": [
+        [
+          258,
+          258
+        ]
+      ],
+      "top1_ties": 3,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 22.1,
+      "usage": {
+        "prompt_tokens": 17798,
+        "completion_tokens": 70
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 524,
+      "accepted": true,
+      "changed_lines": [
+        258,
+        281
+      ],
+      "reply_key": "v3_c577d8be6838ebfe",
+      "stage": 2,
+      "ranges": [
+        [
+          258,
+          258
+        ],
+        [
+          281,
+          281
+        ],
+        [
+          433,
+          433
+        ]
+      ],
+      "top1_ties": 3,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 21.8,
+      "usage": {
+        "prompt_tokens": 17760,
+        "completion_tokens": 70
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 524,
+      "accepted": false,
+      "changed_lines": [
+        258,
+        281,
+        433
+      ],
+      "reply_key": "v3_2fa01657b75d2d1a",
+      "stage": 3,
+      "ranges": [
+        [
+          126,
+          126
+        ],
+        [
+          132,
+          132
+        ],
+        [
+          156,
+          159
+        ],
+        [
+          179,
+          179
+        ],
+        [
+          199,
+          210
+        ],
+        [
+          258,
+          258
+        ],
+        [
+          281,
+          281
+        ],
+        [
+          433,
+          433
+        ]
+      ],
+      "top1_ties": 3,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 22.4,
+      "usage": {
+        "prompt_tokens": 17776,
+        "completion_tokens": 70
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 536,
+      "accepted": false,
+      "changed_lines": [
+        281
+      ],
+      "reply_key": "v3_5f2d247d5795d6fb",
+      "stage": 4,
+      "ranges": null,
+      "top1_ties": 3,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

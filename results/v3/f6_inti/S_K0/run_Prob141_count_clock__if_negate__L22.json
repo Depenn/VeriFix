@@ -1,0 +1,143 @@
+{
+  "key": "Prob141_count_clock__if_negate__L22",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 5,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 199955,
+  "tokens": {
+    "prompt": 7600,
+    "completion": 8109
+  },
+  "seconds": 21.4,
+  "fragment": [
+    21,
+    44
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 43.4,
+      "usage": {
+        "prompt_tokens": 335,
+        "completion_tokens": 1529
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 199999,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_1401c95c43a43e5a",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": true,
+      "seconds": 23.4,
+      "usage": {
+        "prompt_tokens": 1990,
+        "completion_tokens": 891
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 199999,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_8753a3bc492c18f0",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": true,
+      "seconds": 41.3,
+      "usage": {
+        "prompt_tokens": 2692,
+        "completion_tokens": 1468
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 105947,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_9545977ca8174dbc",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": true,
+      "seconds": 64.2,
+      "usage": {
+        "prompt_tokens": 1276,
+        "completion_tokens": 2252
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "no complete TopModule in a ```verilog block",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_d5de5ae72e31c0ce",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": true,
+      "seconds": 54.6,
+      "usage": {
+        "prompt_tokens": 1307,
+        "completion_tokens": 1969
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_7876cb6ec8318618",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

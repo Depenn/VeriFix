@@ -1,0 +1,55 @@
+{
+  "key": "Prob148_2013_q2afsm__if_negate__L21",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    193
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 186,
+  "tokens": {
+    "prompt": 18182,
+    "completion": 448
+  },
+  "seconds": 33.0,
+  "fragment": [
+    189,
+    200
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 31.6,
+      "usage": {
+        "prompt_tokens": 18182,
+        "completion_tokens": 448
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        193
+      ],
+      "reply_key": "v3_629bbd5e89692d98",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "key": "Prob146_fsm_serialdata__cmp_flip__L42",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    173
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 6705,
+    "completion": 56
+  },
+  "seconds": 31.3,
+  "fragment": [
+    173,
+    173
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 10.9,
+      "usage": {
+        "prompt_tokens": 6705,
+        "completion_tokens": 56
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        173
+      ],
+      "reply_key": "v3_80d6a206186e4b59",
+      "stage": 1,
+      "ranges": [
+        [
+          173,
+          173
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

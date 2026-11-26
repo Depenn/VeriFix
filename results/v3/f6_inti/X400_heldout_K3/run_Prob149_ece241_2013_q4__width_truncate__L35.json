@@ -1,0 +1,213 @@
+{
+  "key": "Prob149_ece241_2013_q4__width_truncate__L35",
+  "condition": "K3",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": false,
+  "baseline_mismatches": 204,
+  "tokens": {
+    "prompt": 83490,
+    "completion": 1043
+  },
+  "seconds": 89.1,
+  "fragment": [
+    316,
+    326
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.3,
+      "usage": {
+        "prompt_tokens": 16438,
+        "completion_tokens": 103
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 618,
+      "accepted": false,
+      "changed_lines": [
+        258
+      ],
+      "reply_key": "v3_c69b3ac0570ae7e4",
+      "stage": 1,
+      "ranges": [
+        [
+          258,
+          258
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 4.4,
+      "usage": {
+        "prompt_tokens": 16562,
+        "completion_tokens": 103
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 618,
+      "accepted": false,
+      "changed_lines": [
+        258
+      ],
+      "reply_key": "v3_3c1b80fea11424e2",
+      "stage": 1,
+      "ranges": [
+        [
+          258,
+          258
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 26.9,
+      "usage": {
+        "prompt_tokens": 16684,
+        "completion_tokens": 323
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 232,
+      "accepted": false,
+      "changed_lines": [
+        318,
+        319,
+        321
+      ],
+      "reply_key": "v3_5bec0669840a2d59",
+      "stage": 2,
+      "ranges": [
+        [
+          126,
+          126
+        ],
+        [
+          258,
+          258
+        ],
+        [
+          316,
+          326
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 25.5,
+      "usage": {
+        "prompt_tokens": 16864,
+        "completion_tokens": 257
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 232,
+      "accepted": false,
+      "changed_lines": [
+        318,
+        319,
+        321
+      ],
+      "reply_key": "v3_387fee72f36d9007",
+      "stage": 3,
+      "ranges": [
+        [
+          109,
+          109
+        ],
+        [
+          118,
+          118
+        ],
+        [
+          126,
+          126
+        ],
+        [
+          204,
+          207
+        ],
+        [
+          223,
+          233
+        ],
+        [
+          258,
+          258
+        ],
+        [
+          316,
+          326
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 9.8,
+      "usage": {
+        "prompt_tokens": 16942,
+        "completion_tokens": 257
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 740,
+      "accepted": false,
+      "changed_lines": [
+        318,
+        319,
+        321,
+        322,
+        323
+      ],
+      "reply_key": "v3_fe159e64fa37886f",
+      "stage": 4,
+      "ranges": null,
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

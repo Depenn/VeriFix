@@ -1,0 +1,55 @@
+{
+  "key": "Prob135_m2014_q6b__case_value__L11",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    231
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 404,
+  "tokens": {
+    "prompt": 16358,
+    "completion": 506
+  },
+  "seconds": 31.2,
+  "fragment": [
+    228,
+    244
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 30.7,
+      "usage": {
+        "prompt_tokens": 16358,
+        "completion_tokens": 506
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        231
+      ],
+      "reply_key": "v3_b2f7cd6b11f636c8",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

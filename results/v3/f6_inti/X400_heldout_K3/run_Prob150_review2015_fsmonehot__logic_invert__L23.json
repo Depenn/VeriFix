@@ -1,0 +1,60 @@
+{
+  "key": "Prob150_review2015_fsmonehot__logic_invert__L23",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    225
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 798,
+  "tokens": {
+    "prompt": 18553,
+    "completion": 93
+  },
+  "seconds": 23.8,
+  "fragment": [
+    225,
+    225
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 23.2,
+      "usage": {
+        "prompt_tokens": 18553,
+        "completion_tokens": 93
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        225
+      ],
+      "reply_key": "v3_3dee75e18174028f",
+      "stage": 1,
+      "ranges": [
+        [
+          225,
+          225
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

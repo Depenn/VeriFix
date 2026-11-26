@@ -1,0 +1,153 @@
+{
+  "key": "Prob144_conwaylife__op_swap__L14",
+  "condition": "K4",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [],
+  "touched_bug": false,
+  "baseline_mismatches": 394,
+  "tokens": {
+    "prompt": 88411,
+    "completion": 482
+  },
+  "seconds": 51.0,
+  "fragment": [
+    285,
+    295
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 23.4,
+      "usage": {
+        "prompt_tokens": 17495,
+        "completion_tokens": 146
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 394,
+      "accepted": false,
+      "changed_lines": [
+        289
+      ],
+      "reply_key": "v3_6976cfb1fbb99228",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 3.8,
+      "usage": {
+        "prompt_tokens": 17600,
+        "completion_tokens": 84
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 394,
+      "accepted": false,
+      "changed_lines": [
+        289
+      ],
+      "reply_key": "v3_56d8573ae07290a4",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 4.0,
+      "usage": {
+        "prompt_tokens": 17686,
+        "completion_tokens": 84
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 394,
+      "accepted": false,
+      "changed_lines": [
+        289
+      ],
+      "reply_key": "v3_530c914af411a4af",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 3.9,
+      "usage": {
+        "prompt_tokens": 17772,
+        "completion_tokens": 84
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 394,
+      "accepted": false,
+      "changed_lines": [
+        289
+      ],
+      "reply_key": "v3_a9880d1066f5858f",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": false,
+      "seconds": 4.0,
+      "usage": {
+        "prompt_tokens": 17858,
+        "completion_tokens": 84
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 394,
+      "accepted": false,
+      "changed_lines": [
+        289
+      ],
+      "reply_key": "v3_f2c5644fdd07c131",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

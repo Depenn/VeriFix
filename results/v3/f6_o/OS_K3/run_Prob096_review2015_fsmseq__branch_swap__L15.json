@@ -1,0 +1,170 @@
+{
+  "key": "Prob096_review2015_fsmseq__branch_swap__L15",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 4,
+  "iterations": 4,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 4,
+  "pass_stage": 3,
+  "pass_first_call": false,
+  "changed_lines": [
+    15
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 208,
+  "tokens": {
+    "prompt": 3226,
+    "completion": 201
+  },
+  "seconds": 10.6,
+  "fragment": [
+    13,
+    21
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.2,
+      "usage": {
+        "prompt_tokens": 735,
+        "completion_tokens": 42
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "EDIT 15-15: lines [15] may not be edited",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_d4464af58ac8a6a0",
+      "stage": 1,
+      "ranges": [
+        [
+          27,
+          27
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 2.2,
+      "usage": {
+        "prompt_tokens": 779,
+        "completion_tokens": 45
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 208,
+      "accepted": false,
+      "changed_lines": [
+        27
+      ],
+      "reply_key": "v3_de6b4415030df08f",
+      "stage": 1,
+      "ranges": [
+        [
+          27,
+          27
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 3.0,
+      "usage": {
+        "prompt_tokens": 840,
+        "completion_tokens": 72
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "the edits change nothing; the bug is still there",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_7140a0febbcff603",
+      "stage": 2,
+      "ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 2.3,
+      "usage": {
+        "prompt_tokens": 872,
+        "completion_tokens": 42
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        15
+      ],
+      "reply_key": "v3_36a1d8447a388ca2",
+      "stage": 3,
+      "ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          13,
+          21
+        ],
+        [
+          23,
+          25
+        ],
+        [
+          27,
+          27
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

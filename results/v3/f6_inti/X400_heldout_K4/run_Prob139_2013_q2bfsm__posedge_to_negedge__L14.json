@@ -1,0 +1,55 @@
+{
+  "key": "Prob139_2013_q2bfsm__posedge_to_negedge__L14",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    234
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 75,
+  "tokens": {
+    "prompt": 17618,
+    "completion": 106
+  },
+  "seconds": 23.3,
+  "fragment": [
+    234,
+    237
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.3,
+      "usage": {
+        "prompt_tokens": 17618,
+        "completion_tokens": 106
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        234
+      ],
+      "reply_key": "v3_5d67280d46941427",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

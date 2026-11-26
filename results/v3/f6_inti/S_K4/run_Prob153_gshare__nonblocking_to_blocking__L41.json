@@ -1,0 +1,105 @@
+{
+  "key": "Prob153_gshare__nonblocking_to_blocking__L41",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 3,
+  "iterations": 3,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 3,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [
+    33,
+    40,
+    41
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 27,
+  "tokens": {
+    "prompt": 4982,
+    "completion": 786
+  },
+  "seconds": 24.4,
+  "fragment": [
+    27,
+    43
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 8.5,
+      "usage": {
+        "prompt_tokens": 1625,
+        "completion_tokens": 266
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "edits change 6 lines; at most 5 lines may change per attempt",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_1ee900aa02ab2e5a",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 7.8,
+      "usage": {
+        "prompt_tokens": 1667,
+        "completion_tokens": 266
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "edits change 6 lines; at most 5 lines may change per attempt",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_9162fe03420a879a",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 7.7,
+      "usage": {
+        "prompt_tokens": 1690,
+        "completion_tokens": 254
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        33,
+        40,
+        41
+      ],
+      "reply_key": "v3_6f5c0c75e801fe08",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

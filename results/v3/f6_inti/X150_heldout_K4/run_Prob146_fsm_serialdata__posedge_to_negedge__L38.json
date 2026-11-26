@@ -1,0 +1,55 @@
+{
+  "key": "Prob146_fsm_serialdata__posedge_to_negedge__L38",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    147
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 12,
+  "tokens": {
+    "prompt": 7336,
+    "completion": 88
+  },
+  "seconds": 10.4,
+  "fragment": [
+    147,
+    149
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 10.2,
+      "usage": {
+        "prompt_tokens": 7336,
+        "completion_tokens": 88
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        147
+      ],
+      "reply_key": "v3_1cfcbabeb00b3a9f",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

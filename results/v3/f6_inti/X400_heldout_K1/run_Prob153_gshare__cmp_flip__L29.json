@@ -1,0 +1,55 @@
+{
+  "key": "Prob153_gshare__cmp_flip__L29",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    149
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 219,
+  "tokens": {
+    "prompt": 17717,
+    "completion": 88
+  },
+  "seconds": 23.1,
+  "fragment": [
+    147,
+    163
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 22.7,
+      "usage": {
+        "prompt_tokens": 17717,
+        "completion_tokens": 88
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        149
+      ],
+      "reply_key": "v3_e2804bf7170a4765",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

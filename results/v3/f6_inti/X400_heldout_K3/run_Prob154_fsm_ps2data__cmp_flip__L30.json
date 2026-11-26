@@ -1,0 +1,60 @@
+{
+  "key": "Prob154_fsm_ps2data__cmp_flip__L30",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    232
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 17775,
+    "completion": 56
+  },
+  "seconds": 22.2,
+  "fragment": [
+    232,
+    232
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.8,
+      "usage": {
+        "prompt_tokens": 17775,
+        "completion_tokens": 56
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        232
+      ],
+      "reply_key": "v3_f5371a796397ae1b",
+      "stage": 1,
+      "ranges": [
+        [
+          232,
+          232
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

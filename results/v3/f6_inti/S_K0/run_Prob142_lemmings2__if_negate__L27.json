@@ -1,0 +1,51 @@
+{
+  "key": "Prob142_lemmings2__if_negate__L27",
+  "condition": "K0",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [],
+  "touched_bug": null,
+  "baseline_mismatches": 224,
+  "tokens": {
+    "prompt": 463,
+    "completion": 2279
+  },
+  "seconds": 66.3,
+  "fragment": [
+    26,
+    29
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 65.7,
+      "usage": {
+        "prompt_tokens": 463,
+        "completion_tokens": 2279
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [],
+      "reply_key": "v3_cfff1f32ff162bd1",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

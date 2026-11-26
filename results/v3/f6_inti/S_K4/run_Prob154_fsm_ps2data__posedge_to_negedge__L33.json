@@ -1,0 +1,55 @@
+{
+  "key": "Prob154_fsm_ps2data__posedge_to_negedge__L33",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    33
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 245,
+  "tokens": {
+    "prompt": 1922,
+    "completion": 68
+  },
+  "seconds": 4.9,
+  "fragment": [
+    33,
+    34
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 4.6,
+      "usage": {
+        "prompt_tokens": 1922,
+        "completion_tokens": 68
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        33
+      ],
+      "reply_key": "v3_3e865e62661fb221",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "key": "Prob149_ece241_2013_q4__if_negate__L16",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    16
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 1411,
+  "tokens": {
+    "prompt": 1427,
+    "completion": 76
+  },
+  "seconds": 4.1,
+  "fragment": [
+    15,
+    18
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.8,
+      "usage": {
+        "prompt_tokens": 1427,
+        "completion_tokens": 76
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        16
+      ],
+      "reply_key": "v3_7e3f06e66471bb7f",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

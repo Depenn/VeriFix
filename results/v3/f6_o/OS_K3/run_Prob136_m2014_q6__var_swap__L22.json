@@ -1,0 +1,168 @@
+{
+  "key": "Prob136_m2014_q6__var_swap__L22",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 4,
+  "iterations": 4,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 4,
+  "pass_stage": 3,
+  "pass_first_call": false,
+  "changed_lines": [
+    22
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 6,
+  "tokens": {
+    "prompt": 3565,
+    "completion": 164
+  },
+  "seconds": 16.5,
+  "fragment": [
+    18,
+    28
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.7,
+      "usage": {
+        "prompt_tokens": 833,
+        "completion_tokens": 40
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "EDIT 22-22: lines [22] may not be edited",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_966ba6405799c874",
+      "stage": 1,
+      "ranges": [
+        [
+          30,
+          30
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": false,
+      "seconds": 2.8,
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 44
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "the edits change nothing; the bug is still there",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_d9abce0ebac60746",
+      "stage": 1,
+      "ranges": [
+        [
+          30,
+          30
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": false,
+      "seconds": 3.2,
+      "usage": {
+        "prompt_tokens": 908,
+        "completion_tokens": 40
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": "EDIT 22-22: lines [22] may not be edited",
+      "status": null,
+      "mismatches": null,
+      "accepted": false,
+      "changed_lines": [],
+      "reply_key": "v3_d9de0e092185a6d3",
+      "stage": 2,
+      "ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": false,
+      "seconds": 3.0,
+      "usage": {
+        "prompt_tokens": 947,
+        "completion_tokens": 40
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        22
+      ],
+      "reply_key": "v3_43bb0176d89ef0ca",
+      "stage": 3,
+      "ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          10,
+          10
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          18,
+          28
+        ],
+        [
+          30,
+          30
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

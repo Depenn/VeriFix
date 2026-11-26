@@ -1,0 +1,60 @@
+{
+  "key": "Prob156_review2015_fancytimer__if_negate__L50",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    273
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 802,
+  "tokens": {
+    "prompt": 16758,
+    "completion": 66
+  },
+  "seconds": 21.5,
+  "fragment": [
+    267,
+    279
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 21.0,
+      "usage": {
+        "prompt_tokens": 16758,
+        "completion_tokens": 66
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        273
+      ],
+      "reply_key": "v3_16a2a51de2f8f640",
+      "stage": 1,
+      "ranges": [
+        [
+          267,
+          279
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

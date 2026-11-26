@@ -1,0 +1,55 @@
+{
+  "key": "Prob144_conwaylife__op_swap__L14",
+  "condition": "K4",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    14
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 5008,
+  "tokens": {
+    "prompt": 1360,
+    "completion": 72
+  },
+  "seconds": 18.1,
+  "fragment": [
+    10,
+    20
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 3.8,
+      "usage": {
+        "prompt_tokens": 1360,
+        "completion_tokens": 72
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        14
+      ],
+      "reply_key": "v3_69df82a8541f7919",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "key": "Prob117_circuit9__const_off_by_one__L10",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    294
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 792,
+  "tokens": {
+    "prompt": 18478,
+    "completion": 158
+  },
+  "seconds": 26.4,
+  "fragment": [
+    292,
+    298
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 24.6,
+      "usage": {
+        "prompt_tokens": 18478,
+        "completion_tokens": 158
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        294
+      ],
+      "reply_key": "v3_947b463a25786c74",
+      "stage": 1,
+      "ranges": [
+        [
+          292,
+          298
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

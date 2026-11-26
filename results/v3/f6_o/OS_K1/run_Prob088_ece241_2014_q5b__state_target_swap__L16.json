@@ -1,0 +1,55 @@
+{
+  "key": "Prob088_ece241_2014_q5b__state_target_swap__L16",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    16
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 399,
+  "tokens": {
+    "prompt": 683,
+    "completion": 40
+  },
+  "seconds": 3.0,
+  "fragment": [
+    11,
+    20
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": false,
+      "seconds": 2.4,
+      "usage": {
+        "prompt_tokens": 683,
+        "completion_tokens": 40
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        16
+      ],
+      "reply_key": "v3_f6e803a557e6a19b",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

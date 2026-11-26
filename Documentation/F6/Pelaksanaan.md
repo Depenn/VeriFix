@@ -101,7 +101,23 @@ Dijalankan 26–27 November 2026 sesuai `Rencana.md` (commit `fae2cf2`, ditulis 
 
 Total 5 dari 402 PASS (Inti + O + R): S K1 1, S K3 1, X150 K4 1, X400 K4 1, OX400 K3 1. Rinciannya:
 
-(Rincian jenis kegagalan, yaitu stimulus baru atau BEDA formal, menyusul. Pencariannya menjalankan ulang hakim akhir pada PASS di sel terkait.)
+Hakim akhir dijalankan ulang (27 Nov) pada PASS di sel-sel itu. Yang muncul lagi sebagai lolos-palsu:
+
+| Pasangan | Tier / kondisi | Stimulus baru | Formal |
+|---|---|---|---|
+| `Prob153_gshare__nonblocking_to_blocking__L41` | S K1 | lolos | BEDA |
+| `Prob150_review2015_fsmonehot__logic_invert__L22` | X400 K4 | **gagal** | TAK-TAHU |
+| `Prob070_ece241_2013_q2__var_swap__L13` | OX400 K3 | lolos | BEDA |
+
+Dua sisanya (S K3, X150 K4) **tidak muncul lagi**: pada penilaian ulang semua PASS di dua sel itu dinilai benar.
+
+### Temuan: hakim akhir tidak sepenuhnya deterministik (batas waktu dinding Yosys)
+
+- `src/final_judge.py` (beku) memberi **TAK-TAHU** kalau Yosys melewati `FORMAL_TIMEOUT = 300` detik **waktu dinding**. Sesuai definisi yang direncanakan, TAK-TAHU dihitung "bukan BEDA", jadi kandidat dinilai benar.
+- Kandidat yang butuh sekitar 300 detik bisa berganti putusan antara BEDA dan TAK-TAHU, tergantung beban laptop. Contoh: kandidat K3 `Prob153_gshare__nonblocking_to_blocking__L41` (S) pada penilaian ulang dengan 2 worker berhenti di 327 detik karena batas waktu, lalu dinilai benar. Laporan F6 (4 worker, sambil Tier O/R berjalan) mencatat satu lolos-palsu di S K3, kemungkinan besar kandidat ini.
+- **Skala masalah** (penilaian ulang S K3 + X150 K4, 74 PASS): S 26 SETARA / 11 TAK-TAHU; X150 3 SETARA / **34 TAK-TAHU**, 20 di antaranya karena batas 300 detik. Di X150, "benar" hampir seluruhnya bertumpu pada stimulus baru (sama dengan catatan FACTS §9 no. 11 untuk X400).
+- **Dampak ke angka:** sel yang terkena bisa bergeser ±1 benar. Di dua sel yang dinilai ulang, S K3 36→37 dan X150 K4 36→37. Arah semua perbandingan utama tidak berubah. Angka di atas tetap angka laporan F6 apa adanya. Keputusan penanganannya ada di bagian berikut.
+
 
 ## Keterbatasan yang lahir dari F6
 

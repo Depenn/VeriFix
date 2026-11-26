@@ -1,0 +1,14 @@
+{
+  "problem": "Prob101_circuit4",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "`c` -> `a` (baris 10)",
+  "mismatches": 31,
+  "samples": 121,
+  "reference": "Dataset\\patched\\Prob101_circuit4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob101_circuit4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n\n  assign q = a | b;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output q\n);\n\n  assign q = c | b;\n\nendmodule\n\n"
+}

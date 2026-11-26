@@ -1,0 +1,14 @@
+{
+  "problem": "Prob019_m2014_q4f",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 8,
+  "detail": "`in1` -> `in2` (baris 8)",
+  "mismatches": 27,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob019_m2014_q4f_ref.sv",
+  "testbench": "Dataset\\patched\\Prob019_m2014_q4f_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = in2 & ~in2;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in1,\n  input in2,\n  output logic out\n);\n\n  assign out = in1 & ~in2;\n\nendmodule\n\n"
+}

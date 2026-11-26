@@ -1,0 +1,14 @@
+{
+  "problem": "Prob146_fsm_serialdata",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 43,
+  "detail": "cabang ternary tertukar: `byte_r[8:1]` <-> `8'hx` (baris 43)",
+  "mismatches": 38,
+  "samples": 905,
+  "reference": "Dataset\\patched\\Prob146_fsm_serialdata_ref.sv",
+  "testbench": "Dataset\\patched\\Prob146_fsm_serialdata_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output [7:0] out_byte,\n  output done\n);\n\n  parameter B0=0, B1=1, B2=2, B3=3, B4=4, B5=5, B6=6, B7=7, START=8, STOP=9, DONE=10, ERR=11;\n  reg [3:0] state;\n  reg [3:0] next;\n\n  reg [9:0] byte_r;\n\n  always_comb begin\n    case (state)\n      START: next = in ? START : B0;  // start bit is 0\n      B0: next = B1;\n      B1: next = B2;\n      B2: next = B3;\n      B3: next = B4;\n      B4: next = B5;\n      B5: next = B6;\n      B6: next = B7;\n      B7: next = STOP;\n      STOP: next = in ? DONE : ERR;  // stop bit is 1. Idle state is 1.\n      DONE: next = in ? START : B0;\n      ERR: next = in ? START : ERR;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= START;\n      else state <= next;\n  end\n\n  always @(posedge clk) begin\n    byte_r <= {in, byte_r[9:1]};\n  end\n\n  assign done = (state==DONE);\n  assign out_byte = done ? 8'hx : byte_r[8:1];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output [7:0] out_byte,\n  output done\n);\n\n  parameter B0=0, B1=1, B2=2, B3=3, B4=4, B5=5, B6=6, B7=7, START=8, STOP=9, DONE=10, ERR=11;\n  reg [3:0] state;\n  reg [3:0] next;\n\n  reg [9:0] byte_r;\n\n  always_comb begin\n    case (state)\n      START: next = in ? START : B0;  // start bit is 0\n      B0: next = B1;\n      B1: next = B2;\n      B2: next = B3;\n      B3: next = B4;\n      B4: next = B5;\n      B5: next = B6;\n      B6: next = B7;\n      B7: next = STOP;\n      STOP: next = in ? DONE : ERR;  // stop bit is 1. Idle state is 1.\n      DONE: next = in ? START : B0;\n      ERR: next = in ? START : ERR;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= START;\n      else state <= next;\n  end\n\n  always @(posedge clk) begin\n    byte_r <= {in, byte_r[9:1]};\n  end\n\n  assign done = (state==DONE);\n  assign out_byte = done ? byte_r[8:1] : 8'hx;\n\nendmodule\n\n"
+}

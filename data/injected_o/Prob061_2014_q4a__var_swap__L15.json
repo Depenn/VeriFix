@@ -1,0 +1,14 @@
+{
+  "problem": "Prob061_2014_q4a",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 15,
+  "detail": "`w` -> `E` (baris 15)",
+  "mismatches": 20,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob061_2014_q4a_ref.sv",
+  "testbench": "Dataset\\patched\\Prob061_2014_q4a_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n\n  always @(posedge clk)\n    if (L)\n      Q <= R;\n    else if (E)\n      Q <= E;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input w,\n  input R,\n  input E,\n  input L,\n  output reg Q\n);\n\n  always @(posedge clk)\n    if (L)\n      Q <= R;\n    else if (E)\n      Q <= w;\n\nendmodule\n\n"
+}

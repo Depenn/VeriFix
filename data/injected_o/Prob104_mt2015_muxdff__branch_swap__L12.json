@@ -1,0 +1,14 @@
+{
+  "problem": "Prob104_mt2015_muxdff",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "cabang ternary tertukar: `r_in` <-> `q_in` (baris 12)",
+  "mismatches": 116,
+  "samples": 199,
+  "reference": "Dataset\\patched\\Prob104_mt2015_muxdff_ref.sv",
+  "testbench": "Dataset\\patched\\Prob104_mt2015_muxdff_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=0;\n  always @(posedge clk)\n    Q <= L ? q_in : r_in;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=0;\n  always @(posedge clk)\n    Q <= L ? r_in : q_in;\n\nendmodule\n\n"
+}

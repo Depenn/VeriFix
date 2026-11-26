@@ -1,0 +1,14 @@
+{
+  "problem": "Prob077_wire_decl",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "`a` -> `b` (baris 12)",
+  "mismatches": 20,
+  "samples": 122,
+  "reference": "Dataset\\patched\\Prob077_wire_decl_ref.sv",
+  "testbench": "Dataset\\patched\\Prob077_wire_decl_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n\n  wire w1, w2;\n  assign w1 = b&b;\n  assign w2 = c&d;\n  assign out = w1|w2;\n  assign out_n = ~out;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output out,\n  output out_n\n);\n\n  wire w1, w2;\n  assign w1 = a&b;\n  assign w2 = c&d;\n  assign out = w1|w2;\n  assign out_n = ~out;\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob134_2014_q3c",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 14,
+  "detail": "`1` -> `2` (baris 14)",
+  "mismatches": 12,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob134_2014_q3c_ref.sv",
+  "testbench": "Dataset\\patched\\Prob134_2014_q3c_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input x,\n  input [2:0] y,\n  output reg Y0,\n  output reg z\n);\n\n  always_comb begin\n    case ({y[2:0], x})\n      4'h0: Y0 = 0;\n      4'h1: Y0 = 1;\n      4'h2: Y0 = 2;\n      4'h3: Y0 = 0;\n      4'h4: Y0 = 0;\n      4'h5: Y0 = 1;\n      4'h6: Y0 = 1;\n      4'h7: Y0 = 0;\n      4'h8: Y0 = 1;\n      4'h9: Y0 = 0;\n      default: Y0 = 1'bx;\n    endcase\n\n    case (y[2:0])\n      3'h0: z = 0;\n      3'h1: z = 0;\n      3'h2: z = 0;\n      3'h3: z = 1;\n      3'h4: z = 1;\n      default: z = 1'bx;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input x,\n  input [2:0] y,\n  output reg Y0,\n  output reg z\n);\n\n  always_comb begin\n    case ({y[2:0], x})\n      4'h0: Y0 = 0;\n      4'h1: Y0 = 1;\n      4'h2: Y0 = 1;\n      4'h3: Y0 = 0;\n      4'h4: Y0 = 0;\n      4'h5: Y0 = 1;\n      4'h6: Y0 = 1;\n      4'h7: Y0 = 0;\n      4'h8: Y0 = 1;\n      4'h9: Y0 = 0;\n      default: Y0 = 1'bx;\n    endcase\n\n    case (y[2:0])\n      3'h0: z = 0;\n      3'h1: z = 0;\n      3'h2: z = 0;\n      3'h3: z = 1;\n      3'h4: z = 1;\n      default: z = 1'bx;\n    endcase\n  end\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob128_fsm_ps2",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 17,
+  "detail": "`in3` -> `done` (baris 17)",
+  "mismatches": 90,
+  "samples": 400,
+  "reference": "Dataset\\patched\\Prob128_fsm_ps2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob128_fsm_ps2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output done\n);\n\n  parameter BYTE1=0, BYTE2=1, BYTE3=2, DONE=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  wire in3 = in[3];\n\n  always_comb begin\n    case (state)\n      BYTE1: next = done ? BYTE2 : BYTE1;\n      BYTE2: next = BYTE3;\n      BYTE3: next = DONE;\n      DONE: next = in3 ? BYTE2 : BYTE1;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= BYTE1;\n      else state <= next;\n  end\n\n  assign done = (state==DONE);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  input reset,\n  output done\n);\n\n  parameter BYTE1=0, BYTE2=1, BYTE3=2, DONE=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  wire in3 = in[3];\n\n  always_comb begin\n    case (state)\n      BYTE1: next = in3 ? BYTE2 : BYTE1;\n      BYTE2: next = BYTE3;\n      BYTE3: next = DONE;\n      DONE: next = in3 ? BYTE2 : BYTE1;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= BYTE1;\n      else state <= next;\n  end\n\n  assign done = (state==DONE);\n\nendmodule\n\n"
+}

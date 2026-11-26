@@ -1,0 +1,14 @@
+{
+  "problem": "Prob095_review2015_fsmshift",
+  "operator": "state_target_swap",
+  "description": "tujuan transisi FSM diganti state lain",
+  "tier": "O",
+  "bug_line": 15,
+  "detail": "tujuan state `B2` -> `B3` (baris 15)",
+  "mismatches": 2,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob095_review2015_fsmshift_ref.sv",
+  "testbench": "Dataset\\patched\\Prob095_review2015_fsmshift_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output shift_ena\n);\n\n  parameter B0=0, B1=1, B2=2, B3=3, Done=4;\n\n  reg [2:0] state, next;\n\n  always_comb begin\n    case (state)\n      B0: next = B1;\n      B1: next = B3;\n      B2: next = B3;\n      B3: next = Done;\n      Done: next = Done;\n    endcase\n  end\n\n  always @(posedge clk)\n    if (reset) state <= B0;\n    else state <= next;\n\n  assign shift_ena = (state == B0 || state == B1 || state == B2 || state == B3);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output shift_ena\n);\n\n  parameter B0=0, B1=1, B2=2, B3=3, Done=4;\n\n  reg [2:0] state, next;\n\n  always_comb begin\n    case (state)\n      B0: next = B1;\n      B1: next = B2;\n      B2: next = B3;\n      B3: next = Done;\n      Done: next = Done;\n    endcase\n  end\n\n  always @(posedge clk)\n    if (reset) state <= B0;\n    else state <= next;\n\n  assign shift_ena = (state == B0 || state == B1 || state == B2 || state == B3);\n\nendmodule\n\n"
+}

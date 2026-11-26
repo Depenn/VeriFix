@@ -1,0 +1,14 @@
+{
+  "problem": "Prob118_history_shift",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 21,
+  "detail": "`predict_taken` -> `predict_valid` (baris 21)",
+  "mismatches": 1796,
+  "samples": 2055,
+  "reference": "Dataset\\patched\\Prob118_history_shift_ref.sv",
+  "testbench": "Dataset\\patched\\Prob118_history_shift_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input predict_valid,\n  input predict_taken,\n  output logic [31:0] predict_history,\n\n  input train_mispredicted,\n  input train_taken,\n  input [31:0] train_history\n);\n\n  always@(posedge clk, posedge areset)\n    if (areset) begin\n      predict_history = 0;\n        end  else begin\n      if (train_mispredicted)\n        predict_history <= {train_history, train_taken};\n      else if (predict_valid)\n        predict_history <= {predict_history, predict_valid};\n    end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input predict_valid,\n  input predict_taken,\n  output logic [31:0] predict_history,\n\n  input train_mispredicted,\n  input train_taken,\n  input [31:0] train_history\n);\n\n  always@(posedge clk, posedge areset)\n    if (areset) begin\n      predict_history = 0;\n        end  else begin\n      if (train_mispredicted)\n        predict_history <= {train_history, train_taken};\n      else if (predict_valid)\n        predict_history <= {predict_history, predict_taken};\n    end\n\nendmodule\n\n"
+}

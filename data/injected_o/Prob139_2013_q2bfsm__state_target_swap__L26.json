@@ -1,0 +1,14 @@
+{
+  "problem": "Prob139_2013_q2bfsm",
+  "operator": "state_target_swap",
+  "description": "tujuan transisi FSM diganti state lain",
+  "tier": "O",
+  "bug_line": 26,
+  "detail": "tujuan state `P1` -> `A` (baris 26)",
+  "mismatches": 126,
+  "samples": 1002,
+  "reference": "Dataset\\patched\\Prob139_2013_q2bfsm_ref.sv",
+  "testbench": "Dataset\\patched\\Prob139_2013_q2bfsm_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input resetn,\n  input x,\n  input y,\n  output f,\n  output g\n);\n\n  parameter A=0, B=1, S0=2, S1=3, S10=4, G1=5, G2=6, P0=7, P1=8;\n  reg [3:0] state, next;\n\n  always @(posedge clk) begin\n    if (~resetn) state <= A;\n    else state <= next;\n  end\n\n  always_comb begin\n    case (state)\n      A: next = B;\n      B: next = S0;\n      S0: next = x ? S1 : S0;\n      S1: next = x ? S1 : S10;\n      S10: next = x? G1 : S0;\n      G1: next = y ? A : G2;\n      G2: next = y ? P1 : P0;\n      P0: next = P0;\n      P1: next = P1;\n      default: next = 'x;\n    endcase\n  end\n\n  assign f = (state == B);\n  assign g = (state == G1) || (state == G2) || (state == P1);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input resetn,\n  input x,\n  input y,\n  output f,\n  output g\n);\n\n  parameter A=0, B=1, S0=2, S1=3, S10=4, G1=5, G2=6, P0=7, P1=8;\n  reg [3:0] state, next;\n\n  always @(posedge clk) begin\n    if (~resetn) state <= A;\n    else state <= next;\n  end\n\n  always_comb begin\n    case (state)\n      A: next = B;\n      B: next = S0;\n      S0: next = x ? S1 : S0;\n      S1: next = x ? S1 : S10;\n      S10: next = x? G1 : S0;\n      G1: next = y ? P1 : G2;\n      G2: next = y ? P1 : P0;\n      P0: next = P0;\n      P1: next = P1;\n      default: next = 'x;\n    endcase\n  end\n\n  assign f = (state == B);\n  assign g = (state == G1) || (state == G2) || (state == P1);\n\nendmodule\n\n"
+}

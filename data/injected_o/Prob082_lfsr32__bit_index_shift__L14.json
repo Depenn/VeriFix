@@ -1,0 +1,14 @@
+{
+  "problem": "Prob082_lfsr32",
+  "operator": "bit_index_shift",
+  "description": "indeks bit konstan bergeser satu",
+  "tier": "O",
+  "bug_line": 14,
+  "detail": "`q_next[0]` -> `q_next[1]` (baris 14)",
+  "mismatches": 199953,
+  "samples": 200000,
+  "reference": "Dataset\\patched\\Prob082_lfsr32_ref.sv",
+  "testbench": "Dataset\\patched\\Prob082_lfsr32_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [31:0] q\n);\n\n  logic [31:0] q_next;\n  always@(q) begin\n    q_next = q[31:1];\n    q_next[31] = q[0];\n    q_next[21] ^= q[0];\n    q_next[1] ^= q[0];\n    q_next[1] ^= q[0];\n  end\n\n  always @(posedge clk) begin\n    if (reset)\n      q <= 32'h1;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [31:0] q\n);\n\n  logic [31:0] q_next;\n  always@(q) begin\n    q_next = q[31:1];\n    q_next[31] = q[0];\n    q_next[21] ^= q[0];\n    q_next[1] ^= q[0];\n    q_next[0] ^= q[0];\n  end\n\n  always @(posedge clk) begin\n    if (reset)\n      q <= 32'h1;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n"
+}

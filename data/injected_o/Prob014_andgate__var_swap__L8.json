@@ -1,0 +1,14 @@
+{
+  "problem": "Prob014_andgate",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 8,
+  "detail": "`a` -> `b` (baris 8)",
+  "mismatches": 65,
+  "samples": 219,
+  "reference": "Dataset\\patched\\Prob014_andgate_ref.sv",
+  "testbench": "Dataset\\patched\\Prob014_andgate_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = b & b;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = a & b;\n\nendmodule\n\n"
+}

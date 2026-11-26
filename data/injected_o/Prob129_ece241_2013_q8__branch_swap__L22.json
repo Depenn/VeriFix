@@ -1,0 +1,14 @@
+{
+  "problem": "Prob129_ece241_2013_q8",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 22,
+  "detail": "cabang ternary tertukar: `S1` <-> `S` (baris 22)",
+  "mismatches": 18,
+  "samples": 440,
+  "reference": "Dataset\\patched\\Prob129_ece241_2013_q8_ref.sv",
+  "testbench": "Dataset\\patched\\Prob129_ece241_2013_q8_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input aresetn,\n  input x,\n  output reg z\n);\n\n  parameter S=0, S1=1, S10=2;\n  reg[1:0] state, next;\n\n  always@(posedge clk, negedge aresetn)\n    if (!aresetn)\n      state <= S;\n    else\n      state <= next;\n\n  always_comb begin\n    case (state)\n      S: next = x ? S1 : S;\n      S1: next = x ? S1 : S10;\n      S10: next = x ? S : S1;\n      default: next = 'x;\n    endcase\n  end\n\n  always_comb begin\n    case (state)\n      S: z = 0;\n      S1: z = 0;\n      S10: z = x;\n      default: z = 'x;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input aresetn,\n  input x,\n  output reg z\n);\n\n  parameter S=0, S1=1, S10=2;\n  reg[1:0] state, next;\n\n  always@(posedge clk, negedge aresetn)\n    if (!aresetn)\n      state <= S;\n    else\n      state <= next;\n\n  always_comb begin\n    case (state)\n      S: next = x ? S1 : S;\n      S1: next = x ? S1 : S10;\n      S10: next = x ? S1 : S;\n      default: next = 'x;\n    endcase\n  end\n\n  always_comb begin\n    case (state)\n      S: z = 0;\n      S1: z = 0;\n      S10: z = x;\n      default: z = 'x;\n    endcase\n  end\n\nendmodule\n\n"
+}

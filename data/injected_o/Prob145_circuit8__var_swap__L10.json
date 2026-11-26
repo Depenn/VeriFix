@@ -1,0 +1,14 @@
+{
+  "problem": "Prob145_circuit8",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "`a` -> `clock` (baris 10)",
+  "mismatches": 133,
+  "samples": 240,
+  "reference": "Dataset\\patched\\Prob145_circuit8_ref.sv",
+  "testbench": "Dataset\\patched\\Prob145_circuit8_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n\n  always @(negedge clock)\n    q <= clock;\n\n  always @(*)\n    if (clock)\n      p = a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clock,\n  input a,\n  output reg p,\n  output reg q\n);\n\n  always @(negedge clock)\n    q <= a;\n\n  always @(*)\n    if (clock)\n      p = a;\n\nendmodule\n\n"
+}

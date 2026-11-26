@@ -1,0 +1,14 @@
+{
+  "problem": "Prob141_count_clock",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 32,
+  "detail": "`1` -> `2` (baris 32)",
+  "mismatches": 199307,
+  "samples": 200000,
+  "reference": "Dataset\\patched\\Prob141_count_clock_ref.sv",
+  "testbench": "Dataset\\patched\\Prob141_count_clock_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input ena,\n  output reg pm,\n  output reg [7:0] hh,\n  output reg [7:0] mm,\n  output reg [7:0] ss\n);\n\n  wire [6:0] enable = {\n    {hh[7:0],mm[7:0],ss[7:0]}==24'h115959,\n    {hh[3:0],mm[7:0],ss[7:0]}==20'h95959,\n    {mm[7:0],ss[7:0]}==16'h5959,\n    {mm[3:0],ss[7:0]}==12'h959,\n    ss[7:0]==8'h59,\n    ss[3:0] == 4'h9,\n    1'b1};\n\n  always @(posedge clk)\n    if (reset)\n      {pm,hh,mm,ss} <= 25'h0120000;\n    else if (ena) begin\n      if (enable[0] && ss[3:0] == 9) ss[3:0] <= 0;\n      else if (enable[0]) ss[3:0] <= ss[3:0] + 1;\n\n      if (enable[1] && ss[7:4] == 4'h5) ss[7:4] <= 0;\n      else if (enable[1]) ss[7:4] <= ss[7:4] + 1;\n\n      if (enable[2] && mm[3:0] == 9) mm[3:0] <= 0;\n      else if (enable[2]) mm[3:0] <= mm[3:0] + 2;\n\n      if (enable[3] && mm[7:4] == 4'h5) mm[7:4] <= 0;\n      else if (enable[3]) mm[7:4] <= mm[7:4] + 1;\n\n      if (enable[4] && hh[3:0] == 4'h9) hh[3:0] <= 0;\n      else if (enable[4]) hh[3:0] <= hh[3:0] + 1;\n\n      if (enable[4] && hh[7:0] == 8'h12) hh[7:0] <= 8'h1;\n      else if (enable[5]) hh[7:4] <= hh[7:4] + 1;\n\n      if (enable[6]) pm <= ~pm;\n    end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input ena,\n  output reg pm,\n  output reg [7:0] hh,\n  output reg [7:0] mm,\n  output reg [7:0] ss\n);\n\n  wire [6:0] enable = {\n    {hh[7:0],mm[7:0],ss[7:0]}==24'h115959,\n    {hh[3:0],mm[7:0],ss[7:0]}==20'h95959,\n    {mm[7:0],ss[7:0]}==16'h5959,\n    {mm[3:0],ss[7:0]}==12'h959,\n    ss[7:0]==8'h59,\n    ss[3:0] == 4'h9,\n    1'b1};\n\n  always @(posedge clk)\n    if (reset)\n      {pm,hh,mm,ss} <= 25'h0120000;\n    else if (ena) begin\n      if (enable[0] && ss[3:0] == 9) ss[3:0] <= 0;\n      else if (enable[0]) ss[3:0] <= ss[3:0] + 1;\n\n      if (enable[1] && ss[7:4] == 4'h5) ss[7:4] <= 0;\n      else if (enable[1]) ss[7:4] <= ss[7:4] + 1;\n\n      if (enable[2] && mm[3:0] == 9) mm[3:0] <= 0;\n      else if (enable[2]) mm[3:0] <= mm[3:0] + 1;\n\n      if (enable[3] && mm[7:4] == 4'h5) mm[7:4] <= 0;\n      else if (enable[3]) mm[7:4] <= mm[7:4] + 1;\n\n      if (enable[4] && hh[3:0] == 4'h9) hh[3:0] <= 0;\n      else if (enable[4]) hh[3:0] <= hh[3:0] + 1;\n\n      if (enable[4] && hh[7:0] == 8'h12) hh[7:0] <= 8'h1;\n      else if (enable[5]) hh[7:4] <= hh[7:4] + 1;\n\n      if (enable[6]) pm <= ~pm;\n    end\n\nendmodule\n\n"
+}

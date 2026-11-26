@@ -1,0 +1,14 @@
+{
+  "problem": "Prob034_dff8",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 9,
+  "detail": "`8'h0` -> `8'h1` (baris 9)",
+  "mismatches": 1,
+  "samples": 41,
+  "reference": "Dataset\\patched\\Prob034_dff8_ref.sv",
+  "testbench": "Dataset\\patched\\Prob034_dff8_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n\n  initial\n    q = 8'h1;\n\n  always @(posedge clk)\n    q <= d;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] d,\n  output reg [7:0] q\n);\n\n  initial\n    q = 8'h0;\n\n  always @(posedge clk)\n    q <= d;\n\nendmodule\n\n"
+}

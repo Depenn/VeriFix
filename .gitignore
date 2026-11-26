@@ -18,3 +18,7 @@ results/**/_validator/
 # Set penyetelan Agent A v3: dibangun ulang deterministik dari eval/a3_tune_x400_build.txt
 data/stitched/X400_tune/*/
 data/stitched/X400_heldout/*/
+
+# Tier F5: dibangun ulang deterministik; hash di manifest.json + eval/f6_benchmark_sha256.json
+data/stitched/X150_heldout/*/
+data/stitched/OX400/*/

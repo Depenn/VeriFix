@@ -1,0 +1,14 @@
+{
+  "problem": "Prob112_always_case2",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 19,
+  "detail": "`2'h1` -> `2'h2` (baris 19)",
+  "mismatches": 7,
+  "samples": 94,
+  "reference": "Dataset\\patched\\Prob112_always_case2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob112_always_case2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [3:0] in,\n  output reg [1:0] pos\n);\n\n  always @(*) begin\n    case (in)\n      4'h0: pos = 2'h0;\n      4'h1: pos = 2'h0;\n      4'h2: pos = 2'h1;\n      4'h3: pos = 2'h0;\n      4'h4: pos = 2'h2;\n      4'h5: pos = 2'h0;\n      4'h6: pos = 2'h1;\n      4'h7: pos = 2'h0;\n      4'h8: pos = 2'h3;\n      4'h9: pos = 2'h0;\n      4'ha: pos = 2'h2;\n      4'hb: pos = 2'h0;\n      4'hc: pos = 2'h2;\n      4'hd: pos = 2'h0;\n      4'he: pos = 2'h1;\n      4'hf: pos = 2'h0;\n      default: pos = 2'b0;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [3:0] in,\n  output reg [1:0] pos\n);\n\n  always @(*) begin\n    case (in)\n      4'h0: pos = 2'h0;\n      4'h1: pos = 2'h0;\n      4'h2: pos = 2'h1;\n      4'h3: pos = 2'h0;\n      4'h4: pos = 2'h2;\n      4'h5: pos = 2'h0;\n      4'h6: pos = 2'h1;\n      4'h7: pos = 2'h0;\n      4'h8: pos = 2'h3;\n      4'h9: pos = 2'h0;\n      4'ha: pos = 2'h1;\n      4'hb: pos = 2'h0;\n      4'hc: pos = 2'h2;\n      4'hd: pos = 2'h0;\n      4'he: pos = 2'h1;\n      4'hf: pos = 2'h0;\n      default: pos = 2'b0;\n    endcase\n  end\n\nendmodule\n\n"
+}

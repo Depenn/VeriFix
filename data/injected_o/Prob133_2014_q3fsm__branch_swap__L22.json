@@ -1,0 +1,14 @@
+{
+  "problem": "Prob133_2014_q3fsm",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 22,
+  "detail": "cabang ternary tertukar: `S11` <-> `S10` (baris 22)",
+  "mismatches": 104,
+  "samples": 1414,
+  "reference": "Dataset\\patched\\Prob133_2014_q3fsm_ref.sv",
+  "testbench": "Dataset\\patched\\Prob133_2014_q3fsm_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input s,\n  input w,\n  output reg z\n);\n\n  parameter A=0, B=1, C=2, S10=3, S11=4, S20=5, S21=6, S22=7;\n  reg [2:0] state, next;\n\n  always @(posedge clk) begin\n    if (reset) state <= A;\n    else state <= next;\n  end\n\n  always_comb begin\n    case (state)\n      A: next = s ? B : A;\n      B: next = w ? S11 : S10;\n      C: next = w ? S10 : S11;\n      S10: next = w ? S21 : S20;\n      S11: next = w ? S22 : S21;\n      S20: next = B;\n      S21: next = w ? C : B;\n      S22: next = w ? B : C;\n      default: next = 'x;\n    endcase\n  end\n\n  assign z = (state == C);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input s,\n  input w,\n  output reg z\n);\n\n  parameter A=0, B=1, C=2, S10=3, S11=4, S20=5, S21=6, S22=7;\n  reg [2:0] state, next;\n\n  always @(posedge clk) begin\n    if (reset) state <= A;\n    else state <= next;\n  end\n\n  always_comb begin\n    case (state)\n      A: next = s ? B : A;\n      B: next = w ? S11 : S10;\n      C: next = w ? S11 : S10;\n      S10: next = w ? S21 : S20;\n      S11: next = w ? S22 : S21;\n      S20: next = B;\n      S21: next = w ? C : B;\n      S22: next = w ? B : C;\n      default: next = 'x;\n    endcase\n  end\n\n  assign z = (state == C);\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob151_review2015_fsm",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 23,
+  "detail": "cabang ternary tertukar: `S11` <-> `S110` (baris 23)",
+  "mismatches": 1676,
+  "samples": 5069,
+  "reference": "Dataset\\patched\\Prob151_review2015_fsm_ref.sv",
+  "testbench": "Dataset\\patched\\Prob151_review2015_fsm_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input data,\n  output reg shift_ena,\n  output reg counting,\n  input done_counting,\n  output reg done,\n  input ack\n);\n\n  typedef enum logic[3:0] {\n    S, S1, S11, S110, B0, B1, B2, B3, Count, Wait\n  } States;\n\n  States state, next;\n\n  always_comb begin\n    case (state)\n      S: next = States'(data ? S1: S);\n      S1: next = States'(data ? S11: S);\n      S11: next = States'(data ? S110 : S11);\n      S110: next = States'(data ? B0 : S);\n      B0: next = B1;\n      B1: next = B2;\n      B2: next = B3;\n      B3: next = Count;\n      Count: next = States'(done_counting ? Wait : Count);\n      Wait: next = States'(ack ? S : Wait);\n      default: next = States'(4'bx);\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= S;\n    else state <= next;\n  end\n\n  always_comb begin\n    shift_ena = 0; counting = 0; done = 0;\n    if (state == B0 || state == B1 || state == B2 || state == B3)\n      shift_ena = 1;\n    if (state == Count)\n      counting = 1;\n    if (state == Wait)\n      done = 1;\n\n    if (|state === 1'bx) begin\n      {shift_ena, counting, done} = 'x;\n    end\n\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input data,\n  output reg shift_ena,\n  output reg counting,\n  input done_counting,\n  output reg done,\n  input ack\n);\n\n  typedef enum logic[3:0] {\n    S, S1, S11, S110, B0, B1, B2, B3, Count, Wait\n  } States;\n\n  States state, next;\n\n  always_comb begin\n    case (state)\n      S: next = States'(data ? S1: S);\n      S1: next = States'(data ? S11: S);\n      S11: next = States'(data ? S11 : S110);\n      S110: next = States'(data ? B0 : S);\n      B0: next = B1;\n      B1: next = B2;\n      B2: next = B3;\n      B3: next = Count;\n      Count: next = States'(done_counting ? Wait : Count);\n      Wait: next = States'(ack ? S : Wait);\n      default: next = States'(4'bx);\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= S;\n    else state <= next;\n  end\n\n  always_comb begin\n    shift_ena = 0; counting = 0; done = 0;\n    if (state == B0 || state == B1 || state == B2 || state == B3)\n      shift_ena = 1;\n    if (state == Count)\n      counting = 1;\n    if (state == Wait)\n      done = 1;\n\n    if (|state === 1'bx) begin\n      {shift_ena, counting, done} = 'x;\n    end\n\n  end\n\nendmodule\n\n"
+}

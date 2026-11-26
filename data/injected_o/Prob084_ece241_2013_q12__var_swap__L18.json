@@ -1,0 +1,14 @@
+{
+  "problem": "Prob084_ece241_2013_q12",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 18,
+  "detail": "`A` -> `B` (baris 18)",
+  "mismatches": 130,
+  "samples": 530,
+  "reference": "Dataset\\patched\\Prob084_ece241_2013_q12_ref.sv",
+  "testbench": "Dataset\\patched\\Prob084_ece241_2013_q12_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n\n  reg [7:0] q;\n  always @(posedge clk) begin\n    if (enable)\n      q <= {q[6:0], S};\n  end\n\n  assign Z = q[ {B, B, C} ];\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input enable,\n  input S,\n  input A,\n  input B,\n  input C,\n  output reg Z\n);\n\n  reg [7:0] q;\n  always @(posedge clk) begin\n    if (enable)\n      q <= {q[6:0], S};\n  end\n\n  assign Z = q[ {A, B, C} ];\n\nendmodule\n\n"
+}

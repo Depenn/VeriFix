@@ -1,0 +1,14 @@
+{
+  "problem": "Prob072_thermostat",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "cabang ternary tertukar: `too_cold` <-> `too_hot` (baris 12)",
+  "mismatches": 69,
+  "samples": 248,
+  "reference": "Dataset\\patched\\Prob072_thermostat_ref.sv",
+  "testbench": "Dataset\\patched\\Prob072_thermostat_test.sv",
+  "buggy": "\nmodule TopModule (\n  input mode,\n  input too_cold,\n  input too_hot,\n  input fan_on,\n  output heater,\n  output aircon,\n  output fan\n);\n\n  assign fan = (mode ? too_hot : too_cold) | fan_on;\n  assign heater = (mode & too_cold);\n  assign aircon = (~mode & too_hot);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input mode,\n  input too_cold,\n  input too_hot,\n  input fan_on,\n  output heater,\n  output aircon,\n  output fan\n);\n\n  assign fan = (mode ? too_cold : too_hot) | fan_on;\n  assign heater = (mode & too_cold);\n  assign aircon = (~mode & too_hot);\n\nendmodule\n\n"
+}

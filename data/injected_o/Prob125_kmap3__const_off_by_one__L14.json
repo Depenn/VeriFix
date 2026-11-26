@@ -1,0 +1,14 @@
+{
+  "problem": "Prob125_kmap3",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 14,
+  "detail": "`1` -> `2` (baris 14)",
+  "mismatches": 14,
+  "samples": 232,
+  "reference": "Dataset\\patched\\Prob125_kmap3_ref.sv",
+  "testbench": "Dataset\\patched\\Prob125_kmap3_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n\n  always @(*) begin\n    case({a,b,c,d})\n      4'h0: out = 0;\n      4'h1: out = 0;\n      4'h3: out = 2;\n      4'h2: out = 1;\n      4'h4: out = 1'bx;\n      4'h5: out = 0;\n      4'h7: out = 0;\n      4'h6: out = 0;\n      4'hc: out = 1;\n      4'hd: out = 1'bx;\n      4'hf: out = 1;\n      4'he: out = 1;\n      4'h8: out = 1;\n      4'h9: out = 1'bx;\n      4'hb: out = 1;\n      4'ha: out = 1;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  output reg out\n);\n\n  always @(*) begin\n    case({a,b,c,d})\n      4'h0: out = 0;\n      4'h1: out = 0;\n      4'h3: out = 1;\n      4'h2: out = 1;\n      4'h4: out = 1'bx;\n      4'h5: out = 0;\n      4'h7: out = 0;\n      4'h6: out = 0;\n      4'hc: out = 1;\n      4'hd: out = 1'bx;\n      4'hf: out = 1;\n      4'he: out = 1;\n      4'h8: out = 1;\n      4'h9: out = 1'bx;\n      4'hb: out = 1;\n      4'ha: out = 1;\n    endcase\n  end\n\nendmodule\n\n"
+}

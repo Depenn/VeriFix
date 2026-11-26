@@ -65,8 +65,9 @@ def judge_row(out: Path, row: dict) -> dict:
     if row["passed"] != "True" or not best.exists():
         return {}
     cand = best.read_text(encoding="utf-8")
-    if tier == "S":
-        prob = json.loads((ROOT / "data" / "injected" / f"{pair}.json").read_text(encoding="utf-8"))["problem"]
+    if tier in ("S", "OS"):
+        injected = ROOT / "data" / ("injected_o" if tier == "OS" else "injected")
+        prob = json.loads((injected / f"{pair}.json").read_text(encoding="utf-8"))["problem"]
         ref = (ROOT / "Dataset" / "patched" / f"{prob}_ref.sv").read_text(encoding="utf-8")
         ports = None
     else:

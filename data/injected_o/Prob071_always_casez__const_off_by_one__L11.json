@@ -1,0 +1,14 @@
+{
+  "problem": "Prob071_always_casez",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`3'h1` -> `3'h2` (baris 11)",
+  "mismatches": 85,
+  "samples": 346,
+  "reference": "Dataset\\patched\\Prob071_always_casez_ref.sv",
+  "testbench": "Dataset\\patched\\Prob071_always_casez_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] in,\n  output reg [2:0] pos\n);\n\n  always @(*) begin\n    casez (in)\n      default : pos = 2'h0;\n      8'bzzzzzzz1: pos = 3'h0;\n      8'bzzzzzz1z: pos = 3'h2;\n      8'bzzzzz1zz: pos = 3'h2;\n      8'bzzzz1zzz: pos = 3'h3;\n      8'bzzz1zzzz: pos = 3'h4;\n      8'bzz1zzzzz: pos = 3'h5;\n      8'bz1zzzzzz: pos = 3'h6;\n      8'b1zzzzzzz: pos = 3'h7;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] in,\n  output reg [2:0] pos\n);\n\n  always @(*) begin\n    casez (in)\n      default : pos = 2'h0;\n      8'bzzzzzzz1: pos = 3'h0;\n      8'bzzzzzz1z: pos = 3'h1;\n      8'bzzzzz1zz: pos = 3'h2;\n      8'bzzzz1zzz: pos = 3'h3;\n      8'bzzz1zzzz: pos = 3'h4;\n      8'bzz1zzzzz: pos = 3'h5;\n      8'bz1zzzzzz: pos = 3'h6;\n      8'b1zzzzzzz: pos = 3'h7;\n    endcase\n  end\n\nendmodule\n\n"
+}

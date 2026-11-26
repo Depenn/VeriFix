@@ -1,0 +1,14 @@
+{
+  "problem": "Prob149_ece241_2013_q4",
+  "operator": "state_target_swap",
+  "description": "tujuan transisi FSM diganti state lain",
+  "tier": "O",
+  "bug_line": 22,
+  "detail": "tujuan state `B1` -> `B2` (baris 22)",
+  "mismatches": 284,
+  "samples": 2040,
+  "reference": "Dataset\\patched\\Prob149_ece241_2013_q4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob149_ece241_2013_q4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input [2:0] s,\n  output reg fr2,\n  output reg fr1,\n  output reg fr0,\n  output reg dfr\n);\n\n  parameter A2=0, B1=1, B2=2, C1=3, C2=4, D1=5;\n  reg [2:0] state, next;\n\n  always @(posedge clk) begin\n    if (reset) state <= A2;\n    else state <= next;\n  end\n\n  always@(*) begin\n    case (state)\n      A2: next = s[0] ? B2 : A2;\n      B1: next = s[1] ? C1 : (s[0] ? B1 : A2);\n      B2: next = s[1] ? C1 : (s[0] ? B2 : A2);\n      C1: next = s[2] ? D1 : (s[1] ? C1 : B2);\n      C2: next = s[2] ? D1 : (s[1] ? C2 : B2);\n      D1: next = s[2] ? D1 : C2;\n      default: next = 'x;\n    endcase\n  end\n  reg [3:0] fr;\n  assign {fr2, fr1, fr0, dfr} = fr;\n  always_comb begin\n    case (state)\n      A2: fr = 4'b1111;\n      B1: fr = 4'b0110;\n      B2: fr = 4'b0111;\n      C1: fr = 4'b0010;\n      C2: fr = 4'b0011;\n      D1: fr = 4'b0000;\n      default: fr = 'x;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input [2:0] s,\n  output reg fr2,\n  output reg fr1,\n  output reg fr0,\n  output reg dfr\n);\n\n  parameter A2=0, B1=1, B2=2, C1=3, C2=4, D1=5;\n  reg [2:0] state, next;\n\n  always @(posedge clk) begin\n    if (reset) state <= A2;\n    else state <= next;\n  end\n\n  always@(*) begin\n    case (state)\n      A2: next = s[0] ? B1 : A2;\n      B1: next = s[1] ? C1 : (s[0] ? B1 : A2);\n      B2: next = s[1] ? C1 : (s[0] ? B2 : A2);\n      C1: next = s[2] ? D1 : (s[1] ? C1 : B2);\n      C2: next = s[2] ? D1 : (s[1] ? C2 : B2);\n      D1: next = s[2] ? D1 : C2;\n      default: next = 'x;\n    endcase\n  end\n  reg [3:0] fr;\n  assign {fr2, fr1, fr0, dfr} = fr;\n  always_comb begin\n    case (state)\n      A2: fr = 4'b1111;\n      B1: fr = 4'b0110;\n      B2: fr = 4'b0111;\n      C1: fr = 4'b0010;\n      C2: fr = 4'b0011;\n      D1: fr = 4'b0000;\n      default: fr = 'x;\n    endcase\n  end\n\nendmodule\n\n"
+}

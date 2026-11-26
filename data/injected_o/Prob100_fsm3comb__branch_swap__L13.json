@@ -1,0 +1,14 @@
+{
+  "problem": "Prob100_fsm3comb",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 13,
+  "detail": "cabang ternary tertukar: `B` <-> `A` (baris 13)",
+  "mismatches": 22,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob100_fsm3comb_ref.sv",
+  "testbench": "Dataset\\patched\\Prob100_fsm3comb_test.sv",
+  "buggy": "\nmodule TopModule (\n  input in,\n  input [1:0] state,\n  output reg [1:0] next_state,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n\n  always_comb begin\n    case (state)\n      A: next_state = in ? A : B;\n      B: next_state = in ? B : C;\n      C: next_state = in ? D : A;\n      D: next_state = in ? B : C;\n    endcase\n  end\n\n  assign out = (state==D);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input in,\n  input [1:0] state,\n  output reg [1:0] next_state,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n\n  always_comb begin\n    case (state)\n      A: next_state = in ? B : A;\n      B: next_state = in ? B : C;\n      C: next_state = in ? D : A;\n      D: next_state = in ? B : C;\n    endcase\n  end\n\n  assign out = (state==D);\n\nendmodule\n\n"
+}

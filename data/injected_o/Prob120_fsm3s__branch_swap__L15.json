@@ -1,0 +1,14 @@
+{
+  "problem": "Prob120_fsm3s",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 15,
+  "detail": "cabang ternary tertukar: `B` <-> `A` (baris 15)",
+  "mismatches": 12,
+  "samples": 230,
+  "reference": "Dataset\\patched\\Prob120_fsm3s_ref.sv",
+  "testbench": "Dataset\\patched\\Prob120_fsm3s_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : C;\n      C: next = in ? D : A;\n      D: next = in ? B : C;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= A;\n      else state <= next;\n  end\n\n  assign out = (state==D);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  input reset,\n  output out\n);\n\n  parameter A=0, B=1, C=2, D=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  always_comb begin\n    case (state)\n      A: next = in ? B : A;\n      B: next = in ? B : C;\n      C: next = in ? D : A;\n      D: next = in ? B : C;\n    endcase\n  end\n\n  always @(posedge clk) begin\n    if (reset) state <= A;\n      else state <= next;\n  end\n\n  assign out = (state==D);\n\nendmodule\n\n"
+}

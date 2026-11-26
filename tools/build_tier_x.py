@@ -43,6 +43,7 @@ from tools.stitch import _INTRO, StitchError, build_spec, parse_module, stitch  
 DEV_MAX = 127  # Prob001-127 = split dev (FACTS §5)
 CHECK_SEEDS = (1001, 1002, 1003)
 TB_SEED = 42  # seed testbench umpan balik; hakim akhir (F2) memakai seed lain
+INJECTED = ROOT / "data" / "injected"  # Tier O: --injected data/injected_o
 
 
 def module_lines(m) -> int:
@@ -96,7 +97,7 @@ def simulate(v: Validator, work: Path, dut_text: str, ref_text: str, tb_text: st
 
 
 def build_one(pair: str, target_lines: int, seed: int, out_root: Path, work: Path, v: Validator) -> dict:
-    d = json.loads((ROOT / "data" / "injected" / f"{pair}.json").read_text(encoding="utf-8"))
+    d = json.loads((INJECTED / f"{pair}.json").read_text(encoding="utf-8"))
     prob = d["problem"]
     rec = {"pair": pair, "problem": prob, "operator": d["operator"], "ok": False}
     if not _INTRO.search(load_spec(prob)):
@@ -178,7 +179,10 @@ def main() -> None:
     ap.add_argument("--pairs-file", required=True)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="")
+    ap.add_argument("--injected", default="data/injected", help="folder pasangan S (Tier O: data/injected_o)")
     args = ap.parse_args()
+    global INJECTED
+    INJECTED = ROOT / args.injected
     out_root = Path(args.out) if args.out else ROOT / "data" / "stitched" / f"X{args.lines}"
     out_root.mkdir(parents=True, exist_ok=True)
     work = ROOT / "work" / "stitch"
@@ -193,7 +197,7 @@ def main() -> None:
             rec = {"pair": p, "ok": False, "reason": f"error: {type(e).__name__}: {e}"[:200]}
         recs.append(rec)
         print(f"{p}: {'OK' if rec['ok'] else 'DROP ' + rec.get('reason', '')} lines={rec.get('code_lines')} chains={rec.get('chains')} fail_out={rec.get('failing_outputs')}", flush=True)
-    manifest = {"lines": args.lines, "seed": args.seed, "tb_seed": TB_SEED, "pairs": recs,
+    manifest = {"lines": args.lines, "seed": args.seed, "tb_seed": TB_SEED, "injected": args.injected, "pairs": recs,
                 "kept": sum(r["ok"] for r in recs), "dropped": sum(not r["ok"] for r in recs)}
     (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     print(f"\nkept {manifest['kept']}/{len(recs)} -> {out_root / 'manifest.json'}")

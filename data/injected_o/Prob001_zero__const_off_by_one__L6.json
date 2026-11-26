@@ -1,0 +1,14 @@
+{
+  "problem": "Prob001_zero",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 6,
+  "detail": "`1'b0` -> `1'b1` (baris 6)",
+  "mismatches": 20,
+  "samples": 20,
+  "reference": "Dataset\\patched\\Prob001_zero_ref.sv",
+  "testbench": "Dataset\\patched\\Prob001_zero_test.sv",
+  "buggy": "\nmodule TopModule (\n  output zero\n);\n\n  assign zero = 1'b1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  output zero\n);\n\n  assign zero = 1'b0;\n\nendmodule\n\n"
+}

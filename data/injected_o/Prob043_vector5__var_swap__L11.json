@@ -1,0 +1,14 @@
+{
+  "problem": "Prob043_vector5",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`a` -> `b` (baris 11)",
+  "mismatches": 55,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob043_vector5_ref.sv",
+  "testbench": "Dataset\\patched\\Prob043_vector5_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  input e,\n  output [24:0] out\n);\n\n  assign out = ~{ {5{b}}, {5{b}}, {5{c}}, {5{d}}, {5{e}} } ^ {5{a,b,c,d,e}};\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  input d,\n  input e,\n  output [24:0] out\n);\n\n  assign out = ~{ {5{a}}, {5{b}}, {5{c}}, {5{d}}, {5{e}} } ^ {5{a,b,c,d,e}};\n\nendmodule\n\n"
+}

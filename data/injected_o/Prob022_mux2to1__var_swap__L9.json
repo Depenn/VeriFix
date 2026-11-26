@@ -1,0 +1,14 @@
+{
+  "problem": "Prob022_mux2to1",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 9,
+  "detail": "`sel` -> `a` (baris 9)",
+  "mismatches": 25,
+  "samples": 122,
+  "reference": "Dataset\\patched\\Prob022_mux2to1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob022_mux2to1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel,\n  output out\n);\n\n  assign out = a ? b : a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel,\n  output out\n);\n\n  assign out = sel ? b : a;\n\nendmodule\n\n"
+}

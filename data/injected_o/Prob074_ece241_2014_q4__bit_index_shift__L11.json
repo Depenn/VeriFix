@@ -1,0 +1,14 @@
+{
+  "problem": "Prob074_ece241_2014_q4",
+  "operator": "bit_index_shift",
+  "description": "indeks bit konstan bergeser satu",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`s[2]` -> `s[1]` (baris 11)",
+  "mismatches": 14,
+  "samples": 118,
+  "reference": "Dataset\\patched\\Prob074_ece241_2014_q4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob074_ece241_2014_q4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input x,\n  output z\n);\n\n  reg [2:0] s = 0;\n\n  always @(posedge clk) begin\n    s <= { s[1] ^ x, ~s[1] & x, ~s[0] | x };\n  end\n\n  assign z = ~|s;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input x,\n  output z\n);\n\n  reg [2:0] s = 0;\n\n  always @(posedge clk) begin\n    s <= { s[2] ^ x, ~s[1] & x, ~s[0] | x };\n  end\n\n  assign z = ~|s;\n\nendmodule\n\n"
+}

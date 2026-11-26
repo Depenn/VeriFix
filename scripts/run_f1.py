@@ -56,8 +56,11 @@ def check_digest(expected: str) -> str:
 
 
 def load_case(tier: str, pair: str) -> dict:
-    d = json.loads((ROOT / "data" / "injected" / f"{pair}.json").read_text(encoding="utf-8"))
-    if tier == "S":
+    """Tier: `S`, `X400`, `X400_tune`, `X150_heldout`, `X400_heldout` (pasangan lama) atau
+    `OS`, `OX400` (Tier O, pasangan dari `data/injected_o`, F5)."""
+    injected = ROOT / "data" / ("injected_o" if tier.startswith("O") else "injected")
+    d = json.loads((injected / f"{pair}.json").read_text(encoding="utf-8"))
+    if tier in ("S", "OS"):
         m = parse_module(d["buggy"])
         c = next(c for c in m.chunks if c.first <= d["bug_line"] <= c.last)
         return {

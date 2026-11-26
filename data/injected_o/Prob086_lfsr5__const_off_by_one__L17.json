@@ -1,0 +1,14 @@
+{
+  "problem": "Prob086_lfsr5",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 17,
+  "detail": "`5'h1` -> `5'h2` (baris 17)",
+  "mismatches": 4442,
+  "samples": 4443,
+  "reference": "Dataset\\patched\\Prob086_lfsr5_ref.sv",
+  "testbench": "Dataset\\patched\\Prob086_lfsr5_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n\n  logic [4:0] q_next;\n  always @(q) begin\n    q_next = q[4:1];\n    q_next[4] = q[0];\n    q_next[2] ^= q[0];\n  end\n\n  always @(posedge clk) begin\n    if (reset)\n      q <= 5'h2;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [4:0] q\n);\n\n  logic [4:0] q_next;\n  always @(q) begin\n    q_next = q[4:1];\n    q_next[4] = q[0];\n    q_next[2] ^= q[0];\n  end\n\n  always @(posedge clk) begin\n    if (reset)\n      q <= 5'h1;\n    else\n      q <= q_next;\n  end\n\nendmodule\n\n"
+}

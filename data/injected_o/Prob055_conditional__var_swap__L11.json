@@ -1,0 +1,14 @@
+{
+  "problem": "Prob055_conditional",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`a` -> `b` (baris 11)",
+  "mismatches": 36,
+  "samples": 112,
+  "reference": "Dataset\\patched\\Prob055_conditional_ref.sv",
+  "testbench": "Dataset\\patched\\Prob055_conditional_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  input [7:0] c,\n  input [7:0] d,\n  output reg [7:0] min\n);\n\n  always_comb begin\n    min = b;\n    if (min > b) min = b;\n    if (min > c) min = c;\n    if (min > d) min = d;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  input [7:0] c,\n  input [7:0] d,\n  output reg [7:0] min\n);\n\n  always_comb begin\n    min = a;\n    if (min > b) min = b;\n    if (min > c) min = c;\n    if (min > d) min = d;\n  end\n\nendmodule\n\n"
+}

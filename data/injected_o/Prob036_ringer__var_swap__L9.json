@@ -1,0 +1,14 @@
+{
+  "problem": "Prob036_ringer",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 9,
+  "detail": "`ring` -> `motor` (baris 9)",
+  "mismatches": 4,
+  "samples": 19,
+  "reference": "Dataset\\patched\\Prob036_ringer_ref.sv",
+  "testbench": "Dataset\\patched\\Prob036_ringer_test.sv",
+  "buggy": "\nmodule TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n\n  assign ringer = motor & ~vibrate_mode;\n  assign motor = ring & vibrate_mode;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input ring,\n  input vibrate_mode,\n  output ringer,\n  output motor\n);\n\n  assign ringer = ring & ~vibrate_mode;\n  assign motor = ring & vibrate_mode;\n\nendmodule\n\n"
+}

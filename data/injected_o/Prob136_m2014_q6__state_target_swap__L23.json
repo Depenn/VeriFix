@@ -1,0 +1,14 @@
+{
+  "problem": "Prob136_m2014_q6",
+  "operator": "state_target_swap",
+  "description": "tujuan transisi FSM diganti state lain",
+  "tier": "O",
+  "bug_line": 23,
+  "detail": "tujuan state `A` -> `B` (baris 23)",
+  "mismatches": 14,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob136_m2014_q6_ref.sv",
+  "testbench": "Dataset\\patched\\Prob136_m2014_q6_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n\n  parameter A=0, B=1, C=2, D=3, E=4, F=5;\n  reg [2:0] state, next;\n\n  always @(posedge clk)\n    if (reset)\n      state <= A;\n    else\n      state <= next;\n\n  always_comb begin\n    case(state)\n      A: next = w ? A : B;\n      B: next = w ? D : C;\n      C: next = w ? D : E;\n      D: next = w ? B : F;\n      E: next = w ? D : E;\n      F: next = w ? D : C;\n      default: next = 'x;\n    endcase\n  end\n\n  assign z = (state == E || state == F);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  input w,\n  output z\n);\n\n  parameter A=0, B=1, C=2, D=3, E=4, F=5;\n  reg [2:0] state, next;\n\n  always @(posedge clk)\n    if (reset)\n      state <= A;\n    else\n      state <= next;\n\n  always_comb begin\n    case(state)\n      A: next = w ? A : B;\n      B: next = w ? D : C;\n      C: next = w ? D : E;\n      D: next = w ? A : F;\n      E: next = w ? D : E;\n      F: next = w ? D : C;\n      default: next = 'x;\n    endcase\n  end\n\n  assign z = (state == E || state == F);\n\nendmodule\n\n"
+}

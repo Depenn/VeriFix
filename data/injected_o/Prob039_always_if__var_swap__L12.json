@@ -1,0 +1,14 @@
+{
+  "problem": "Prob039_always_if",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "`sel_b1` -> `a` (baris 12)",
+  "mismatches": 12,
+  "samples": 114,
+  "reference": "Dataset\\patched\\Prob039_always_if_ref.sv",
+  "testbench": "Dataset\\patched\\Prob039_always_if_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n\n  assign out_assign = (sel_b1 & sel_b2) ? b : a;\n  always @(*) out_always = (a & sel_b2) ? b : a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input sel_b1,\n  input sel_b2,\n  output out_assign,\n  output reg out_always\n);\n\n  assign out_assign = (sel_b1 & sel_b2) ? b : a;\n  always @(*) out_always = (sel_b1 & sel_b2) ? b : a;\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob062_bugs_mux2",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "cabang ternary tertukar: `a` <-> `b` (baris 10)",
+  "mismatches": 111,
+  "samples": 114,
+  "reference": "Dataset\\patched\\Prob062_bugs_mux2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob062_bugs_mux2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n\n  // assign out = (~sel & a) | (sel & b);\n  assign out = sel ? b : a;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input sel,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out\n);\n\n  // assign out = (~sel & a) | (sel & b);\n  assign out = sel ? a : b;\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob067_countslow",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 13,
+  "detail": "`9` -> `10` (baris 13)",
+  "mismatches": 148,
+  "samples": 499,
+  "reference": "Dataset\\patched\\Prob067_countslow_ref.sv",
+  "testbench": "Dataset\\patched\\Prob067_countslow_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input slowena,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset)\n      q <= 0;\n    else if (slowena) begin\n      if (q == 10)\n        q <= 0;\n      else\n        q <= q+1;\n    end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input slowena,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset)\n      q <= 0;\n    else if (slowena) begin\n      if (q == 9)\n        q <= 0;\n      else\n        q <= q+1;\n    end\n\nendmodule\n\n"
+}

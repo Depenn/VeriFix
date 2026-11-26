@@ -1,0 +1,32 @@
+# F6 Tier O: 30 pasangan (OS, OX400), seed 5151, 5/operator, maks 2/soal
+# per operator: {"var_swap": 5, "const_off_by_one": 5, "branch_swap": 5, "reset_value": 5, "bit_index_shift": 5, "state_target_swap": 5}
+Prob150_review2015_fsmonehot__var_swap__L23  # var_swap
+Prob099_m2014_q6c__var_swap__L10  # var_swap
+Prob070_ece241_2013_q2__var_swap__L13  # var_swap
+Prob093_ece241_2014_q3__var_swap__L10  # var_swap
+Prob136_m2014_q6__var_swap__L22  # var_swap
+Prob041_dff8r__const_off_by_one__L11  # const_off_by_one
+Prob113_2012_q1g__const_off_by_one__L23  # const_off_by_one
+Prob134_2014_q3c__const_off_by_one__L18  # const_off_by_one
+Prob125_kmap3__const_off_by_one__L19  # const_off_by_one
+Prob117_circuit9__const_off_by_one__L10  # const_off_by_one
+Prob128_fsm_ps2__branch_swap__L20  # branch_swap
+Prob096_review2015_fsmseq__branch_swap__L15  # branch_swap
+Prob146_fsm_serialdata__branch_swap__L28  # branch_swap
+Prob137_fsm_serial__branch_swap__L15  # branch_swap
+Prob156_review2015_fancytimer__branch_swap__L26  # branch_swap
+Prob119_fsm3__reset_value__L23  # reset_value
+Prob141_count_clock__reset_value__L23  # reset_value
+Prob086_lfsr5__reset_value__L17  # reset_value
+Prob041_dff8r__reset_value__L11  # reset_value
+Prob152_lemmings3__reset_value__L38  # reset_value
+Prob141_count_clock__bit_index_shift__L29  # bit_index_shift
+Prob082_lfsr32__bit_index_shift__L14  # bit_index_shift
+Prob082_lfsr32__bit_index_shift__L11  # bit_index_shift
+Prob148_2013_q2afsm__bit_index_shift__L23  # bit_index_shift
+Prob091_2012_q2b__bit_index_shift__L10  # bit_index_shift
+Prob129_ece241_2013_q8__state_target_swap__L20  # state_target_swap
+Prob152_lemmings3__state_target_swap__L32  # state_target_swap
+Prob110_fsm2__state_target_swap__L16  # state_target_swap
+Prob137_fsm_serial__state_target_swap__L16  # state_target_swap
+Prob088_ece241_2014_q5b__state_target_swap__L16  # state_target_swap

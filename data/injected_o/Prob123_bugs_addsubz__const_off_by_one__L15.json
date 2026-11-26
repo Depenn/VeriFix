@@ -1,0 +1,14 @@
+{
+  "problem": "Prob123_bugs_addsubz",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 15,
+  "detail": "`0` -> `1` (baris 15)",
+  "mismatches": 5,
+  "samples": 118,
+  "reference": "Dataset\\patched\\Prob123_bugs_addsubz_ref.sv",
+  "testbench": "Dataset\\patched\\Prob123_bugs_addsubz_test.sv",
+  "buggy": "\nmodule TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n\n  always @(*) begin\n    case (do_sub)\n      0: out = a + b;\n      1: out = a - b;\n    endcase\n    result_is_zero = (out == 1);\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input do_sub,\n  input [7:0] a,\n  input [7:0] b,\n  output reg [7:0] out,\n  output reg result_is_zero\n);\n\n  always @(*) begin\n    case (do_sub)\n      0: out = a + b;\n      1: out = a - b;\n    endcase\n    result_is_zero = (out == 0);\n  end\n\nendmodule\n\n"
+}

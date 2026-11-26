@@ -1,0 +1,14 @@
+{
+  "problem": "Prob142_lemmings2",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 21,
+  "detail": "cabang ternary tertukar: `WL` <-> `FALLL` (baris 21)",
+  "mismatches": 131,
+  "samples": 441,
+  "reference": "Dataset\\patched\\Prob142_lemmings2_ref.sv",
+  "testbench": "Dataset\\patched\\Prob142_lemmings2_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  output walk_left,\n  output walk_right,\n  output aaah\n);\n\n  parameter WL=0, WR=1, FALLL=2, FALLR=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  always_comb begin\n    case (state)\n      WL: next = ground ? (bump_left ? WR : WL) : FALLL;\n      WR: next = ground ? (bump_right ? WL: WR) : FALLR;\n      FALLL: next = ground ? FALLL : WL;\n      FALLR: next = ground ? WR : FALLR;\n    endcase\n  end\n\n  always @(posedge clk, posedge areset) begin\n    if (areset) state <= WL;\n      else state <= next;\n  end\n\n  assign walk_left = (state==WL);\n  assign walk_right = (state==WR);\n  assign aaah = (state == FALLL) || (state == FALLR);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input bump_left,\n  input bump_right,\n  input ground,\n  output walk_left,\n  output walk_right,\n  output aaah\n);\n\n  parameter WL=0, WR=1, FALLL=2, FALLR=3;\n  reg [1:0] state;\n  reg [1:0] next;\n\n  always_comb begin\n    case (state)\n      WL: next = ground ? (bump_left ? WR : WL) : FALLL;\n      WR: next = ground ? (bump_right ? WL: WR) : FALLR;\n      FALLL: next = ground ? WL : FALLL;\n      FALLR: next = ground ? WR : FALLR;\n    endcase\n  end\n\n  always @(posedge clk, posedge areset) begin\n    if (areset) state <= WL;\n      else state <= next;\n  end\n\n  assign walk_left = (state==WL);\n  assign walk_right = (state==WR);\n  assign aaah = (state == FALLL) || (state == FALLR);\n\nendmodule\n\n"
+}

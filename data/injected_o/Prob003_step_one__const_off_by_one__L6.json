@@ -1,0 +1,14 @@
+{
+  "problem": "Prob003_step_one",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 6,
+  "detail": "`1'b1` -> `1'b0` (baris 6)",
+  "mismatches": 20,
+  "samples": 20,
+  "reference": "Dataset\\patched\\Prob003_step_one_ref.sv",
+  "testbench": "Dataset\\patched\\Prob003_step_one_test.sv",
+  "buggy": "\nmodule TopModule (\n  output one\n);\n\n  assign one = 1'b0;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  output one\n);\n\n  assign one = 1'b1;\n\nendmodule\n\n"
+}

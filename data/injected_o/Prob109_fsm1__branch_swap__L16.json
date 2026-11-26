@@ -1,0 +1,14 @@
+{
+  "problem": "Prob109_fsm1",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 16,
+  "detail": "cabang ternary tertukar: `B` <-> `A` (baris 16)",
+  "mismatches": 82,
+  "samples": 228,
+  "reference": "Dataset\\patched\\Prob109_fsm1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob109_fsm1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? A : B;\n    endcase\n    end\n\n    always @(posedge clk, posedge areset) begin\n    if (areset) state <= B;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : A;\n    endcase\n    end\n\n    always @(posedge clk, posedge areset) begin\n    if (areset) state <= B;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n"
+}

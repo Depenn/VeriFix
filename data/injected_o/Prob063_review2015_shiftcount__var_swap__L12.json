@@ -1,0 +1,14 @@
+{
+  "problem": "Prob063_review2015_shiftcount",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "`data` -> `count_ena` (baris 12)",
+  "mismatches": 2000,
+  "samples": 2071,
+  "reference": "Dataset\\patched\\Prob063_review2015_shiftcount_ref.sv",
+  "testbench": "Dataset\\patched\\Prob063_review2015_shiftcount_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk) begin\n    if (shift_ena)\n      q <= { q[2:0], count_ena };\n    else if (count_ena)\n      q <= q - 1'b1;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input shift_ena,\n  input count_ena,\n  input data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk) begin\n    if (shift_ena)\n      q <= { q[2:0], data };\n    else if (count_ena)\n      q <= q - 1'b1;\n  end\n\nendmodule\n\n"
+}

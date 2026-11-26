@@ -1,0 +1,14 @@
+{
+  "problem": "Prob104_mt2015_muxdff",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 12,
+  "detail": "`L` -> `q_in` (baris 12)",
+  "mismatches": 50,
+  "samples": 199,
+  "reference": "Dataset\\patched\\Prob104_mt2015_muxdff_ref.sv",
+  "testbench": "Dataset\\patched\\Prob104_mt2015_muxdff_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=0;\n  always @(posedge clk)\n    Q <= q_in ? r_in : q_in;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input L,\n  input q_in,\n  input r_in,\n  output reg Q\n);\n\n  initial Q=0;\n  always @(posedge clk)\n    Q <= L ? r_in : q_in;\n\nendmodule\n\n"
+}

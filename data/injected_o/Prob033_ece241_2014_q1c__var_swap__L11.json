@@ -1,0 +1,14 @@
+{
+  "problem": "Prob033_ece241_2014_q1c",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`a` -> `b` (baris 11)",
+  "mismatches": 35,
+  "samples": 116,
+  "reference": "Dataset\\patched\\Prob033_ece241_2014_q1c_ref.sv",
+  "testbench": "Dataset\\patched\\Prob033_ece241_2014_q1c_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n\n  wire [8:0] sum = a+b;\n  assign s = sum[7:0];\n  assign overflow = !(b[7]^b[7]) && (a[7] != s[7]);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [7:0] a,\n  input [7:0] b,\n  output [7:0] s,\n  output overflow\n);\n\n  wire [8:0] sum = a+b;\n  assign s = sum[7:0];\n  assign overflow = !(a[7]^b[7]) && (a[7] != s[7]);\n\nendmodule\n\n"
+}

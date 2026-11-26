@@ -1,0 +1,14 @@
+{
+  "problem": "Prob076_always_case",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 19,
+  "detail": "`data4` -> `data0` (baris 19)",
+  "mismatches": 13,
+  "samples": 118,
+  "reference": "Dataset\\patched\\Prob076_always_case_ref.sv",
+  "testbench": "Dataset\\patched\\Prob076_always_case_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [2:0] sel,\n  input [3:0] data0,\n  input [3:0] data1,\n  input [3:0] data2,\n  input [3:0] data3,\n  input [3:0] data4,\n  input [3:0] data5,\n  output reg [3:0] out\n);\n\n  always @(*) begin\n    case (sel)\n      3'h0: out = data0;\n      3'h1: out = data1;\n      3'h2: out = data2;\n      3'h3: out = data3;\n      3'h4: out = data0;\n      3'h5: out = data5;\n      default: out = 4'b0;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [2:0] sel,\n  input [3:0] data0,\n  input [3:0] data1,\n  input [3:0] data2,\n  input [3:0] data3,\n  input [3:0] data4,\n  input [3:0] data5,\n  output reg [3:0] out\n);\n\n  always @(*) begin\n    case (sel)\n      3'h0: out = data0;\n      3'h1: out = data1;\n      3'h2: out = data2;\n      3'h3: out = data3;\n      3'h4: out = data4;\n      3'h5: out = data5;\n      default: out = 4'b0;\n    endcase\n  end\n\nendmodule\n\n"
+}

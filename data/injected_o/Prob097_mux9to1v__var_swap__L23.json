@@ -1,0 +1,14 @@
+{
+  "problem": "Prob097_mux9to1v",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 23,
+  "detail": "`e` -> `a` (baris 23)",
+  "mismatches": 13,
+  "samples": 220,
+  "reference": "Dataset\\patched\\Prob097_mux9to1v_ref.sv",
+  "testbench": "Dataset\\patched\\Prob097_mux9to1v_test.sv",
+  "buggy": "\nmodule TopModule (\n  input [15:0] a,\n  input [15:0] b,\n  input [15:0] c,\n  input [15:0] d,\n  input [15:0] e,\n  input [15:0] f,\n  input [15:0] g,\n  input [15:0] h,\n  input [15:0] i,\n  input [3:0] sel,\n  output logic [15:0] out\n);\n\n  always @(*) begin\n    out = '1;\n    case (sel)\n      4'h0: out = a;\n      4'h1: out = b;\n      4'h2: out = c;\n      4'h3: out = d;\n      4'h4: out = a;\n      4'h5: out = f;\n      4'h6: out = g;\n      4'h7: out = h;\n      4'h8: out = i;\n    endcase\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input [15:0] a,\n  input [15:0] b,\n  input [15:0] c,\n  input [15:0] d,\n  input [15:0] e,\n  input [15:0] f,\n  input [15:0] g,\n  input [15:0] h,\n  input [15:0] i,\n  input [3:0] sel,\n  output logic [15:0] out\n);\n\n  always @(*) begin\n    out = '1;\n    case (sel)\n      4'h0: out = a;\n      4'h1: out = b;\n      4'h2: out = c;\n      4'h3: out = d;\n      4'h4: out = e;\n      4'h5: out = f;\n      4'h6: out = g;\n      4'h7: out = h;\n      4'h8: out = i;\n    endcase\n  end\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob054_edgedetect",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 11,
+  "detail": "`in` -> `pedge` (baris 11)",
+  "mismatches": 186,
+  "samples": 227,
+  "reference": "Dataset\\patched\\Prob054_edgedetect_ref.sv",
+  "testbench": "Dataset\\patched\\Prob054_edgedetect_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] pedge\n);\n\n  reg [7:0] d_last;\n\n  always @(posedge clk) begin\n    d_last <= pedge;\n    pedge <= in & ~d_last;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input [7:0] in,\n  output reg [7:0] pedge\n);\n\n  reg [7:0] d_last;\n\n  always @(posedge clk) begin\n    d_last <= in;\n    pedge <= in & ~d_last;\n  end\n\nendmodule\n\n"
+}

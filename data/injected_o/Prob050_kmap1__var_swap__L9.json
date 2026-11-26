@@ -1,0 +1,14 @@
+{
+  "problem": "Prob050_kmap1",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 9,
+  "detail": "`a` -> `b` (baris 9)",
+  "mismatches": 26,
+  "samples": 219,
+  "reference": "Dataset\\patched\\Prob050_kmap1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob050_kmap1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n\n  assign out = (b | b | c);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  input c,\n  output out\n);\n\n  assign out = (a | b | c);\n\nendmodule\n\n"
+}

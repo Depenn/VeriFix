@@ -1,0 +1,14 @@
+{
+  "problem": "Prob092_gatesv100",
+  "operator": "bit_index_shift",
+  "description": "indeks bit konstan bergeser satu",
+  "tier": "O",
+  "bug_line": 13,
+  "detail": "`in[0]` -> `in[1]` (baris 13)",
+  "mismatches": 118,
+  "samples": 201,
+  "reference": "Dataset\\patched\\Prob092_gatesv100_ref.sv",
+  "testbench": "Dataset\\patched\\Prob092_gatesv100_test.sv",
+  "buggy": "\nmodule TopModule (\n  input  [99:0] in,\n  output [99:0] out_both,\n  output [99:0] out_any,\n  output [99:0] out_different\n);\n\n  assign out_both = { 1'b0, (in[98:0] & in[99:1]) };\n\n  assign out_any = { (in[98:0] | in[99:1]), 1'b0 };\n\n  assign out_different = in ^ { in[1], in[99:1] };\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input  [99:0] in,\n  output [99:0] out_both,\n  output [99:0] out_any,\n  output [99:0] out_different\n);\n\n  assign out_both = { 1'b0, (in[98:0] & in[99:1]) };\n\n  assign out_any = { (in[98:0] | in[99:1]), 1'b0 };\n\n  assign out_different = in ^ { in[0], in[99:1] };\n\nendmodule\n\n"
+}

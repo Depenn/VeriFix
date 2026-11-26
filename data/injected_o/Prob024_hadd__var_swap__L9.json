@@ -1,0 +1,14 @@
+{
+  "problem": "Prob024_hadd",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 9,
+  "detail": "`a` -> `b` (baris 9)",
+  "mismatches": 117,
+  "samples": 200,
+  "reference": "Dataset\\patched\\Prob024_hadd_ref.sv",
+  "testbench": "Dataset\\patched\\Prob024_hadd_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = b+b;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output sum,\n  output cout\n);\n\n  assign {cout, sum} = a+b;\n\nendmodule\n\n"
+}

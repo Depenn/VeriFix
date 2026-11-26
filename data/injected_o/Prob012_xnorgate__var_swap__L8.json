@@ -1,0 +1,14 @@
+{
+  "problem": "Prob012_xnorgate",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 8,
+  "detail": "`a` -> `b` (baris 8)",
+  "mismatches": 126,
+  "samples": 219,
+  "reference": "Dataset\\patched\\Prob012_xnorgate_ref.sv",
+  "testbench": "Dataset\\patched\\Prob012_xnorgate_test.sv",
+  "buggy": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = ~(b^b);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input a,\n  input b,\n  output out\n);\n\n  assign out = ~(a^b);\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob035_count1to10",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "`1` -> `2` (baris 10)",
+  "mismatches": 420,
+  "samples": 439,
+  "reference": "Dataset\\patched\\Prob035_count1to10_ref.sv",
+  "testbench": "Dataset\\patched\\Prob035_count1to10_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 10)\n      q <= 2;\n    else\n      q <= q+1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset || q == 10)\n      q <= 1;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

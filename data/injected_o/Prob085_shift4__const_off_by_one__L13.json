@@ -1,0 +1,14 @@
+{
+  "problem": "Prob085_shift4",
+  "operator": "const_off_by_one",
+  "description": "konstanta numerik meleset satu",
+  "tier": "O",
+  "bug_line": 13,
+  "detail": "`0` -> `1` (baris 13)",
+  "mismatches": 40,
+  "samples": 427,
+  "reference": "Dataset\\patched\\Prob085_shift4_ref.sv",
+  "testbench": "Dataset\\patched\\Prob085_shift4_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      q <= 1;\n    else if (load)\n      q <= data;\n    else if (ena)\n      q <= q[3:1];\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input load,\n  input ena,\n  input [3:0] data,\n  output reg [3:0] q\n);\n\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      q <= 0;\n    else if (load)\n      q <= data;\n    else if (ena)\n      q <= q[3:1];\n  end\n\nendmodule\n\n"
+}

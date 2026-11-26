@@ -1,0 +1,14 @@
+{
+  "problem": "Prob109_fsm1",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 25,
+  "detail": "`state` -> `in` (baris 25)",
+  "mismatches": 127,
+  "samples": 228,
+  "reference": "Dataset\\patched\\Prob109_fsm1_ref.sv",
+  "testbench": "Dataset\\patched\\Prob109_fsm1_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : A;\n    endcase\n    end\n\n    always @(posedge clk, posedge areset) begin\n    if (areset) state <= B;\n        else state <= next;\n  end\n\n  assign out = (in==B);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input in,\n  input areset,\n  output out\n);\n\n  parameter A=0, B=1;\n  reg state;\n  reg next;\n\n    always_comb begin\n    case (state)\n      A: next = in ? A : B;\n      B: next = in ? B : A;\n    endcase\n    end\n\n    always @(posedge clk, posedge areset) begin\n    if (areset) state <= B;\n        else state <= next;\n  end\n\n  assign out = (state==B);\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob038_count15",
+  "operator": "reset_value",
+  "description": "nilai reset diubah",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "nilai reset `0` -> `1` (baris 10)",
+  "mismatches": 420,
+  "samples": 421,
+  "reference": "Dataset\\patched\\Prob038_count15_ref.sv",
+  "testbench": "Dataset\\patched\\Prob038_count15_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset)\n      q <= 1;\n    else\n      q <= q+1;\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input reset,\n  output reg [3:0] q\n);\n\n  always @(posedge clk)\n    if (reset)\n      q <= 0;\n    else\n      q <= q+1;\n\nendmodule\n\n"
+}

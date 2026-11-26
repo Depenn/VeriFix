@@ -1,0 +1,14 @@
+{
+  "problem": "Prob089_ece241_2014_q5a",
+  "operator": "branch_swap",
+  "description": "cabang ternary tertukar",
+  "tier": "O",
+  "bug_line": 17,
+  "detail": "cabang ternary tertukar: `B` <-> `C` (baris 17)",
+  "mismatches": 162,
+  "samples": 436,
+  "reference": "Dataset\\patched\\Prob089_ece241_2014_q5a_ref.sv",
+  "testbench": "Dataset\\patched\\Prob089_ece241_2014_q5a_test.sv",
+  "buggy": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n\n  parameter A=0,B=1,C=2;\n  reg [1:0] state;\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      state <= A;\n    else begin\n      case (state)\n        A: state <= x ? C : A;\n        B: state <= x ? C : B;\n        C: state <= x ? B : C;\n      endcase\n    end\n  end\n\n  assign z = (state == C);\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input clk,\n  input areset,\n  input x,\n  output z\n);\n\n  parameter A=0,B=1,C=2;\n  reg [1:0] state;\n  always @(posedge clk, posedge areset) begin\n    if (areset)\n      state <= A;\n    else begin\n      case (state)\n        A: state <= x ? C : A;\n        B: state <= x ? B : C;\n        C: state <= x ? B : C;\n      endcase\n    end\n  end\n\n  assign z = (state == C);\n\nendmodule\n\n"
+}

@@ -1,0 +1,14 @@
+{
+  "problem": "Prob028_m2014_q4a",
+  "operator": "var_swap",
+  "description": "sinyal di ruas kanan diganti sinyal lain yang lebarnya sama",
+  "tier": "O",
+  "bug_line": 10,
+  "detail": "`d` -> `ena` (baris 10)",
+  "mismatches": 54,
+  "samples": 100,
+  "reference": "Dataset\\patched\\Prob028_m2014_q4a_ref.sv",
+  "testbench": "Dataset\\patched\\Prob028_m2014_q4a_test.sv",
+  "buggy": "\nmodule TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n\n  always@(*) begin\n    if (ena)\n      q = ena;\n  end\n\nendmodule\n\n",
+  "fixed": "\nmodule TopModule (\n  input d,\n  input ena,\n  output logic q\n);\n\n  always@(*) begin\n    if (ena)\n      q = d;\n  end\n\nendmodule\n\n"
+}

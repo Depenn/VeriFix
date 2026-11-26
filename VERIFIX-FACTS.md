@@ -52,7 +52,7 @@ Proposal awal terlalu besar untuk waktu 11 minggu, jadi dipangkas pada 5 Okt 202
 **Yang tidak berubah:** 3 agent (Cari → Perbaiki → Cek), loop berulang, dan
 prinsip "AI memperbaiki kode yang ada, bukan menulis dari nol".
 
-**Perubahan v3 (diadopsi 25 Nov; F0–F2 dan format edit F4 sudah dibangun, Agent A v3 belum):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
+**Perubahan v3 (diadopsi 25 Nov; F0–F3 dan format edit F4 sudah dibangun per 26 Nov):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
 panjang modul), Agent A berbasis bukti simulasi (aturan regex v1 tetap disimpan sebagai pembanding `statis`),
 Agent B menulis edit cari-ganti, hakim akhir terpisah (stimulus baru + ekuivalensi formal), backend resmi hanya
 `http`, dan benchmark bertingkat S/X/O/R. Rinciannya di Blueprint v3 §1 dan §4–§6. Tabel di atas dan §4 masih

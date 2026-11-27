@@ -142,6 +142,8 @@ sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/o
 | F6 Tier O / Tier R (eksploratif) — benar | OS K1 20 / K3 19; OX400 K1 12 / K3 13 (dari 30). R K1 8 / K3 8 (dari 16, pasangan identik) | `python scripts/f6_report.py --out results/v3/f6_o` / `f6_r` |
 
 > **Kenapa angkanya beda dengan laporan Minggu 1–6?**
+> (Berkas laporannya dihapus dari repo 27 Nov karena hanya turunan Week 1–6 Pelaksanaan. Isi terakhirnya:
+> `git show 7c5fdf4:"Documentation/Laporan Progress Minggu 1-6.md"`.)
 > - Laporan menyebut Top-1 33,3%. Itu hasil awal (N=30) **sebelum** aturan
 >   Agent A diperbaiki. Angka resmi sekarang 48,9% (heldout, N=272).
 > - Laporan menyebut 737 pasangan, dan angka itu benar lagi. Sempat hanya 460 pasangan

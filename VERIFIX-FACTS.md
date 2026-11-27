@@ -26,9 +26,9 @@ testbench** (Agent C). Langkah B dan C diulang sampai lolos atau batas habis.
 
 LLM sudah lumayan jago *menulis* Verilog baru, tapi sering ngawur kalau
 disuruh *memperbaiki* kode yang sudah ada. Patch-nya kebesaran, merusak
-bagian lain, atau kelihatan benar padahal salah fungsi. Penelitian
-(HDL-FixBench, 2025) menunjukkan bahwa perbaikan yang berhasil biasanya
-**kecil dan terarah**. VeriFix menguji ide itu: **cari dulu lokasinya,
+bagian lain, atau kelihatan benar padahal salah fungsi. Paper ARSP
+(dicek ke PDF 27 Nov) menemukan 142 dari 145 bug (97,9%) berada di dalam satu fragmen semantik,
+jadi perbaikan yang **kecil dan terarah** masuk akal. VeriFix menguji ide itu: **cari dulu lokasinya,
 baru perbaiki sedikit, lalu verifikasi dengan simulator.** AI tidak pernah
 dipercaya begitu saja. Yang memutuskan benar/salah adalah simulator
 (Icarus Verilog) dan testbench yang dikunci dengan hash, supaya AI tidak
@@ -45,7 +45,7 @@ Proposal awal terlalu besar untuk waktu 11 minggu, jadi dipangkas pada 5 Okt 202
 | Model AI | Llama 3.1 8B + fine-tune LoRA | **Model gratis `opencode/big-pickle`** lewat `opencode run` | Fine-tune butuh 1–2 bulan + GPU. Paper HWFixBench: model Verilog hasil fine-tune bisa lebih buruk dari base model |
 | Simulator | Verilator | **Icarus Verilog 13.0** (via MSYS2) | Sudah terpasang, cukup untuk modul kecil |
 | Lingkungan | Docker | **Langsung di Windows** | Tidak perlu Docker/WSL |
-| Benchmark | HDL-FixBench (OpenTitan, CVA6) | **VerilogEval v2** (156 soal) + bug buatan sendiri | HDL-FixBench butuh Docker, dan Icarus tidak bisa compile proyek sebesar itu |
+| Benchmark | HDL-FixBench (OpenTitan, CVA6; **paper tidak ditemukan, jangan dikutip**) | **VerilogEval v2** (156 soal) + bug buatan sendiri | HDL-FixBench butuh Docker, dan Icarus tidak bisa compile proyek sebesar itu |
 | Agent A | Rule-based + LLM | **Rule-based saja (regex), tanpa AI** | Gratis, cepat, deterministik |
 | Durasi | 9 bulan | **11 minggu** (mulai 5 Okt 2026) | Sisa waktu nyata |
 
@@ -346,7 +346,7 @@ Metrik utama: **benar** (lolos testbench + stimulus baru + bukan BEDA formal). H
 | Ukuran | Target | Pembanding |
 |---|---|---|
 | Lokalisasi Top-3 | 55–70% | **71,7%** (heldout) ✅ |
-| Bug berhasil diperbaiki | 30–50% | HDL-FixBench: model terbaik dunia 40,3% (bug nyata, jauh lebih sulit). GATE 2 29/30 di split dev (v1, bukan angka resmi). **F6 (v3, heldout, % benar K3):** S 90,0, X150 75,0, X400 70,0; Tier O 63,3/43,3; Tier R 50,0 |
+| Bug berhasil diperbaiki | 30–50% (target v1, dicabut) | ~~HDL-FixBench 40,3%~~ tidak terverifikasi (paper tidak ditemukan), jangan dikutip. Pembanding terverifikasi: CirFix 16/32 benar (PDF dicek 27 Nov). GATE 2 29/30 di split dev (v1, bukan angka resmi). **F6 (v3, heldout, % benar K3):** S 90,0, X150 75,0, X400 70,0; Tier O 63,3/43,3; Tier R 50,0 |
 | Testbench tidak pernah diubah AI | 100% | Dijamin `tb_guard` |
 | Waktu per perbaikan | < 1 menit | GATE 2: median 22,6 s, 23/30 di bawah 60 s, maks 1091,8 s. Satu panggilan AI bisa sampai batas 300 s |
 

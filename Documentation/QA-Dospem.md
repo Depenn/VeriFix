@@ -30,8 +30,8 @@ mencoba lagi, dan kalau hasilnya memburuk, sistem rollback ke versi terbaik.
 Tiap agent punya tugas yang bisa diukur sendiri-sendiri. Agent A diukur
 lewat akurasi lokalisasi, Agent B lewat tingkat perbaikan, Agent C bersifat
 deterministik. Dengan begitu kita tahu bagian mana yang lemah. Ini juga
-didukung paper HDL-FixBench: perbaikan yang berhasil cenderung kecil dan
-terarah.
+didukung paper ARSP: 142 dari 145 bug (97,9%) berada di dalam satu fragmen
+semantik (median 34 baris), jadi perbaikan yang terarah masuk akal.
 
 ## B. Data & eksperimen
 
@@ -43,9 +43,9 @@ yang rusak (kunci jawaban).
 
 **6. Kenapa bug-nya dibuat sendiri, bukan bug asli?**
 Supaya ada kunci jawaban dan jumlah datanya banyak. Bug asli dengan kunci
-jawaban sangat langka. HDL-FixBench cuma punya 57 kasus, dan itu pun butuh
-Docker serta proyek besar yang tidak bisa dijalankan Icarus. Ini sekaligus
-keterbatasan yang kami akui.
+jawaban sangat langka. CirFix (ASPLOS 2022) hanya punya 32 skenario, dan 16
+di antaranya kami pakai sebagai Tier R (satu modul, bisa dijalankan Icarus).
+Bug sintetis tetap keterbatasan yang kami akui.
 
 **7. Bagaimana memastikan bug suntikan itu benar-benar bug?**
 Mutan hanya disimpan kalau bisa dikompilasi **dan** testbench-nya gagal
@@ -94,8 +94,10 @@ membuktikan pipeline bisa jalan sendiri dan hasilnya bisa diulang. Angka resmi d
 dari eksperimen fase 8–9 pada soal heldout. Target realistis 30–50%.
 
 **15. Kenapa targetnya cuma 30–50%?**
-Di HDL-FixBench, sistem terbaik dunia (Claude Sonnet 4 + agent framework)
-hanya 40,3%. Bug kami lebih mudah, tapi model kami gratis dan kecil.
+Target itu dari rencana v1 dan dibandingkan dengan paper "HDL-FixBench" yang
+ternyata tidak bisa ditemukan, jadi tidak kami pakai lagi. Hasil v3 (F6,
+heldout) dilaporkan apa adanya per tier: % benar K3 90,0 (S), 75,0 (X150),
+70,0 (X400). Pembanding terverifikasi: CirFix 16/32 benar pada bug buatan ahli.
 
 ## D. Desain & anti-curang
 

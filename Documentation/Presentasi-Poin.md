@@ -27,7 +27,7 @@ setiap kali angka muncul.
 - **Ucapkan:**
   - Debugging hardware itu mahal.
   - Kalau AI disuruh memperbaiki, ia sering mengubah terlalu banyak, atau menghasilkan kode yang terlihat benar tapi fungsinya salah.
-  - Sistem terbaik di benchmark HDL-FixBench pun hanya berhasil 40,3%.
+  - CirFix (ASPLOS 2022), sistem perbaikan otomatis untuk Verilog, hanya memperbaiki dengan benar 16 dari 32 bug yang ditanam tiga ahli hardware.
 
 ### 3. Ide utama
 - **Slide:** Cari dulu → perbaiki sedikit → buktikan

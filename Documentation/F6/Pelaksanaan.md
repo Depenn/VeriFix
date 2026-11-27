@@ -115,7 +115,7 @@ Dua sisanya (S K3, X150 K4) **tidak muncul lagi**: pada penilaian ulang semua PA
 
 - `src/final_judge.py` (beku) memberi **TAK-TAHU** kalau Yosys melewati `FORMAL_TIMEOUT = 300` detik **waktu dinding**. Sesuai definisi yang direncanakan, TAK-TAHU dihitung "bukan BEDA", jadi kandidat dinilai benar.
 - Kandidat yang butuh sekitar 300 detik bisa berganti putusan antara BEDA dan TAK-TAHU, tergantung beban laptop. Contoh: kandidat K3 `Prob153_gshare__nonblocking_to_blocking__L41` (S) pada penilaian ulang dengan 2 worker berhenti di 327 detik karena batas waktu, lalu dinilai benar. Laporan F6 (4 worker, sambil Tier O/R berjalan) mencatat satu lolos-palsu di S K3, kemungkinan besar kandidat ini.
-- **Skala masalah** (penilaian ulang S K3 + X150 K4, 74 PASS): S 26 SETARA / 11 TAK-TAHU; X150 3 SETARA / **34 TAK-TAHU**, 20 di antaranya karena batas 300 detik. Di X150, "benar" hampir seluruhnya bertumpu pada stimulus baru (sama dengan catatan FACTS §9 no. 11 untuk X400).
+- **Skala masalah** (penilaian ulang S K3 + X150 K4, 74 PASS): S 26 SETARA / 11 TAK-TAHU; X150 3 SETARA / **34 TAK-TAHU**, 21 di antaranya karena batas 300 detik (dihitung ulang dari `formal_detail`, 27 Nov). Di X150, "benar" hampir seluruhnya bertumpu pada stimulus baru (sama dengan catatan FACTS §9 no. 11 untuk X400).
 - **Dampak ke angka:** sel yang terkena bisa bergeser ±1 benar. Di dua sel yang dinilai ulang, S K3 36→37 dan X150 K4 36→37. Arah semua perbandingan utama tidak berubah. Angka di atas tetap angka laporan F6 apa adanya. Keputusan penanganannya ada di bagian berikut.
 
 

@@ -8,7 +8,7 @@
 
 | Paper | Klaim yang boleh dikutip | Lokasi di PDF |
 |---|---|---|
-| **ARSP** (arXiv 2508.16517) | 142 dari 145 bug (97,93%) sepenuhnya berada di dalam satu fragmen semantik. Fragmen: median 34 baris, rata-rata 28,3, persentil-90 51 baris. Rata-rata satu fragmen = 14,6% modul | bagian studi bug (dekat Gambar 3) |
+| **ARSP** (arXiv 2508.16517) | 142 dari 145 bug (97,93%) sepenuhnya berada di dalam satu fragmen semantik. Bug berasal dari 42 modul: benchmark MEIC + dataset industri privat (bukan semuanya bug nyata). Fragmen: median 34 baris, rata-rata 28,3, persentil-90 51 baris. Rata-rata satu fragmen = 14,6% modul | bagian studi bug (dekat Gambar 3) |
 | **ChipV-RTL** (arXiv 2602.00704; di ringkasan disebut "LocalV") | Lokalitas informasi memangkas konteks yang dibutuhkan **70,8% (RTL Agent), 54,8% (Merger Agent), 61,6% (Debugger Agent)** di REALBENCH | Figure 8 + teks, hlm. 9 |
 | **CirFix** (ASPLOS 2022, DOI **10.1145/3503222.3507763**) | 32 skenario cacat. Perbaikan *plausible* 21/32, *correct* 16/32. Cacat ditanam oleh tiga ahli hardware. Proyek: 6 dari mata kuliah VLSI + 5 dari OpenCores (11). Simulator: Synopsys VCS | abstrak; Tabel 2 (proyek), Tabel 3 (cacat), bagian evaluasi |
 

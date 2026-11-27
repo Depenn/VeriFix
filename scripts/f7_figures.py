@@ -83,7 +83,9 @@ def fig_dilution(core):
     ax.set_ylim(40, 102)
     ax.set_ylabel("Correct repairs (%)  · bars = Wilson 95%")
     n = cells[("S", "K1")]["n"]
-    ax.set_title(f"Repair rate falls with module length; oracle location falls least\n(F6 core, {n} held-out pairs per cell)",
+    ml = load("Documentation/F7/tables/stats.json")["module_lengths"]  # from scripts/f7_tables.py
+    med = " / ".join(f"{ml[k]['median']:.0f}" for k in ("S", "X150", "X400"))
+    ax.set_title(f"Correct repairs by module length and location condition\n(F6 core, {n} held-out pairs per cell; median {med} lines)",
                  fontsize=11, loc="left", color=TEXT)
     ax.legend(loc="upper right", frameon=False, fontsize=8)
     save(fig, "f7_dilution_curve")
@@ -140,7 +142,7 @@ def fig_localization(core, o, r, f3):
     ax.set_yticks(range(len(pk)), [p for p, _, _ in pk])
     ax.set_xlim(0, 100)
     ax.set_xlabel("Rank-1 region contains the bug, first reply (%)")
-    ax.set_title("Inside the F6 repair loop (K3, all tiers)", fontsize=10, loc="left")
+    ax.set_title("Inside the F6 repair loop (K3 runs = pairs × tiers)", fontsize=10, loc="left")
     ax.grid(axis="y", visible=False)
     for a in axes:
         a.invert_yaxis()

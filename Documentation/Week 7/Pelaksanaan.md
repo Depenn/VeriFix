@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> GATE 2 (29/30) tidak bisa dibuktikan bebas bocoran, karena agent `plan` bisa membaca kunci jawaban (FACTS §6d); jangan dikutip sebagai hasil. Fase 8–11 diganti Blueprint v3 sejak 25 Nov (FACTS §7).
+
 # Fase 7 (GATE 2) - Pelaksanaan
 
 **Tanggal:** 6 November 2026

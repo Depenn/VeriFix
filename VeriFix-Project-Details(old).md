@@ -1,3 +1,7 @@
+> **ARSIP (label 27 Nov 2026).** Blueprint v2 (5 Okt 2026), diganti Blueprint v3 `VeriFix-Project-Details(new).md` sejak 25 Nov. Jangan dipakai untuk scope atau angka; acuan: `VERIFIX-FACTS.md`. Contoh yang tidak berlaku: Agent A dengan AST `pyverilog` (kode memakai regex), HDL-FixBench (paper tidak ditemukan, jangan dikutip), timeline 88 jam (sekarang dua semester).
+>
+> Nama lama file ini: `RENCANA.md`, lalu `VeriFix-Project-Details.md` (masih disebut di Week 3–7 dan Blueprint v3).
+
 # VeriFix - Rencana Project
 
 Status: draft v2, sudah memperhitungkan hasil inspeksi laptop dan uji GATE 1

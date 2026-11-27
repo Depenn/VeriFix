@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Ringkasan di FACTS §6. Angka dev Agent A di sini (89,5% / 0,805) berubah pada 5 Nov menjadi 91,2% / 0,807 (FACTS §5, §6b); heldout tidak berubah. Kesimpulan bahwa PASS "bukan hasil menyontek" tidak bisa dibuktikan, karena sesi 2 Nov berjalan di repo dengan tool (FACTS §6d). Gambar di `gambar/` = potret 2 Nov.
+
 # Perbaikan Validitas Evaluasi (2 November 2026)
 
 **Fase:** beres-beres sebelum GATE 2 (antara fase 6 dan fase 7)

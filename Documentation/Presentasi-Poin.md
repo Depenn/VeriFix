@@ -1,3 +1,5 @@
+> **USANG (label 27 Nov 2026).** Kerangka ini berhenti di F0–F3 (26 Nov). Hasil F4–F6, status fase, dan timeline (dua semester, bukan ±20 Des) sudah berubah, dan kalimat "semua angka v3 adalah dev" tidak berlaku lagi sejak F6 (heldout). Tetap jadi bahan slide F7a (`Documentation/F7/Rencana.md`), diperbarui dari `VERIFIX-FACTS.md` §5/§7 dan `Documentation/F7/Report-Semester1-draft.md`.
+
 # Kerangka Presentasi Progress VeriFix (±18 slide)
 
 Angka diambil dari `VERIFIX-FACTS.md` (diperbarui 26 Nov 2026). Tiap slide berisi

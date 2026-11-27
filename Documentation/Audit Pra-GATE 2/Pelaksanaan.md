@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Ringkasan di FACTS §6b.
+
 # Audit Pra-GATE 2 (5 November 2026)
 
 **Fase:** beres-beres sebelum fase 7 (GATE 2)

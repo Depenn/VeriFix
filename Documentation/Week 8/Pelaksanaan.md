@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Isinya pemilihan mesin AI untuk Agent B pipeline v1, bukan hasil fase 8. Ringkasan di FACTS §6d; model v3 diputuskan 25 Nov (FACTS §7, F0).
+
 # Pemilihan mesin AI untuk Agent B
 
 Catatan percobaan 9–10 November 2026. Semua angka berasal dari split dev dan dipakai untuk memilih mesin, **bukan akurasi VeriFix**.

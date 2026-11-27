@@ -1,3 +1,5 @@
+> **Status (label 27 Nov 2026).** Diadopsi 25 Nov; F0–F6 selesai, F7 berjalan (status: `VERIFIX-FACTS.md` §7). Baris "Status: usulan" dan "Tenggat ±20 Des" di bawah sudah usang: timeline sekarang dua semester. `VeriFix-Project-Details.md` di bawah = `VeriFix-Project-Details(old).md`. Badan dokumen sengaja tidak diubah, karena dikutip per § oleh Rencana F1–F6 dan laporan.
+
 # VeriFix — Blueprint v3
 
 Status: usulan, belum dieksekusi. Ditulis 24 November 2026.

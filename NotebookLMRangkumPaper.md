@@ -1,3 +1,5 @@
+> **ARSIP (label 27 Nov 2026).** Ringkasan ini dibuat AI dan belum dicek ke PDF. Ringkasan *HDL-FixBench* (§4) menggambarkan paper yang tidak ditemukan; jangan dikutip. Yang boleh dikutip hanya tabel "Terverifikasi" di `Documentation/F7/Kutipan.md`.
+
 > **Catatan (2 Nov 2026):** bagian *Relevansi* di bawah ditulis berdasarkan proposal awal
 > (Verilog-Llama, LoRA, Docker, contrastive embedding). Itu **sudah di luar scope**.
 > Ringkasan paper-nya tetap berguna sebagai tinjauan pustaka. Acuan scope: `VERIFIX-FACTS.md`.

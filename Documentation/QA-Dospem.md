@@ -1,3 +1,5 @@
+> **USANG (label 27 Nov 2026).** Sebagian besar jawaban masih era v1 (angka 2 Nov): model `big-pickle` (v3: `qwen3.8` lewat `http`), GATE 2 29/30 tanpa catatan bocoran (FACTS §6d), "target 30–50%" dan fase 8–9 (diganti F6), line guard v1 (v3: blok EDIT maks 5 baris). Cocokkan setiap jawaban dengan `VERIFIX-FACTS.md` sebelum dipakai. Dibangun ulang di F7a dari FACTS dan `Documentation/F7/Report-Semester1-draft.md`.
+
 # Bank Tanya-Jawab VeriFix (persiapan bimbingan/sidang)
 
 Semua angka diambil dari `VERIFIX-FACTS.md` (verifikasi 2 Nov 2026).

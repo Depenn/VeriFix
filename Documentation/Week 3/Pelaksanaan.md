@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Angka akurasi di sini (Top-1 33,3%, N=30) adalah hasil awal, sebelum split dev/heldout. Aturan Agent A ternyata disetel dan diuji pada soal yang sama (FACTS §6 #2). Angka resmi v1: FACTS §5.
+
 # Week 3 - Pelaksanaan
 
 **Periode**: Minggu 3  

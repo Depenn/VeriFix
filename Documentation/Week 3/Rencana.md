@@ -1,3 +1,9 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Agent A di sini direncanakan memakai AST `pyverilog`; kode sebenarnya memakai regex + pelacakan blok `begin/end`, tanpa pyverilog (FACTS §6).
+>
+> `RENCANA.md` / `VeriFix-Project-Details.md` yang disebut di sini sekarang bernama `VeriFix-Project-Details(old).md` (blueprint v2, arsip).
+
 # Week 3 - Rencana
 
 **Periode**: Minggu 3 (8 jam per rencana timeline)

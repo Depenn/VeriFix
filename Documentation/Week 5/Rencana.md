@@ -1,3 +1,9 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Spec untuk Agent B di sini diambil dari `description` bug = kunci jawaban; diperbaiki 2 Nov, spec sekarang dari `Dataset/Verilog-eval/<problem>_prompt.txt` (FACTS §6 #1).
+>
+> `RENCANA.md` / `VeriFix-Project-Details.md` yang disebut di sini sekarang bernama `VeriFix-Project-Details(old).md` (blueprint v2, arsip).
+
 # Week 5 - Rencana
 
 **Periode**: Minggu 5  

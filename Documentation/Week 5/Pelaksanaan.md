@@ -1,3 +1,9 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> **Klaim isolasi di sini tidak berlaku.** Agent `plan` ternyata memberi model tool `shell`, `read`, `grep`, `webfetch`, sesi bisa berjalan di repo, dan model terbukti membaca kunci jawaban (audit 6 Nov, FACTS §6d). Run v3 hanya memakai backend `http`.
+>
+> `RENCANA.md` / `VeriFix-Project-Details.md` yang disebut di sini sekarang bernama `VeriFix-Project-Details(old).md` (blueprint v2, arsip).
+
 # Week 5 - Pelaksanaan
 
 **Periode**: Minggu 5  

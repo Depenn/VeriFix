@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Fase 8 dijeda 6 Nov (34/40) lalu diganti Blueprint v3 sejak 25 Nov. Hasil `results/phase8/` jangan dikutip dan jangan di-`--resume` (FACTS §6d, §7). **K1–K5 di sini = label keputusan, bukan kondisi v3 K0–K4.**
+
 # Fase 8 (Eksperimen utama) - Rencana
 
 **Ditulis:** 6 November 2026, **sebelum** ada hasil run fase 8.

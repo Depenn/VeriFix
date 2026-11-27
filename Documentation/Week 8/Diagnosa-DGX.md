@@ -1,3 +1,7 @@
+> **ARSIP v1 (label 27 Nov 2026).** Dokumen fase v1 (Okt–Nov 2026), disimpan sebagai riwayat, bukan acuan. Scope, angka, dan status yang berlaku ada di `VERIFIX-FACTS.md`; rencana aktif di `VeriFix-Project-Details(new).md` (Blueprint v3).
+>
+> Masalah CUDA 9 Nov ini tidak muncul lagi per 25 Nov (`nvidia-smi` normal, FACTS §6d), dan run F1–F6 memakai Ollama DGX. Setup DGX sekarang: `Documentation/DGX/Pelaksanaan.md`.
+
 # GPU issue on DGX Spark (`peta1`)
 
 Reported by account `s111310521`. Observed on November 9, 2026, around 22:30 machine time.

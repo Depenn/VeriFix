@@ -22,3 +22,4 @@ data/stitched/X400_heldout/*/
 # Tier F5: dibangun ulang deterministik; hash di manifest.json + eval/f6_benchmark_sha256.json
 data/stitched/X150_heldout/*/
 data/stitched/OX400/*/
+.pkg_commit

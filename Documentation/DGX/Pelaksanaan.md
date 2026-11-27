@@ -52,3 +52,10 @@ Ini menguji Agent A/B/C, simulasi Icarus, dan orchestrator dari ujung ke ujung. 
 - **Angka resmi F1–F6 tetap dari laptop.** Waktu dinding di DGX berbeda, jadi hasil yang bergantung pada batas waktu (formal Yosys 300 detik, timeout model) bisa berbeda. Uji ketahanan F6 sengaja dibuat tanpa batas waktu dinding supaya tidak bergantung mesin.
 - `.env` (kunci API) **tidak dikirim** ke DGX. Run model lewat Ollama DGX memakai `FIXER_API_KEY=ollama`.
 - Temuan sampingan: di laptop, `data/injected/*.json` tersimpan dengan CRLF, padahal repo menyimpan LF (`git ls-files --eol`: `i/lf w/crlf`). Git di laptop tidak menandainya karena memakai cache stat. Isinya dibaca dengan `json`, jadi tidak berpengaruh ke hasil. DGX memakai salinan persis laptop.
+
+## Insiden 27 Nov: RAM mesin bersama penuh
+
+- Uji ketahanan F6 (formal tanpa batas waktu) dijalankan dengan 12 + 8 worker. Satu proses Yosys di modul X150/X400 memakan sampai **14 GB** dan terus naik, sehingga **RAM 121 GB penuh** selama beberapa menit. Mesin ini dipakai bersama (±7 user, Ollama).
+- Semua proses dihentikan dalam ±20 menit sejak mulai, dan RAM kembali 116 GB bebas.
+- **Aturan sejak itu:** pekerjaan berat di DGX wajib memakai batas memori per proses (`ulimit -v`), worker sedikit, dan `nice -n 19`. Contohnya `tools/dgx/robust_run.sh`: 3 worker × 16 GB, total ≤48 GB.
+- `pkill -f <pola>` lewat `ssh` ikut mematikan sesi `ssh` itu sendiri, karena teks perintahnya cocok dengan pola. Pakai `pkill -x <nama>` atau PID.

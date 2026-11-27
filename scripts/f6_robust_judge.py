@@ -7,6 +7,13 @@ sehingga putusan bisa bergantung beban mesin. Skrip ini menilai ulang SEMUA PASS
 
 Angka resmi F6 tetap dari f6_report.py. Hasil skrip ini dilaporkan terpisah.
 
+**Mesin bersama (DGX, 27 Nov):** tanpa batas waktu, satu proses Yosys di modul panjang bisa memakan >14 GB.
+Dengan 12 worker, RAM 121 GB sempat penuh. Jadi skrip ini wajib dijalankan dengan batas memori per proses
+dan worker sedikit:
+  nice -n 19 sh -c 'ulimit -v 16000000; python scripts/f6_robust_judge.py --out ... --workers 3'
+Kandidat yang kehabisan memori menjadi TAK-TAHU (alasan di `formal_detail`). Batas memori tidak bergantung
+pada beban mesin, berbeda dengan batas waktu dinding.
+
   python scripts/f6_robust_judge.py --out results/v3/f6_inti --workers 16
 Hasil: <out>/judge_robust.json (putusan per pasangan) dan <out>/f6_robust.md (sel + uji utama).
 """
@@ -40,7 +47,7 @@ def plain(v):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--workers", type=int, default=16)
+    ap.add_argument("--workers", type=int, default=3)
     args = ap.parse_args()
     out = ROOT / args.out
     rows = list(csv.DictReader((out / "summary.csv").open(encoding="utf-8", newline="")))

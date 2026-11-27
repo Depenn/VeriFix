@@ -161,17 +161,18 @@ setiap kali angka muncul.
   - Potongan yang berisi bug selalu ada di kerucut (100% di semua set). Pekerjaannya tinggal mengurutkan.
 
 ### 14. F3: hasil heldout Agent A v3 (238 pasangan X400 yang belum pernah dilihat)
-- **Slide:** diagram batang Top-1
+- **Slide:** diagram batang Top-1. **Pembanding utama: "penulis langsung output gagal" (44,4%)**, yaitu heuristik sederhana yang langsung menunjuk baris yang menulis output yang salah. Batang acak tetap ada tapi kecil/abu-abu.
 
 | Metode | Top-1 | Top-3 |
 |---|---|---|
 | Tebak acak | 1,2% | – |
 | Agent A v1 (regex) | 29,0% | 48,7% |
-| "Penulis langsung output gagal" | 44,4% | 54,9% |
+| **"Penulis langsung output gagal" (pembanding utama)** | **44,4%** | **54,9%** |
 | **Agent A v3** | **58,8%** | **81,0%** |
 
 - **Ucapkan:**
   - Ini angka heldout, jadi angka yang jujur.
+  - Klaimnya: **+14,4 poin Top-1 dan +26,1 poin Top-3 di atas heuristik sederhana**, bukan "jauh di atas acak". Acak terlalu mudah dikalahkan; heuristik ini yang harus dikalahkan supaya Agent A layak dipakai.
   - Kontrol negatif: kalau Agent A diberi log dari pasangan lain, hasilnya jatuh ke 1,5% (= acak). Artinya Agent A benar-benar memakai bukti, bukan bocoran struktur.
   - Catatan jujur:
     - Di modul pendek, regex v1 masih menang (71,7% vs 59,3%).

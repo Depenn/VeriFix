@@ -125,3 +125,9 @@ Dua sisanya (S K3, X150 K4) **tidak muncul lagi**: pada penilaian ulang semua PA
 - Satu model, satu seed, temperatur 0 (rencana: variasi model tidak diukur).
 - Tier S memakai soal heldout yang sama dengan X150/X400 (pasangan berpasangan). Tier ini bukan sampel independen.
 - Agent A dibekukan dengan penyetelan di X400 dev, dan Tier O menunjukkan ia kurang general ke operator baru (12/30 top-1).
+
+### Keputusan (user, 27 Nov): laporkan + uji ketahanan
+
+- **Angka resmi F6 tetap angka laporan di atas.** `src/final_judge.py` tidak diubah.
+- **Uji ketahanan (belum dijalankan):** semua PASS F6 dinilai ulang dengan formal tanpa batas waktu dinding. Batas langkah `MAX_STEPS = 24` tetap. Penilaian dijalankan di DGX setelah offload siap, dengan skrip terpisah di luar daftar beku.
+- Selisih per sel dan per uji utama dilaporkan **terpisah** sebagai analisis ketahanan, tidak menggantikan angka resmi.

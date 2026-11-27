@@ -2,7 +2,7 @@
 
 > **Dokumen ini adalah acuan utama.** Kalau ada dokumen lain yang bertentangan
 > dengan isi file ini, file ini yang benar.
-> Terakhir diperbarui: **27 November 2026** (F6 selesai, hasil utama §7 F6; F5 selesai, benchmark F6 beku §7; F4 selesai + pembekuan B/orchestrator §7; uji K3 dev §7 F3; Blueprint v3 diadopsi 25 Nov §7, status DGX §6d). Angka terakhir
+> Terakhir diperbarui: **27 November 2026** (DGX jadi mesin komputasi §6d; F6 selesai, hasil utama §7 F6; F5 selesai, benchmark F6 beku §7; F4 selesai + pembekuan B/orchestrator §7; uji K3 dev §7 F3; Blueprint v3 diadopsi 25 Nov §7, status DGX §6d). Angka terakhir
 > diverifikasi 7 November 2026 (audit akses tool Agent B dan jalur `cli_sandbox`, lihat §6d; GATE 2 §6c;
 > sebelumnya 5 Nov §6b, 2 Nov §6). Semua angka di sini dijalankan ulang, bukan dikutip dari laporan lama.
 >
@@ -290,6 +290,10 @@ dari jaringan yang sama dengan tunnel yang berhasil siang harinya). Penyebab bel
 9/10 PASS ronde 1 menyentuh baris bug (Nemotron 9/10 dan 10/10), 24 panggilan, 19 menit, 0 gangguan layanan. Gagal:
 `Prob113` (`FAIL max_iters`, jawaban yang sama diulang). Selisihnya belum berarti; ini pemilihan mesin, **bukan akurasi**.
 `results/dgx/compare_qwen38/`, rincian `Documentation/Week 8/Pelaksanaan.md`.
+**DGX sebagai mesin komputasi (27 Nov, `Documentation/DGX/Pelaksanaan.md`):** aarch64, 20 core, RAM 121 GB. Icarus 13.0 (tag `v13_0`) dan
+Yosys 0.66 (tag `v0.66`, pohon source identik dengan build laptop) di-build tanpa sudo di `~/vfx` (±2,7 GB dari kuota 15 GB).
+Di DGX: **2918/2918 tes lulus**, dan **replay offline 719/719 rekaman identik** dengan laptop (k3_dev, f4_ladder, F6 Inti/O/R).
+Angka resmi tetap dari laptop. Akses: user memuat kunci ke ssh-agent (`~/.ssh/agt.sock`) di Git Bash, lalu AI menjalankan perintah lewat agent itu.
 
 ---
 

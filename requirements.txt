@@ -1,0 +1,14 @@
+# VeriFix Python dependencies
+# Install with:
+#   python -m pip install -r requirements.txt
+#
+# The pipeline itself also needs Icarus Verilog and (for the final judge) Yosys.
+# They are system tools, not Python packages.
+
+# Runtime
+openai>=1.0,<3
+python-dotenv>=1.0
+matplotlib>=3.8
+
+# Tests
+pytest>=8.0

@@ -18,7 +18,7 @@ Yosys formal equivalence).
 ## Quick start
 
 ```bash
-python -m pip install pytest python-dotenv openai matplotlib
+python -m pip install -r requirements.txt
 python -m pytest tests -q
 python tools/tb_guard.py verify
 ```

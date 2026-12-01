@@ -68,6 +68,7 @@ added to this table.
   `FIXER_BACKEND=http`. Other `results/` folders are historical.
 - `data/injected/*.json` and `Dataset/patched/*.sv` are checked out with CRLF to
   match the hashes recorded on Windows; Git stores LF (see `.gitattributes`).
+- Python dependencies: `python -m pip install -r requirements.txt`
 - Tests: `python -m pytest tests -q`
 - Documentation check: `python scripts/check_docs.py`
 - Run v3 (K0–K4): `python scripts/run_f1.py --pairs-file <eval/...txt> --out results/v3/<name>`.

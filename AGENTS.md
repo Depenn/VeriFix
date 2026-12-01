@@ -37,6 +37,7 @@ added to this table.
 | Removed archive paths and recovery commit | `Documentation/ARCHIVE.md` |
 | Frozen files and translation exceptions | `Documentation/FROZEN.md` |
 | Folder / file index | `README.md` and the `README.md` inside each folder |
+| Repository plans (cleanup, README, continuation) | `Documentation/Plans/` |
 
 ## Do not touch
 

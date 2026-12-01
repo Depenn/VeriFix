@@ -22,6 +22,7 @@ files. `VERIFIX-FACTS.md` remains the source of truth for numbers.
 | `F5/` | Benchmark freeze: Tier O, X150, Tier R, F6 sample |
 | `F6/` | Main experiment: Core, Tier O, Tier R |
 | `F7/` | Report, citations, tables, figures, demo plan |
+| `Plans/` | Cleanup/English plan and continuation/README plan (historical records) |
 
 ## Rencana vs Pelaksanaan
 

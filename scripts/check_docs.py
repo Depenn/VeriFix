@@ -42,6 +42,7 @@ REQUIRED_READMES = [
     "Documentation/F7/README.md",
     "Documentation/F7/tables/README.md",
     "Documentation/F7/figures/README.md",
+    "Documentation/Plans/README.md",
 ]
 
 # Every run folder under results/v3 and every phase folder under Documentation/F*
@@ -54,6 +55,8 @@ REQUIRED_DOCS = [
     "Documentation/GLOSSARY.md",
     "Documentation/ARCHIVE.md",
     "Documentation/FROZEN.md",
+    "Documentation/Plans/cleanup-english-plan.md",
+    "Documentation/Plans/continuation-and-readme-plan.md",
 ]
 
 EXPECTED_COUNTS = [

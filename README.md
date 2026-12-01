@@ -79,6 +79,7 @@ Official runs must write under `results/v3/` and use `FIXER_BACKEND=http`.
 - Tier names (`X400`, `K1`, …): `Documentation/GLOSSARY.md`
 - Frozen files and translation exceptions: `Documentation/FROZEN.md`
 - Removed archive and recovery: `Documentation/ARCHIVE.md`
+- Planning records (cleanup, README, continuation): `Documentation/Plans/`
 - Per-folder file index: the `README.md` inside each folder
 - Report draft: `Documentation/F7/report-semester-1-draft.md`
 - Folder-level rules for AI assistants: `AGENTS.md`

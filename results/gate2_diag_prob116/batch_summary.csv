@@ -1,2 +1,0 @@
-pair,operator,bug_line,status,reason,passed,api_calls,iterations,rollbacks,elapsed,bug_rank_A,changed_lines,escalated,pass_round,infra_errors
-Prob116_m2014_q3__case_value__L23,case_value,23,PASS,ok,True,1,1,0,84.63,1,23,False,1,0

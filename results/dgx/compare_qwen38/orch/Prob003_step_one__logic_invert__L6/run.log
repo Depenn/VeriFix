@@ -1,6 +1,0 @@
-[iter 0 baseline] FAIL mismatches=20 div=5
-[iter 1] Agent A suspects: [6]
-[iter 1] Agent B guard_ok=True cached=False changed=[6] attempts=1 err=None (28.1s)
-[iter 1] Agent C PASS mismatches=0 div=None :: 
-[iter 1] DITERIMA -> kandidat baru (skor (0, 0, 0))
-[iter 1] PASS -> selesai

@@ -6,10 +6,6 @@
 2. **Rencana aktif** sejak 25 Nov 2026 adalah `VeriFix-Project-Details(new).md`
    (Blueprint v3). Angka hasil tetap dari `VERIFIX-FACTS.md`; angka paper di
    blueprint berasal dari ringkasan AI dan harus dicek ke PDF sebelum dikutip.
-   **Jangan pakai** `VeriFix-Project-Details(old).md` (blueprint v2) atau bagian
-   "relevansi" di `NotebookLMRangkumPaper.md` untuk menentukan scope. Isinya
-   (Llama 3.1 8B, LoRA, Verilator, Docker, HDL-FixBench sebagai benchmark)
-   **sudah tidak berlaku**.
 3. Jangan mengutip angka dari laporan lama tanpa mencocokkannya dengan
    `VERIFIX-FACTS.md` §5. Kalau perlu angka baru, jalankan perintah yang
    tertulis di kolom "Cara cek", lalu perbarui `VERIFIX-FACTS.md`.
@@ -34,7 +30,6 @@ File baru hanya untuk fase atau eksperimen baru, dan barisnya ditambahkan ke tab
 | Laporan semester 1 (English) | `Documentation/F7/Report-Semester1-draft.md`; tabel dan grafik di `Documentation/F7/tables/`, `figures/` dibuat oleh `scripts/f7_tables.py`, `scripts/f7_figures.py` (jangan diedit tangan) |
 | Bahan slide | `Documentation/Presentasi-Poin.md` |
 | Bank tanya-jawab sidang | `Documentation/QA-Dospem.md` |
-| DGX (setup, cara pakai, insiden) | `Documentation/DGX/Pelaksanaan.md` |
 | Arti tiap folder hasil | `results/README.md` |
 | Arsip v1 (riwayat, bukan acuan) | `Documentation/Week 1–8/`, `Documentation/Perbaikan Validitas/`, `Documentation/Audit Pra-GATE 2/`, `VeriFix-Project-Details(old).md`, `NotebookLMRangkumPaper.md` |
 
@@ -65,6 +60,3 @@ File baru hanya untuk fase atau eksperimen baru, dan barisnya ditambahkan ke tab
 - Evaluasi Agent A v3: `python eval/agent_a_v3_eval.py eval --tier X400 --split dev`
   (heldout sudah dijalankan sekali dan dibekukan).
 - Alat v1 (arsip, bukan untuk run baru): `scripts/run_pipeline.py`, `eval/localizer_eval.py`.
-- DGX adalah mesin bersama: wajib batas memori per proses (`ulimit -v`), worker sedikit,
-  `nice -n 19`, dan `pkill -x` (bukan `pkill -f`). Contoh: `tools/dgx/robust_run.sh`.
-  Kunci SSH dimuat oleh user. Rincian: `Documentation/DGX/Pelaksanaan.md`.

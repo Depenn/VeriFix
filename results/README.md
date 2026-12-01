@@ -1,23 +1,45 @@
 # results/
 
-Diberi label 25 November 2026 (Blueprint v3, fase F0).
+## `v3/`: official v3 results
 
-## `v3/`: hasil resmi v3
+All Blueprint v3 runs are written under `results/v3/`. `scripts/run_pipeline.py`
+refuses to write there unless `FIXER_BACKEND` is `http` (`src/official_run.py`,
+`tests/test_official_run.py`).
 
-Semua run Blueprint v3 ditulis di bawah `results/v3/`. `scripts/run_pipeline.py` menolak menulis ke sana kalau
-`FIXER_BACKEND` bukan `http` (`src/official_run.py`, `tests/test_official_run.py`).
+Each run folder contains:
 
-## Semua folder dan berkas lain: arsip v1
+| File | Meaning |
+|---|---|
+| `summary.csv` | One row per pair × condition |
+| `run_config.json` | Model, digest, seed, conditions, pairs file |
+| `report.json` / `f6_report.json` | Metrics and comparisons |
+| `<tier>_<condition>/fix_*.json` | Model replies (cache) |
+| `<tier>_<condition>/run_*.json` | Per-pair step record |
 
-Hasil pipeline v1 (Agent A regex, Agent B menulis ulang modul). **Tidak digabung dengan hasil v3.** Folder-folder ini
-tidak dipindah, karena perintah "Cara cek" di `VERIFIX-FACTS.md` menunjuk ke path-nya.
+**Candidate sources are not committed.** `*_best.sv` and `iter*.sv` are created
+during a run. To re-judge or regenerate a report, replay from cache first:
 
-| Folder | Isi | Catatan |
-|---|---|---|
-| `gate2`, `gate2_replay2`, `gate2_stress*`, `gate2_diag_prob116` | GATE 2 (6 Nov) | Tidak bisa dibuktikan bebas kebocoran (FACTS §6d) |
-| `gate2_sandbox` | GATE 2 ulang lewat `cli_sandbox`, dijeda 21/30 | Tidak dilanjutkan |
-| `phase8` | Fase 8, dijeda 34/40 | Jangan dikutip, jangan `--resume` |
-| `verify_*`, `e2e_specfix`, `leak_ablation`, `sandbox_smoke` | Uji kecil fase 5–7 | Sampel kecil, dipilih |
-| `compare_cli`, `compare_http`, `or_free/` | Pemilihan mesin 10 Nov | Bukan akurasi |
-| `dgx_smoke`, `dgx/compare_qwen38`, `dgx_compare_qwen38.log` | Pemilihan mesin 25 Nov (Qwen3.8 di DGX) | Bukan akurasi; pipeline v1 |
-| berkas `fix_*`/`orch_*` di akar | Run lama tanpa `--out` | |
+```bash
+cp -r results/v3/<run> /tmp/replay_<run>
+FIXER_BACKEND=http python scripts/run_f1.py \
+  --pairs-file <manifest> --out /tmp/replay_<run> \
+  --tiers <tier> --conditions <condition> --offline
+python scripts/f1_report.py --out /tmp/replay_<run>
+```
+
+`f1_report.py` / `f6_report.py` also run the final judge (Yosys + fresh stimulus).
+
+## Kept historical evidence
+
+| Path | What it is |
+|---|---|
+| `tb_hashes.json` | 312 hashes (156 testbenches + 156 references), used by `tools/tb_guard.py` |
+| `f2_judge_selfcheck.json` | F2 final-judge self-check |
+| `f2_evidence_check.json` | F2 evidence-package check |
+| `v3_*_run.log` | Raw run logs |
+
+## Removed v1 results
+
+The v1 result folders were removed from the working tree on 1 Dec 2026. The numbers
+remain in `VERIFIX-FACTS.md` §5, and the files remain in git history. See
+`Documentation/ARCHIVE.md` for the last commit and the full list.

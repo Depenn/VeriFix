@@ -1,55 +1,68 @@
 # F2: Agent C v3 (25 November 2026)
 
-Dikerjakan saat DGX tidak bisa dijangkau dari laptop (TCP port 22 timeout, ping gagal, di jaringan yang sama dengan tunnel yang berhasil siang harinya). Tidak ada panggilan model di fase ini.
+Done while DGX was unreachable from the laptop (TCP port 22 timeout, ping failed,
+on the same network as the tunnel that worked that morning). No model calls in this
+phase.
 
-## Yang dibangun
+## What was built
 
-| Bagian | Berkas | Isi |
+| Part | File | Content |
 |---|---|---|
-| Hakim akhir, formal | `src/final_judge.py` (`formal_equiv`) | Yosys 0.66: `proc -norom`, `clk2fflogic`, `miter -equiv -ignore_gold_x`, `sat -tempinduct`, register tanpa `initial` = X. Keluaran SETARA / BEDA / TAK-TAHU |
-| Hakim akhir, stimulus baru | `src/final_judge.py` (`fresh_stimulus`) | Testbench diferensial acak dengan seed 7001–7003, yang tidak dipakai selama perbaikan |
-| Keputusan | `judge()` | **benar** = lolos + stimulus baru PASS + formal bukan BEDA |
-| Paket bukti | `src/evidence.py` | Output yang salah, jumlah mismatch, waktu pertama, dan tabel ≤8 sampel di sekitar mismatch pertama (input, harapan, sebenarnya). Nilai dibaca sebelum tepi clock. **Belum dipakai di prompt F1** |
-| Skor bergradasi | `src/agent_c_validator.py` (`graded_score`) | −2 tanpa kandidat, −1 gagal compile, selain itu 1 − mismatch/sampel. Hanya metrik; rollback tetap memakai `score_result` |
+| Final judge, formal | `src/final_judge.py` (`formal_equiv`) | Yosys 0.66: `proc -norom`, `clk2fflogic`, `miter -equiv -ignore_gold_x`, `sat -tempinduct`, registers without `initial` start as X. Output EQUIVALENT / DIFFERENT / UNKNOWN |
+| Final judge, fresh stimulus | `src/final_judge.py` (`fresh_stimulus`) | Random differential testbench with seeds 7001–7003, not used during repair |
+| Decision | `judge()` | **correct** = pass + fresh stimulus PASS + formal not DIFFERENT |
+| Evidence package | `src/evidence.py` | Failing outputs, mismatch count, first time, and a table of ≤8 samples around the first mismatch (inputs, expected, actual). Values are read just before the clock edge. **Not yet used in the F1 prompt** |
+| Graded score | `src/agent_c_validator.py` (`graded_score`) | −2 no candidate, −1 compilation failure, otherwise 1 − mismatch/samples. Metric only; rollback still uses `score_result` |
 
-Sinyal internal DUT (blueprint §4.1 butir 2) belum dicoba.
+Internal DUT signals (blueprint §4.1 item 2) were not tried.
 
-## Tiga masalah Yosys yang ditemukan dan diperbaiki
+## Three Yosys problems found and fixed
 
-| Masalah | Dampak sebelum diperbaiki | Perbaikan |
+| Problem | Impact before the fix | Fix |
 |---|---|---|
-| `-set-init-zero` mengabaikan nilai `initial` | Mutasi `initial_value` (Prob104) dinilai SETARA | Register mulai dari X (`-set-init-undef -enable_undef`), dan X di referensi cocok dengan apa pun |
-| Yosys menolak `always_comb` yang membentuk latch | 82 kode rusak dan 7 referensi jadi TAK-TAHU (ERROR) | `always_comb` → `always @*`, hanya untuk Yosys |
-| `case` diubah menjadi ROM (`$meminit`) yang tidak punya model SAT | 72 kode rusak dan 9 referensi jadi TAK-TAHU | `proc -norom` |
+| `-set-init-zero` ignored `initial` values | `initial_value` mutation (Prob104) judged EQUIVALENT | Registers start as X (`-set-init-undef -enable_undef`); X in the reference matches anything |
+| Yosys rejected `always_comb` that forms a latch | 82 buggy modules and 7 references became UNKNOWN (ERROR) | `always_comb` → `always @*`, for Yosys only |
+| `case` converted to ROM (`$meminit`) with no SAT model | 72 buggy modules and 9 references became UNKNOWN | `proc -norom` |
 
-Tanpa `clk2fflogic`, mutasi `posedge_to_negedge` dinilai setara, karena model SAT memperlakukan semua flip-flop sebagai satu langkah clock.
+Without `clk2fflogic`, `posedge_to_negedge` mutations are judged equivalent,
+because the SAT model treats all flip-flops as one clock step.
 
-## Syarat selesai F2
+## F2 completion criteria
 
-`python scripts/f2_judge_selfcheck.py` → `results/f2_judge_selfcheck.json`; `python scripts/f2_evidence_check.py` → `results/f2_evidence_check.json`.
+`python scripts/f2_judge_selfcheck.py` → `results/f2_judge_selfcheck.json`;
+`python scripts/f2_evidence_check.py` → `results/f2_evidence_check.json`.
 
-| Syarat | Hasil | |
+| Requirement | Result | |
 |---|---|---|
-| Paket bukti sah untuk 737 pasangan | **737/737**. Tidak ada nama sinyal internal referensi di bukti | ✅ |
-| Referensi vs referensi: 0 BEDA (156 soal) | **142 SETARA, 14 TAK-TAHU, 0 BEDA**. Stimulus baru 156/156 PASS | ✅ |
-| Kode rusak tidak ada yang SETARA (737) | **704 BEDA, 28 TAK-TAHU, 5 SETARA**. Kelima SETARA diperiksa satu per satu (di bawah) | ✅ dengan catatan |
-| Tier X400 (47) | Referensi vs referensi: 47 TAK-TAHU, 0 BEDA. Kode rusak: **42 BEDA**, 5 TAK-TAHU (4 timeout 300 s, 1 ERROR reset asinkron). Maks 370 s per pemeriksaan | ✅ |
+| Valid evidence package for 737 pairs | **737/737**. No internal reference signal names in the evidence | ✅ |
+| Reference vs reference: 0 DIFFERENT (156 problems) | **142 EQUIVALENT, 14 UNKNOWN, 0 DIFFERENT**. Fresh stimulus 156/156 PASS | ✅ |
+| Buggy code: none EQUIVALENT (737) | **704 DIFFERENT, 28 UNKNOWN, 5 EQUIVALENT**. All five EQUIVALENT checked one by one (below) | ✅ with caveat |
+| Tier X400 (47) | Reference vs reference: 47 UNKNOWN, 0 DIFFERENT. Buggy code: **42 DIFFERENT**, 5 UNKNOWN (4 timeouts 300 s, 1 asynchronous reset ERROR). Max 370 s per check | ✅ |
 
-Kelima kode rusak yang dinilai SETARA:
+The five buggy modules judged EQUIVALENT:
 
-| Pasangan | Sebab | Jenis |
+| Pair | Cause | Type |
 |---|---|---|
-| `Prob078`, `Prob097`, `Prob106`, `Prob114` (`sens_drop`) | Sensitivity list yang tidak lengkap diabaikan saat sintesis, sedangkan simulator mematuhinya | Titik buta formal yang sudah dikenal |
-| `Prob125_kmap3__case_value__L16` | Mutasi membuat input 5 menghasilkan `1'bx`. Yosys memperlakukan `x` di kandidat sebagai *don't care*, sedangkan testbench memperlakukan X di DUT sebagai salah | Titik buta formal |
+| `Prob078`, `Prob097`, `Prob106`, `Prob114` (`sens_drop`) | Incomplete sensitivity list ignored during synthesis, while the simulator follows it | Known formal blind spot |
+| `Prob125_kmap3__case_value__L16` | Mutation makes input 5 produce `1'bx`. Yosys treats `x` in the candidate as *don't care*, while the testbench treats X in the DUT as wrong | Formal blind spot |
 
-Ini bukan bug di alat. Hakimnya tetap aman, karena "benar" juga mensyaratkan lolos testbench dan stimulus baru. Dua titik buta ini harus ditulis di keterbatasan.
+These are not tool bugs. The judge is still safe, because “correct” also requires
+passing the testbench and fresh stimulus. These two blind spots must be listed in
+the limitations.
 
-Penyebab 28 TAK-TAHU: 19 tanpa contoh dalam 24 langkah tapi induksi belum terbukti, 6 ERROR reset asinkron dengan nilai tidak konstan (Yosys `proc`), 3 timeout.
+Causes of the 28 UNKNOWN: 19 no example within 24 steps but induction not proven,
+6 asynchronous reset ERROR with a non-constant value (Yosys `proc`), 3 timeouts.
 
-## Catatan untuk Tier X
+## Note for Tier X
 
-SETARA praktis tidak tercapai di modul 400 baris: referensi vs referensi selalu TAK-TAHU. Jadi di Tier X, lapis formal hanya berfungsi sebagai pendeteksi BEDA. Keputusan "benar" di sana bertumpu pada stimulus baru + tidak BEDA. Jumlah TAK-TAHU dilaporkan.
+EQUIVALENT is practically not reached in 400-line modules: reference vs reference is
+always UNKNOWN. So at Tier X the formal layer only detects DIFFERENT. The “correct”
+decision there rests on fresh stimulus + not DIFFERENT. The number of UNKNOWN is
+always reported.
 
-## Test
+## Tests
 
-1844 lulus (`python -m pytest tests -q`), termasuk `tests/test_final_judge.py`: 7 jenis soal (kombinasional, tepi clock, reset asinkron, nilai initial, FSM, latch, case→ROM), kode lain yang setara, stimulus baru, tabel bukti, dan skor bergradasi.
+1844 pass (`python -m pytest tests -q`), including
+`tests/test_final_judge.py`: 7 problem types (combinational, clock edge,
+asynchronous reset, initial value, FSM, latch, case→ROM), equivalent alternative
+code, fresh stimulus, evidence table, and graded score.

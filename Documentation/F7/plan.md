@@ -1,100 +1,130 @@
-# F7: Laporan dan demo (rencana)
+# F7: Report and Demo (plan)
 
-Ditulis 27 November 2026, setelah F6 selesai dan sebelum laporan atau demo dibuat.
+Written 27 November 2026, after F6 finished and before the report or demo was made.
 
-## Timeline proyek (koreksi dari user, 27 Nov)
+## Project timeline (user correction, 27 Nov)
 
-- Proyek berlangsung **dua semester**. Posisi sekarang: semester 1, setelah midterm, menjelang final term.
-- Proyek **tidak harus selesai** di final term semester 1.
-- **Demo:** final term semester 2, ±awal Juni 2027.
-- Proyek sebaiknya selesai ±Mei 2027 untuk persiapan presentasi final dan demo real-time.
-- Perkiraan lama "selesai ±20 Des 2026" (FACTS §7) **tidak berlaku lagi**.
+- The project runs **two semesters**. Current position: semester 1, after midterm,
+  approaching the final term.
+- The project **does not have to finish** in the semester 1 final term.
+- **Demo:** semester 2 final term, ±early June 2027.
+- The project should finish ±May 2027, in time for the final presentation and
+  real-time demo.
+- The old estimate “finish ±20 Dec 2026” (FACTS §7) **no longer applies**.
 
-Karena itu F7 dibagi dua.
+Therefore F7 is split in two.
 
-| Bagian | Isi | Tenggat |
+| Part | Content | Deadline |
 |---|---|---|
-| **F7a** | Laporan + slide **semester 1** (English, format bebas): hasil F0–F6 | final term semester 1 (±20 Des 2026) |
-| **F7b** | Demo FPGA rem darurat (sebelum vs sesudah VeriFix) + laporan dan slide final | semester 2: selesai ±Mei 2027, demo ±awal Juni 2027 |
+| **F7a** | **Semester 1** report + slides (English, free format): F0–F6 results | Semester 1 final term (±20 Dec 2026) |
+| **F7b** | FPGA emergency-brake demo (before vs after VeriFix) + final report and slides | Semester 2: finish ±May 2027, demo ±early June 2027 |
 
-Pekerjaan riset semester 2 (Horizon 2 blueprint §12, atau perluasan F6) **belum diputuskan**. Ini keputusan user, dibahas setelah F7a. Ini juga menentukan apakah angka F6 tetap menjadi angka final atau ada eksperimen lanjutan.
+Semester 2 research (Blueprint §12 Horizon 2, or an F6 extension) is **not decided**.
+This is a user decision, discussed after F7a. It also determines whether the F6
+numbers remain final or whether there is a follow-up experiment.
 
-## F7a: laporan dan slide semester 1
+## F7a: semester 1 report and slides
 
-**Keputusan user:** laporan tertulis + slide, **English**, format bebas.
+**User decision:** written report + slides, **English**, free format.
 
-### Aturan
+### Rules
 
-- Setiap angka berasal dari berkas hasil lewat skrip, dengan perintah reproduksinya tertulis di lampiran. Tidak ada angka yang disalin tangan (blueprint §8 aturan 6).
-- Angka mengikuti `VERIFIX-FACTS.md`. Angka F6 resmi = `results/v3/f6_*/f6_report.json`.
-- Uji ketahanan hakim (tanpa batas waktu dinding) dilaporkan **terpisah** sebagai analisis ketahanan (keputusan user 27 Nov).
-- **Kutipan paper:** aturan §8 no. 7 mewajibkan setiap kutipan dicek ke PDF asli. Saat ini di laptop hanya ada ringkasan markdown (`AI for Hardware (markdown)/`). PDF diunduh dari sumber publik (arXiv dll.) dan setiap angka yang dikutip dicocokkan. Paper yang PDF-nya tidak bisa didapat tidak dikutip dengan angka.
-- Bahasa klaim mengikuti F6 Pelaksanaan:
-  - K3 vs K1: "tidak terdeteksi", bukan "terbukti nol".
-  - K4 vs K1: "arah konsisten, signifikan di satu tier, tidak lolos koreksi".
-- Hasil negatif tetap ditulis. Tesis blueprint §3 ("lokalisasi berbasis bukti mengembalikan kemampuan") **tidak didukung** oleh K3. Yang didukung secara lemah adalah nilai lokasi yang benar (K4).
+- Every number comes from result files through scripts, with the reproduction
+  command in the appendix. No number is copied by hand (Blueprint §8 rule 6).
+- Numbers follow `VERIFIX-FACTS.md`. Official F6 numbers =
+  `results/v3/f6_*/f6_report.json`.
+- The judge robustness test (without a wall-clock limit) is reported **separately**
+  as a robustness analysis (user decision 27 Nov).
+- **Paper citations:** §8 rule 7 requires every citation to be checked against the
+  original PDF. PDFs are downloaded from public sources (arXiv etc.) and every
+  quoted number is matched. A paper whose PDF cannot be obtained is not quoted with
+  numbers.
+- Claim language follows F6 Pelaksanaan:
+  - K3 vs K1: “not detected”, not “proven zero”.
+  - K4 vs K1: “consistent direction, significant in one tier, does not pass
+    correction”.
+- Negative results are still written. The Blueprint §3 thesis (“evidence-based
+  localization restores the ability”) is **not supported** by K3. What is weakly
+  supported is the value of a correct location (K4).
 
-### Jawaban RQ (blueprint §3) yang akan dilaporkan
+### RQ answers (Blueprint §3) to report
 
-| RQ | Sumber | Status |
+| RQ | Source | Status |
 |---|---|---|
-| RQ1 kurva dilusi | F6 Inti, kurva K0/K1/K3/K4 × S/X150/X400 | ada. Prediksi "selisih ≥15 poin di 400 baris" untuk K3 **salah** (+2,5); untuk K4 +12,5 |
-| RQ2 lokalisasi vs regex, operator baru | F3 heldout + top-1 di F6 (Inti 24/40, Tier O 12/30, Tier R 14/16) | ada. Prediksi "berbasis-bukti tidak jatuh di operator baru" **sebagian salah** |
-| RQ3 lolos-palsu | F6: 5/402 PASS + uji ketahanan | ada, ditambah uji ketahanan |
-| RQ4 biaya | token, jawaban, detik dari `f6_report.json` | ada. Prediksi "token masuk turun ≥50% di tier panjang" diperiksa dari angka F6 (K3 tidak lebih hemat karena prompt tetap seluruh modul, keputusan F4) |
+| RQ1 dilution curve | F6 Core, K0/K1/K3/K4 × S/X150/X400 | available. The prediction “difference ≥15 points at 400 lines” is **wrong** for K3 (+2.5); for K4 +12.5 |
+| RQ2 localization vs regex, new operators | F3 heldout + top-1 in F6 (Core 24/40, Tier O 12/30, Tier R 14/16) | available. The prediction “evidence-based does not fall on new operators” is **partly wrong** |
+| RQ3 false passes | F6: 5/402 PASS + robustness test | available, plus robustness test |
+| RQ4 cost | tokens, replies, seconds from `f6_report.json` | available. The prediction “input tokens fall ≥50% at long tiers” is checked against F6 (K3 is not cheaper because the prompt stays the full module, F4 decision) |
 
-### Grafik (dibuat skrip `scripts/f7_figures.py`, dari `f6_report.json`)
+### Figures (made by `scripts/f7_figures.py`, from `f6_report.json`)
 
-1. **Kurva dilusi** (grafik utama): % benar vs tier (S, X150, X400), satu garis per kondisi, dengan selang Wilson.
-2. Selisih K3−K1 dan K4−K1 per tier, dengan selang bootstrap klaster.
-3. Lokalisasi Agent A: top-1 memuat bug (Inti, Tier O, Tier R) + hasil heldout F3 vs heuristik penulis langsung 44,4%.
-4. Tier O dan Tier R (eksploratif).
-5. Biaya: jawaban dan token masuk per kondisi × tier.
+1. **Dilution curve** (main figure): % correct vs tier (S, X150, X400), one line per
+   condition, with Wilson intervals.
+2. K3−K1 and K4−K1 differences per tier, with cluster bootstrap intervals.
+3. Agent A localization: top-1 contains the bug (Core, Tier O, Tier R) + F3 heldout
+   vs the direct-writer heuristic 44.4%.
+4. Tier O and Tier R (exploratory).
+5. Cost: replies and input tokens per condition × tier.
 
-### Kerangka laporan (English)
+### Report outline (English)
 
 1. Introduction and problem.
-2. Related work (dicek ke PDF).
+2. Related work (checked against PDFs).
 3. System:
    - Agent A, B, C, orchestrator, guard v2, edit format.
-   - Ini termasuk cerita v1 → audit → v3 secara singkat.
+   - This includes a short v1 → audit → v3 story.
 4. Benchmark:
    - Tier S, X150, X400, O, R.
-   - Pembekuan + hash.
-   - Kebocoran yang dicegah.
-5. Experimental design: kondisi K0–K4, metrik benar, statistik, aturan pra-registrasi.
+   - Freeze + hashes.
+   - Leakage prevented.
+5. Experimental design: K0–K4 conditions, correct metric, statistics, pre-registration
+   rules.
 6. Results:
    - RQ1–RQ4.
-   - Uji ketahanan hakim.
+   - Judge robustness test.
 7. Threats to validity / limitations (FACTS §9).
 8. Plan for semester 2.
-9. Appendix: perintah reproduksi, commit beku, daftar berkas.
+9. Appendix: reproduction commands, frozen commits, file list.
 
-### Slide
+### Slides
 
-Dibangun dari `Documentation/Presentasi-Poin.md`, diperbarui dengan hasil F6, dalam English. Bentuk akhir (deck) diputuskan saat dibuat.
+Built from `VERIFIX-FACTS.md` and the F6 results, in English. The final deck shape is
+decided when it is built.
 
-## F7b: demo FPGA (semester 2)
+## F7b: FPGA demo (semester 2)
 
-**Keputusan user:** demo di FPGA, kode rusak (sebelum VeriFix) vs kode benar (sesudah VeriFix), dengan contoh rem darurat. Model papan **belum diketahui** (milik dosen).
+**User decision:** FPGA demo, buggy code (before VeriFix) vs correct code (after
+VeriFix), using an emergency-brake example. The board model is **not known** (it
+belongs to the lecturer).
 
-### Pisahkan dari benchmark
+### Separate from the benchmark
 
-- Desain demo ada di folder tersendiri `demo/brake/`, terpisah dari `data/` dan semua manifest F6. Desain ini **tidak** dihitung sebagai angka eksperimen.
-- Bug demo ditanam sendiri, jadi demo **bukan bukti tambahan** untuk riset. Ini disebut saat demo.
-- Rem mobil asli biasanya bukan FPGA. Disebut sebagai contoh sederhana.
+- The demo design lives in its own `demo/brake/` folder, separate from `data/` and
+  all F6 manifests. It is **not** counted as an experimental number.
+- The demo bug is planted by us, so the demo is **not additional evidence** for the
+  research. This is stated during the demo.
+- A real car brake is usually not an FPGA. It is presented as a simple example.
 
-### Urutan
+### Order
 
-1. **Desain benar** `brake_ref.sv`: masukan jarak + kecepatan (sakelar), keluaran rem/peringatan (LED/7-segmen). Ditambah spec bahasa alami dan testbench, **ditulis sebelum bug dipilih**.
-2. **Bug satu baris** dipilih dan di-commit sebelum VeriFix dijalankan. Contoh: perbandingan terbalik, sehingga rem tidak menyala saat terlalu dekat.
-3. **VeriFix dijalankan** dengan kondisi K3 (Agent A + tangga), model sama dengan F6, lewat DGX. Semua masukan dan keluaran disimpan. Hasilnya dilaporkan apa adanya, termasuk kalau VeriFix gagal.
-4. **Simulasi** sebelum/sesudah (Icarus) + hakim akhir.
-5. **Sintesis generik** dengan Yosys (`synth`) untuk memastikan desain bisa disintesis. Ini tidak bergantung papan.
-6. **Setelah model papan diketahui:** pembungkus top-level (sakelar/LED/clock papan), file constraint, dan bitstream (Vivado/Quartus/nextpnr sesuai papan). Uji di papan.
-7. **Demo real-time:** dua bitstream (rusak dan hasil VeriFix), atau satu sakelar pemilih. Plus cadangan rekaman video kalau papan bermasalah.
+1. **Correct design** `brake_ref.sv`: distance + speed inputs (switches), brake/warning
+   outputs (LED/7-segment). Plus a natural-language spec and a testbench, **written
+   before the bug is chosen**.
+2. **One-line bug** chosen and committed before VeriFix is run. Example: inverted
+   comparison, so the brake does not activate when too close.
+3. **VeriFix is run** under K3 (Agent A + ladder), same model as F6, through DGX. All
+   inputs and outputs are stored. The result is reported as is, including failure.
+4. **Simulation** before/after (Icarus) + final judge.
+5. **Generic synthesis** with Yosys (`synth`) to ensure the design is synthesizable.
+   This does not depend on the board.
+6. **After the board model is known:** top-level wrapper (board switches/LEDs/clock),
+   constraint file, and bitstream (Vivado/Quartus/nextpnr depending on the board).
+   Test on the board.
+7. **Real-time demo:** two bitstreams (buggy and VeriFix result), or one selector
+   switch. Plus a recorded video backup if the board has problems.
 
-### Yang harus user cek
+### What the user must check
 
-- Model papan FPGA dosen dan cara meminjamnya.
-- Toolchain yang dibutuhkan papan itu (Vivado/Quartus bisa berat untuk laptop thin-and-light).
+- The lecturer’s FPGA board model and how to borrow it.
+- The toolchain required by that board (Vivado/Quartus can be heavy for a
+  thin-and-light laptop).

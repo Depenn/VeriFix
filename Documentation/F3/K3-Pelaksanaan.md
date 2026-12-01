@@ -1,75 +1,104 @@
-# Uji K3 cepat (dev): hasil
+# K3 Quick Test (dev): Results
 
-Dijalankan 25–26 November 2026 sesuai `K3-Rencana.md` (aturan di-commit sebelum run, commit `13e00f3`). Tidak ada aturan yang diubah selama run.
+Run 25–26 November 2026 according to `K3-Rencana.md` (rules committed before the
+run, commit `13e00f3`). No rule changed during the run.
 
 ## Run
 
-- 47 pasangan X400 dev, dengan model, digest, seed, guard, dan anggaran yang sama dengan F1.
-- Agent A v3 yang dibekukan (`50072b9`).
-- Hasil ada di `results/v3/k3_dev/`, log di `results/v3_k3_dev_run.log`.
-- DGX jauh lebih lambat dari saat F1: median 170 s per pasangan, padahal di F1 23 s. Prompt-nya sama panjang (±17.800 token), jadi kemungkinan beban DGX dari pengguna lain. Ini tidak memengaruhi hasil, karena tidak ada batas waktu per pasangan dan tidak ada timeout.
+- 47 X400 dev pairs, with the same model, digest, seed, guard, and budget as F1.
+- Frozen Agent A v3 (`50072b9`).
+- Results in `results/v3/k3_dev/`, log in `results/v3_k3_dev_run.log`.
+- DGX was much slower than at F1: median 170 s per pair, versus 23 s at F1. The
+  prompt is the same length (±17,800 tokens), so the likely cause is load from other
+  DGX users. This does not affect the result, because there is no per-pair time
+  limit and no timeout.
 
-## Hasil utama (pasangan sama, N = 47)
+## Main results (same pairs, N = 47)
 
-| Kondisi | Lolos | PASS di jawaban ke-1 | PASS menyentuh baris bug | Benar (hakim akhir) |
+| Condition | Pass | PASS on reply 1 | PASS touches bug line | Correct (final judge) |
 |---|---|---|---|---|
-| K1 tanpa lokasi (F1) | 41 | 38 | 41 | 41 |
-| **K3 Agent A v3 + tangga** | **45** | **39** | 45 | 45 |
-| K4 lokasi orakel (F1) | 46 | 45 | 46 | 46 |
+| K1 no location (F1) | 41 | 38 | 41 | 41 |
+| **K3 Agent A v3 + ladder** | **45** | **39** | 45 | 45 |
+| K4 oracle location (F1) | 46 | 45 | 46 | 46 |
 
 - **K3 vs K1:**
-  - 5 pasangan hanya lolos di K3: Prob079, Prob080, Prob099, Prob109, Prob111.
-  - 1 pasangan hanya lolos di K1: Prob028.
-  - McNemar eksak p = 0,22.
+  - 5 pairs pass only in K3: Prob079, Prob080, Prob099, Prob109, Prob111.
+  - 1 pair passes only in K1: Prob028.
+  - Exact McNemar p = 0.22.
 - **K3 vs K4:**
-  - 0 pasangan hanya lolos di K3, 1 pasangan hanya lolos di K4 (Prob121).
+  - 0 pairs pass only in K3, 1 only in K4 (Prob121).
   - p = 1.
-- **Selisih K1 → K4 sebanyak 5 pasangan; K3 menutup 4 di antaranya.** Ini dev dan N kecil, jadi hanya arah, bukan bukti.
-- **Anak tangga tempat PASS tercapai:**
-  - Anak tangga 1 (fragmen peringkat 1): 40.
-  - Anak tangga 2 (tiga teratas): 2.
-  - Anak tangga 3 (kerucut): 1.
-  - Anak tangga 4 (seluruh modul): 2.
-- **Fragmen peringkat 1 memuat baris bug di 41 dari 47 pasangan (87%).** Angka ini cocok dengan Top-1 tuning dev (87,2%) dan lebih tinggi daripada heldout X400 (58,8%). Ke-47 pasangan ini dev, jadi di data baru angkanya mungkin lebih rendah.
-- **Hakim akhir (`results/v3/k3_dev/report.md`):** 45/45 kandidat yang lolos juga lolos stimulus baru (seed 7001–7003), dan tidak ada yang BEDA. Formal selalu TAK-TAHU di X400.
-  - 41/45 teksnya sama persis dengan referensi (spasi dan nama modul diabaikan).
-  - Prob056 dan Prob065 hanya beda penulisan yang jelas setara: tanda kurung pada `a&~b | ~c&b`, dan `~&{a,b,c,d}` = `~(a&b&c&d)`.
-  - Prob070 (`1'bx` disederhanakan) dan Prob118 (`=` jadi `<=` di reset) tidak terbantah, belum terbukti benar. Keduanya sama dengan F1.
-- **Seri di peringkat 1:** 44 pasangan tidak ada seri, 2 pasangan seri 2 fragmen, 1 pasangan seri 4 fragmen.
+- **The K1 → K4 gap is 5 pairs; K3 closes 4 of them.** This is dev and N is small,
+  so it is a direction, not proof.
+- **Ladder step where PASS was reached:**
+  - Step 1 (top-1 fragment): 40.
+  - Step 2 (top-3): 2.
+  - Step 3 (cone): 1.
+  - Step 4 (whole module): 2.
+- **The rank-1 fragment contains the bug line in 41 of 47 pairs (87%).** This
+  matches dev tuning Top-1 (87.2%) and is higher than heldout X400 (58.8%). All 47
+  are dev, so the number on new data may be lower.
+- **Final judge (`results/v3/k3_dev/report.md`):** 45/45 passing candidates also
+  passed fresh stimulus (seeds 7001–7003), and none was DIFFERENT. Formal always
+  UNKNOWN at X400.
+  - 41/45 are textually identical to the reference (spaces and module names
+    ignored).
+  - Prob056 and Prob065 differ only in clearly equivalent notation: parentheses on
+    `a&~b | ~c&b`, and `~&{a,b,c,d}` = `~(a&b&c&d)`.
+  - Prob070 (`1'bx` simplified) and Prob118 (`=` to `<=` in reset) are not refuted,
+    not proven correct. Both are the same as F1.
+- **Ties at rank 1:** 44 pairs no tie, 2 pairs a 2-fragment tie, 1 pair a 4-fragment
+  tie.
 
-## Biaya lokalisasi yang salah
+## The cost of a wrong location
 
-**Di jawaban pertama, K3 hampir tidak lebih baik daripada K1 (39 vs 38).** Ada dua efek yang saling meniadakan:
+**On the first reply, K3 is barely better than K1 (39 vs 38).** Two effects cancel
+each other:
 
-- **Agent A membantu (5 pasangan).** K3 lolos di jawaban pertama, K1 tidak: Prob039, Prob079, Prob099, Prob109, Prob111.
-- **Agent A menghambat (4 pasangan).** K1 lolos di jawaban pertama, K3 tidak: Prob034, Prob060, Prob074, Prob119.
-  - Keempatnya `posedge_to_negedge`, yaitu operator terlemah Agent A di F3 (Top-1 heldout 18%).
-  - Fragmen peringkat 1 salah, dan model dikurung di sana.
-  - Tangga tetap menyelamatkan keempatnya, tapi butuh 3–5 jawaban.
+- **Agent A helps (5 pairs).** K3 passes on the first reply, K1 does not: Prob039,
+  Prob079, Prob099, Prob109, Prob111.
+- **Agent A hurts (4 pairs).** K1 passes on the first reply, K3 does not: Prob034,
+  Prob060, Prob074, Prob119.
+  - All four are `posedge_to_negedge`, the weakest operator for Agent A in F3
+    (heldout Top-1 18%).
+  - The rank-1 fragment is wrong, and the model is confined there.
+  - The ladder still saves all four, but it needs 3–5 replies.
 
-**Sinyal yang terbuang:**
+**Wasted signal:**
 
-- **Di Prob034 dan Prob074, jawaban pertama model mencoba mengedit baris bug yang sebenarnya** (361 dan 222). Guard menolaknya karena di luar fragmen dari Agent A.
-- **Di Prob121, baris bug (302) sudah termasuk di anak tangga 3 (301–304)**, tapi model menjawab dengan edit yang tidak mengubah apa-apa. Hasilnya tetap gagal.
-- **Prob028 gagal di K3 dan K4, tapi lolos di K1.**
-  - Di jawaban 1–2, fragmen yang dibatasi memuat bug (397–402), dan editnya diterima sebagai "lebih baik".
-  - Setelah itu kode terbaik terkunci di kandidat setengah jadi.
-  - K1 lolos di jawaban ke-2 dengan mengedit baris yang sama (398–399, di dalam fragmen).
-  - Jadi bedanya bukan wilayah, tapi jawaban model yang berubah karena kalimat lokasi di prompt. Ini variasi model, bukan efek lokasi.
+- **In Prob034 and Prob074, the model’s first answer tried to edit the actual bug
+  line** (361 and 222). The guard rejected it because it was outside Agent A’s
+  fragment.
+- **In Prob121, the bug line (302) was already in step-3 region (301–304)**, but the
+  model answered with an edit that changed nothing. It still failed.
+- **Prob028 fails in K3 and K4 but passes in K1.**
+  - In replies 1–2, the restricted fragment contains the bug (397–402), and the edit
+    is accepted as “better”.
+  - After that, the best code is locked into a half-finished candidate.
+  - K1 passes on reply 2 by editing the same lines (398–399, inside the fragment).
+  - So the difference is not the region but the model answer changing because of the
+    location sentence. This is model variation, not a location effect.
 
-## Akibatnya untuk tangga F4 (usulan, belum diputuskan)
+## Consequences for the F4 ladder (proposal, not decided)
 
-1. **Edit di luar wilayah dipakai sebagai sinyal, bukan sekadar ditolak.**
-   - Kalau model mencoba mengedit di luar wilayah, langsung naik anak tangga.
-   - Atau tambahkan fragmen yang ingin diedit model ke wilayah yang boleh diedit, kalau fragmen itu ada di kerucut output yang gagal.
-2. **Naik lebih cepat kalau jawaban mengulang.** Dengan temperatur 0, jawaban ke-2 di anak tangga 1 sering sama dengan jawaban pertama (Prob119, Prob121, Prob080).
-3. **Hati-hati untuk bug di sisi clock.**
-   - Agent A lemah untuk `posedge_to_negedge`.
-   - Pertimbangkan memasukkan blok `always` ber-clock di kerucut sebagai kandidat anak tangga 1.
-   - **Tapi aturan apa pun harus ditulis sebelum dilihat datanya.** Ke-47 pasangan ini sudah dipakai, jadi tangga F4 harus diuji di pasangan lain.
+1. **An edit outside the region is used as a signal, not just rejected.**
+   - If the model tries to edit outside the region, go up one ladder step.
+   - Or add the fragment the model wants to edit to the allowed region, if that
+     fragment is in the failing-output cone.
+2. **Go up faster when the answer repeats.** With temperature 0, the second answer
+   at step 1 is often identical to the first (Prob119, Prob121, Prob080).
+3. **Be careful with clock-side bugs.**
+   - Agent A is weak for `posedge_to_negedge`.
+   - Consider including clocked `always` blocks in the cone as step-1 candidates.
+   - **But any rule must be written before seeing the data.** These 47 pairs are
+     already used, so the F4 ladder must be tested on other pairs.
 
-## Keterbatasan
+## Limitations
 
-- Data dev, dan pasangan F1 juga sumber pilihan tangga ini. Hasil ini tidak boleh jadi klaim akhir.
-- K1/K4 dijalankan 25 Nov dan K3 25–26 Nov. Modelnya sama (digest dicek di awal batch). Dengan seed 42 dan temperatur 0, jawabannya deterministik untuk prompt yang sama, tapi prompt K3 berbeda kalimat lokasinya.
-- Hakim akhir di X400: formal selalu TAK-TAHU (F2), jadi "benar" di sini berarti lolos + lolos stimulus baru + tidak BEDA.
+- Dev data, and the F1 pairs are also the source of this ladder design. This result
+  cannot be the final claim.
+- K1/K4 ran 25 Nov and K3 25–26 Nov. The model is the same (digest checked at batch
+  start). With seed 42 and temperature 0, answers are deterministic for the same
+  prompt, but the K3 prompt differs in the location sentence.
+- Final judge at X400: formal always UNKNOWN (F2), so “correct” here means pass +
+  fresh stimulus + not DIFFERENT.

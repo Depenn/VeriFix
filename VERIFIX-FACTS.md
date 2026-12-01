@@ -1,443 +1,508 @@
-# VeriFix — Fakta Proyek (Sumber Kebenaran)
+# VeriFix — Project Facts (Source of Truth)
 
-> **Dokumen ini adalah acuan utama.** Kalau ada dokumen lain yang bertentangan
-> dengan isi file ini, file ini yang benar.
-> Terakhir diperbarui: **27 November 2026** (perapihan dokumen: label v1/v3 di §3–§10, peta dokumen di `AGENTS.md`, Laporan Minggu 1–6 dihapus; DGX jadi mesin komputasi §6d; F6 selesai, hasil utama §7 F6; F5 selesai, benchmark F6 beku §7; F4 selesai + pembekuan B/orchestrator §7; uji K3 dev §7 F3; Blueprint v3 diadopsi 25 Nov §7, status DGX §6d). Angka terakhir
-> diverifikasi 7 November 2026 untuk pipeline v1 (audit akses tool Agent B dan jalur `cli_sandbox`, lihat §6d; GATE 2 §6c;
-> sebelumnya 5 Nov §6b, 2 Nov §6); angka v3 di §5 dan §7 terakhir 27 Nov. Semua angka di sini dijalankan ulang, bukan dikutip dari laporan lama.
+> **This document is the main reference.** If another document contradicts it,
+> this file is correct.
+> Last updated: **1 December 2026** (repository cleanup: v1 archive and DGX notes
+> removed; active documentation translated to English; numbers unchanged; F6
+> robustness check for Tier O added 1 Dec; official F6 numbers are from 27 Nov).
+> The last full number verification for the v1 pipeline was 7 November 2026
+> (tool-access audit and `cli_sandbox`, §6d; GATE 2 §6c; earlier 5 Nov §6b, 2 Nov
+> §6). v3 numbers in §5 and §7 were last verified 27 Nov. Every number here was
+> re-run, not copied from an old report.
 >
-> **Rencana aktif (sejak 25 Nov 2026):** `VeriFix-Project-Details(new).md` (Blueprint v3). Blueprint itu
-> rencana, bukan sumber angka; angka paper di dalamnya berasal dari ringkasan AI dan harus dicek ke PDF.
+> **Active plan (since 25 Nov 2026):** `VeriFix-Project-Details(new).md`
+> (Blueprint v3). The blueprint is a plan, not a number source; paper numbers in
+> it came from AI summaries and must be checked against the PDFs.
 >
-> Dokumen historis yang **tidak berlaku lagi** untuk scope:
-> `VeriFix-Project-Details(old).md` (blueprint v2, 5 Okt), `NotebookLMRangkumPaper.md`
-> (bagian "relevansi"-nya masih membahas Llama/LoRA/Docker). Peta semua dokumen dan labelnya
-> (`ARSIP` / `USANG` di baris pertama): `AGENTS.md`.
+> Historical documents that no longer define scope: `VeriFix-Project-Details(old).md`
+> (v2 blueprint), `NotebookLMRangkumPaper.md` (its “relevance” section still
+> discusses Llama/LoRA/Docker). Removed paths and recovery commits are listed in
+> `Documentation/ARCHIVE.md`.
 >
-> **Label v1 / v3 di file ini:** bagian yang hanya berlaku untuk pipeline v1 (Okt–Nov) diberi tanda
-> **v1 (arsip)**. Itu riwayat, bukan rencana atau hasil v3.
+> **v1 / v3 labels in this file:** sections that only apply to the v1 pipeline
+> (Oct–Nov) are marked **v1 (archive)**. They are history, not the v3 plan or
+> results.
 
 ---
 
-## 1. VeriFix dalam 1 kalimat
+## 1. VeriFix in one sentence
 
-VeriFix adalah program yang menerima modul Verilog yang salah, **menunjuk
-baris yang kemungkinan salah** (Agent A), **meminta AI memperbaiki baris itu
-saja** (Agent B), lalu **membuktikan perbaikannya benar dengan simulasi
-testbench** (Agent C). Langkah B dan C diulang sampai lolos atau batas habis.
+VeriFix is a program that takes a broken Verilog module, **points to the line that
+is likely wrong** (Agent A), **asks an AI to repair only that line** (Agent B),
+and **proves the repair with testbench simulation** (Agent C). Steps B and C are
+repeated until the testbench passes or the budget runs out.
 
-## 2. VeriFix dalam 1 paragraf
+## 2. VeriFix in one paragraph
 
-LLM sudah lumayan jago *menulis* Verilog baru, tapi sering ngawur kalau
-disuruh *memperbaiki* kode yang sudah ada. Patch-nya kebesaran, merusak
-bagian lain, atau kelihatan benar padahal salah fungsi. Paper ARSP
-(dicek ke PDF 27 Nov) menemukan 142 dari 145 bug (97,9%) berada di dalam satu fragmen semantik,
-jadi perbaikan yang **kecil dan terarah** masuk akal. VeriFix menguji ide itu: **cari dulu lokasinya,
-baru perbaiki sedikit, lalu verifikasi dengan simulator.** AI tidak pernah
-dipercaya begitu saja. Yang memutuskan benar/salah adalah simulator
-(Icarus Verilog) dan testbench yang dikunci dengan hash, supaya AI tidak
-bisa "curang".
+LLMs can write new Verilog reasonably well, but they often fail when asked to
+*repair* existing code. Patches are too large, break other parts, or look correct
+while being functionally wrong. The ARSP paper (checked against the PDF on 27 Nov)
+found 142 of 145 bugs (97.9%) inside a single semantic fragment, so **small,
+targeted repairs** make sense. VeriFix tests that idea: **locate first, repair a
+little, then verify with a simulator.** The AI is never trusted. The decision is
+made by the simulator (Icarus Verilog) and a testbench locked by hash, so the AI
+cannot cheat.
 
 ---
 
-## 3. Scope: dulu vs sekarang
+## 3. Scope: then vs now
 
-Proposal awal terlalu besar untuk waktu 11 minggu, jadi dipangkas pada 5 Okt 2026.
+The original proposal was too large for 11 weeks, so it was cut on 5 Oct 2026.
 
-> **v1 (arsip) untuk kolom ketiga.** Kolom itu = keputusan v1 (5 Okt). Yang berubah di v3 ada di paragraf
-> "Perubahan v3" di bawah tabel, model di §7 F0, timeline di §7 (dua semester).
+> **v1 (archive) for the third column.** That column is the v1 decision (5 Oct).
+> What changed in v3 is in the “v3 changes” paragraph below the table, the model
+> in §7 F0, and the two-semester timeline in §7.
 
-| Aspek | Proposal awal (TIDAK BERLAKU) | **v1 (Okt–Nov)** | Alasan |
+| Aspect | Original proposal (NOT APPLICABLE) | **v1 (Oct–Nov)** | Reason |
 |---|---|---|---|
-| Model AI | Llama 3.1 8B + fine-tune LoRA | **Model gratis `opencode/big-pickle`** lewat `opencode run` | Fine-tune butuh 1–2 bulan + GPU. Paper HWFixBench: model Verilog hasil fine-tune bisa lebih buruk dari base model |
-| Simulator | Verilator | **Icarus Verilog 13.0** (via MSYS2) | Sudah terpasang, cukup untuk modul kecil |
-| Lingkungan | Docker | **Langsung di Windows** | Tidak perlu Docker/WSL |
-| Benchmark | HDL-FixBench (OpenTitan, CVA6; **paper tidak ditemukan, jangan dikutip**) | **VerilogEval v2** (156 soal) + bug buatan sendiri | HDL-FixBench butuh Docker, dan Icarus tidak bisa compile proyek sebesar itu |
-| Agent A | Rule-based + LLM | **Rule-based saja (regex), tanpa AI** | Gratis, cepat, deterministik |
-| Durasi | 9 bulan | **11 minggu** (mulai 5 Okt 2026) | Sisa waktu nyata |
+| AI model | Llama 3.1 8B + LoRA fine-tune | **Free `opencode/big-pickle`** via `opencode run` | Fine-tuning needs 1–2 months + GPU. HWFixBench: a Verilog fine-tune can be worse than the base model |
+| Simulator | Verilator | **Icarus Verilog 13.0** (MSYS2) | Already installed; enough for small modules |
+| Environment | Docker | **Native Windows** | No Docker/WSL needed |
+| Benchmark | HDL-FixBench (OpenTitan, CVA6; **paper not found, do not cite**) | **VerilogEval v2** (156 problems) + self-made bugs | HDL-FixBench needs Docker; Icarus cannot compile a project that large |
+| Agent A | Rule-based + LLM | **Rule-based only (regex), no AI** | Free, fast, deterministic |
+| Duration | 9 months | **11 weeks** (started 5 Oct 2026) | Actual remaining time |
 
-**Yang tidak berubah:** 3 agent (Cari → Perbaiki → Cek), loop berulang, dan
-prinsip "AI memperbaiki kode yang ada, bukan menulis dari nol".
+**What did not change:** 3 agents (Find → Repair → Check), the repair loop, and
+the principle “AI repairs existing code, not write from scratch”.
 
-**Perubahan v3 (diadopsi 25 Nov; F0–F6 selesai per 27 Nov, §7):** pertanyaan riset menjadi "kurva dilusi" (mode lokalisasi ×
-panjang modul), Agent A berbasis bukti simulasi (aturan regex v1 tetap disimpan sebagai pembanding `statis`),
-Agent B menulis edit cari-ganti, hakim akhir terpisah (stimulus baru + ekuivalensi formal), backend resmi hanya
-`http`, dan benchmark bertingkat S/X/O/R. Rinciannya di Blueprint v3 §1 dan §4–§6. Tabel di atas dan §4 masih
-menggambarkan kode v1 yang ada sekarang.
+**v3 changes (adopted 25 Nov; F0–F6 done by 27 Nov, §7):** the research question
+became the “dilution curve” (localization mode × module length). Agent A is
+evidence-based (the v1 regex rules remain as the `static` comparison), Agent B
+writes search-and-replace edits, the final judge is separate (fresh stimulus +
+formal equivalence), the only official backend is `http`, and the benchmark has
+tiers S/X/O/R. Details: Blueprint v3 §1 and §4–§6. The table above and §4 still
+describe the v1 code.
 
 ---
 
-## 4. Cara kerja pipeline
+## 4. How the pipeline works
 
-> **v1 (arsip).** Bagian ini menggambarkan pipeline v1: Agent A regex, ronde + eskalasi, line guard, batas
-> 900 s / 15 panggilan. Sebagian berkasnya masih dipakai v3 dan beku (daftar di §7 F4). Alur v3 (kondisi K0–K4,
-> tangga, blok EDIT, hakim akhir): Blueprint v3 §4 dan §7 F1–F4 di bawah.
+> **v1 (archive).** This section describes the v1 pipeline: regex Agent A, rounds +
+> escalation, line guard, 900 s / 15 calls. Some files are still used by v3 and
+> are frozen (list in §7 F4). The v3 flow (conditions K0–K4, ladder, EDIT blocks,
+> final judge): Blueprint v3 §4 and §7 F1–F4 below.
 
 ```
- Dataset bug  ──►  ORCHESTRATOR  (src/orchestrator.py)
- (data/injected)        │  cek hash testbench SEBELUM & SESUDAH (anti-curang)
+ Dataset of bugs  ──►  ORCHESTRATOR  (src/orchestrator.py)
+ (data/injected)        │  testbench hash check BEFORE & AFTER (anti-cheat)
                         ▼
-                 ┌─ Agent A  Localizer ─► "baris 8 paling mencurigakan"
+                 ┌─ Agent A  Localizer ─► "line 8 is the most suspicious"
                  │
-   maks 5x/ronde ├─ Agent B  Fixer (AI) ─► kode baru, HANYA baris curiga yang boleh berubah
+   max 5x/round  ├─ Agent B  Fixer (AI) ─► new code, ONLY the suspect line may change
                  │
-                 └─ Agent C  Validator ─► PASS / FAIL + jumlah mismatch + petunjuk singkat
+                 └─ Agent C  Validator ─► PASS / FAIL + mismatch count + short hint
                         │
-                        ├─ PASS  → selesai
-                        ├─ FAIL tapi lebih baik → simpan sebagai kandidat terbaik
-                        └─ FAIL lebih buruk     → ROLLBACK ke kandidat terbaik
+                        ├─ PASS  → done
+                        ├─ FAIL but better → keep as best candidate
+                        └─ FAIL worse     → ROLLBACK to best candidate
 ```
 
-| Komponen | Input | Output | File |
+| Component | Input | Output | File |
 |---|---|---|---|
-| **Mesin suntik bug** | Jawaban benar `_ref.sv` | Versi rusak + nomor baris bug (kunci jawaban) | `src/inject.py`, `tools/build_dataset.py` |
-| **Agent A — Localizer** | Kode rusak | Daftar ≤10 baris curiga, urut dari skor tertinggi | `src/agent_a_localizer.py` |
-| **Agent B — Fixer** | Kode rusak + baris curiga + spesifikasi + feedback C | Kode hasil perbaikan (ditolak kalau mengubah baris di luar daftar) | `src/agent_b_fixer.py` |
-| **Agent C — Validator** | Kode kandidat + testbench | PASS/FAIL, jumlah mismatch, waktu mismatch pertama | `src/agent_c_validator.py` |
-| **Orchestrator** | Satu pasangan bug | Status akhir: `PASS` / `FAIL` / `LIMIT` / `TAMPERED` | `src/orchestrator.py` |
-| **Kunci testbench** | 156 testbench | Hash SHA-256; berubah → `TAMPERED` | `tools/tb_guard.py` |
+| **Bug injector** | Correct answer `_ref.sv` | Broken version + bug line (answer key) | `src/inject.py`, `tools/build_dataset.py` |
+| **Agent A — Localizer** | Broken code | Up to 10 suspect lines, highest score first | `src/agent_a_localizer.py` |
+| **Agent B — Fixer** | Broken code + suspect lines + specification + C feedback | Repaired code (rejected if it changes lines outside the list) | `src/agent_b_fixer.py` |
+| **Agent C — Validator** | Candidate code + testbench | PASS/FAIL, mismatch count, first mismatch time | `src/agent_c_validator.py` |
+| **Orchestrator** | One bug pair | Final status: `PASS` / `FAIL` / `LIMIT` / `TAMPERED` | `src/orchestrator.py` |
+| **Testbench lock** | 156 testbenches | SHA-256; changed → `TAMPERED` | `tools/tb_guard.py` |
 
-Batas keras per pasangan: **5 iterasi per ronde (maks 2 ronde), total 900 detik, total 15
-panggilan AI.** Satu panggilan AI maks 300 detik.
+Hard limits per pair: **5 iterations per round (max 2 rounds), 900 s total, 15 AI
+calls total.** One AI call max 300 s.
 
-**Eskalasi (sejak 6 Nov):** kalau ronde 1 (top-10 Agent A) gagal semua, ronde 2 memakai
-**semua baris kode** sebagai baris curiga. Aturan Agent A tidak berubah. Ronde tempat
-PASS tercapai dicatat di `pass_round`; **hanya `pass_round = 1` yang murni hasil top-10 Agent A.**
+**Escalation (since 6 Nov):** if all round 1 attempts (Agent A top-10) fail, round
+2 uses **all code lines** as suspects. Agent A rules do not change. The round in
+which PASS was reached is stored in `pass_round`; **only `pass_round = 1` is purely
+the result of Agent A top-10.**
 
-### Contoh nyata (Prob012, gerbang XNOR)
+### A real example (Prob012, XNOR gate)
 
-| Tahap | Isi |
+| Stage | Content |
 |---|---|
-| Kode benar | `assign out = ~(a^b);` |
-| Bug disuntik (operator `logic_invert`, baris 8) | `assign out = ~(~(a^b));` → hasilnya XOR, bukan XNOR |
-| Agent C baseline | FAIL, **219 mismatch dari 219 sampel** |
-| Agent A | Baris 8 di peringkat 1 (aturan `NEG_RHS`: assign dengan `~`) |
-| Agent B (AI) | Mengembalikan `assign out = ~(a^b);`, hanya baris 8 yang berubah |
-| Agent C | **PASS**, 0 mismatch |
+| Correct code | `assign out = ~(a^b);` |
+| Injected bug (`logic_invert`, line 8) | `assign out = ~(~(a^b));` → XOR, not XNOR |
+| Agent C baseline | FAIL, **219 mismatches out of 219 samples** |
+| Agent A | Line 8 ranked 1 (`NEG_RHS` rule in v1) |
+| Agent B (AI) | Returns `assign out = ~(a^b);`, only line 8 changed |
+| Agent C | **PASS**, 0 mismatches |
 
-Reproduksi tanpa AI (replay cache): salin `results/verify_2026-11-05_guard` ke folder
-sementara, lalu `python scripts/run_pipeline.py --out <folder> --work <folder>/orch --pair Prob012_xnorgate__logic_invert__L8`
-→ PASS, 0 panggilan AI. (Disalin dulu karena run menimpa `orch_*.json` dan
-`batch_summary.csv` di folder `--out`.)
+Reproduction without AI (replay cache): copy `results/verify_2026-11-05_guard`
+(the v1 archive is removed from the working tree; recover it from the commit in
+`Documentation/ARCHIVE.md`) to a temporary folder, then
+`python scripts/run_pipeline.py --out <folder> --work <folder>/orch --pair Prob012_xnorgate__logic_invert__L8`
+→ PASS, 0 AI calls. Copy first because the run overwrites `orch_*.json` and
+`batch_summary.csv` in `--out`.
 
 ---
 
-## 5. Angka yang sudah diverifikasi (terakhir 27 Nov 2026, F6; angka v1 terakhir 6 Nov)
+## 5. Verified numbers (last verified 27 Nov 2026, F6; v1 numbers last 6 Nov)
 
-> **Campuran v1 dan v3.** Baris "Agent A" (resmi, dev, semua 737, acak, tanpa aturan, operator terlemah) =
-> Agent A **v1** (regex). Baris "Pipeline", "Efek bocoran", "GATE 2", "Mutu patch", "Run stres", "fase 8" =
-> hasil pipeline **v1 (arsip)**, bukan akurasi. Baris "F6" (paling bawah) = hasil **v3** resmi. Angka Agent A v3:
-> §7 F3. Dataset, test otomatis, dan kunci anti-curang berlaku untuk keduanya.
+> **Mix of v1 and v3.** The “Agent A” row (official, dev, all 737, random, no
+> rules, weakest operator) is Agent A **v1** (regex). “Pipeline”, “Leak effect”,
+> “GATE 2”, “Patch quality”, “Stress run”, “phase 8” are **v1 (archive)** results,
+> not accuracy. The “F6” rows at the bottom are **v3** results. Agent A v3 numbers:
+> §7 F3. The dataset, automated tests, and anti-cheat keys apply to both.
 
-| Hal | Nilai | Cara cek |
+| Item | Value | How to check |
 |---|---|---|
-| Soal VerilogEval di dataset asli | 156 | `Dataset/patched/*_test.sv` |
-| Pasangan bug di `data/injected/` | **737 pasangan, 156/156 soal** (dibangun ulang 2 Nov) | `ls data/injected \| wc -l` |
-| Operator mutasi yang menghasilkan bug | 11 dari 12 (`blocking_to_nonblocking` = 0) | `ls data/injected` dikelompokkan per operator |
-| **Agent A — angka resmi** (heldout Prob128–156, N=272) | **Top-1 48,9% / Top-3 71,7% / MRR 0,620** | `python eval/localizer_eval.py` (bagian "per split") |
-| Agent A pada split dev (Prob001–127, dipakai menyusun aturan) | 68,8% / 91,2% / 0,807 — **jangan dikutip sebagai akurasi** | idem |
-| Agent A semua 737 (dev + heldout campur) | 61,5% / 84,0% / 0,738 | idem |
-| Tebak acak (heldout) | Top-1 5,8% / Top-3 16,6% | idem |
-| Agent A tanpa aturan khusus-operator (heldout) | Top-1 9,6% / Top-3 29,8% | idem |
-| Agent A operator terlemah (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 di Top-1 | idem |
-| Agent C — PASS palsu aturan lama / baru | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` |
-| Test otomatis | **2917 lulus** (26 Nov malam, + Tier O 950 kunci jawaban, OX400, Tier R). Sebelumnya 1870 (26 Nov, + tangga K3v2 dan replay offline). Sebelumnya 1847 (25 Nov malam, termasuk hakim akhir dan paket bukti F2, termasuk perkakas fase 8, jalur `http` dengan server tiruan, jalur `cli_sandbox`, pengaman `results/v3/`, format edit v3 untuk 737 + 47 kunci jawaban, kebocoran prompt v3, dan loop v3) | `python -m pytest tests -q` |
-| Kunci anti-curang | 312 berkas: 156 testbench + 156 referensi (5 Nov) | `python tools/tb_guard.py verify` |
-| Pipeline end-to-end (spec asli + Agent C baru) | **13/13 PASS** (3 pasangan Minggu 6 + 10 acak seed 42) — **sampel kecil** | `results/e2e_specfix/`, `results/leak_ablation/` |
-| Efek bocoran spec (10 pasangan) | bocor 10/10 vs asli 10/10 — tidak ada beda di sampel ini | `python scripts/leak_ablation.py` |
-| Pipeline setelah audit 5 Nov + guard diperketat | **6/6 PASS** di iterasi 1, semua patch 1 baris (3 pasangan Minggu 6 + 3 heldout yang sulit bagi Agent A) — **sampel kecil, dipilih, bukan tingkat keberhasilan** | `results/verify_2026-11-05_guard/` |
-| **GATE 2 (split dev, 30 pasangan, 30 soal)** | **LULUS, G1–G5.** 29/30 PASS (selang 95%: 83,3–99,4%), 28 di iterasi 1, 36 panggilan AI, median 22,6 s/pasangan. **Optimistis, jangan dikutip sebagai akurasi VeriFix. Belum bisa dibuktikan bebas dari kebocoran kunci jawaban (§6d)** | `python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay results/gate2_replay2` |
-| Mutu patch GATE 2 | 29/29 menyentuh baris bug, 28/29 satu baris, 24/29 sama persis dengan kunci jawaban (5 sisanya diperiksa manual: setara) | idem |
-| Run stres (4 pasangan dev, baris bug di luar jangkauan, setelan khusus 2 iterasi/ronde) | **0/4 PASS di ronde 1, 4/4 di ronde 2**, 4/4 menyentuh baris bug. Menguji jalur eskalasi, **bukan tingkat keberhasilan** | `results/gate2_stress_v2/` |
-| Pasangan heldout yang pernah dijalankan AI sebelum fase 8 | **6 pasangan** (3 di `results/verify_*`, 3 di `results/leak_ablation/`). `results/e2e_specfix/` hanya berisi soal dev | `tests/test_phase8.py` |
-| Sampel fase 8 dan 9 (run fase 8 berjalan sebagian, lihat §7) | 40 pasangan heldout, 29 soal, maks 2 per soal, seed 42. Top-10 Agent A di sampel 97,5% vs 89,8% di pool (hanya 1/40 di luar top-10) | `python scripts/select_phase8_pairs.py`, `eval/phase8_pairs.txt` |
-| **F6 Inti (v3, 40 pasangan heldout, 22 soal) — % benar** | S: K0 62,5 / K1 90,0 / K3 90,0 / K4 97,5. X150: K1 70,0 / K3 75,0 / K4 90,0. X400: K1 67,5 / K3 70,0 / K4 80,0. 0 LIMIT (27 Nov) | `python scripts/f6_report.py --out results/v3/f6_inti` |
-| **F6 uji utama (McNemar eksak, benar)** | K3 vs K1: S 2:2 p 1,0; X150 3:1 p 0,625; X400 3:2 p 1,0. K4 vs K1: S 3:0 p 0,25; X150 9:1 **p 0,0215**; X400 7:2 p 0,18. 6 uji tanpa koreksi; Bonferroni (0,008) tidak terlewati | idem |
-| Panjang modul sampel F6 Inti (baris mentah, 40 pasangan) | S median 38 (17–78), X150 171 (152–187), X400 443 (418–462). Catatan: "253 baris" di F3 = baris pernyataan di dalam fragmen, bukan baris mentah (X400 heldout mentah median 442) | `python scripts/f7_tables.py` → `Documentation/F7/tables/t1_module_lengths.md` |
-| F6 Agent A di run (fragmen top-1 memuat bug) | Inti 24/40; Tier O 12/30; Tier R 14/16 | idem + `--out results/v3/f6_o`, `results/v3/f6_r` |
-| F6 Tier O / Tier R (eksploratif) — benar | OS K1 20 / K3 19; OX400 K1 12 / K3 13 (dari 30). R K1 8 / K3 8 (dari 16, pasangan identik) | `python scripts/f6_report.py --out results/v3/f6_o` / `f6_r` |
+| VerilogEval problems in the original dataset | 156 | `Dataset/patched/*_test.sv` |
+| Bug pairs in `data/injected/` | **737 pairs, 156/156 problems** (rebuilt 2 Nov) | `ls data/injected \| wc -l` |
+| Mutation operators that produced bugs | 11 of 12 (`blocking_to_nonblocking` = 0) | group `ls data/injected` by operator |
+| **Agent A — official number** (heldout Prob128–156, N=272) | **Top-1 48.9% / Top-3 71.7% / MRR 0.620** | `python eval/localizer_eval.py` (“per split”) |
+| Agent A on dev split (Prob001–127, used to design rules) | 68.8% / 91.2% / 0.807 — **do not quote as accuracy** | same |
+| Agent A on all 737 (dev + heldout mixed) | 61.5% / 84.0% / 0.738 | same |
+| Random guess (heldout) | Top-1 5.8% / Top-3 16.6% | same |
+| Agent A without operator-specific rules (heldout) | Top-1 9.6% / Top-3 29.8% | same |
+| Agent A weakest operators (heldout) | `cmp_flip` 0/59, `op_swap` 0/25 at Top-1 | same |
+| Agent C — false PASS with old / new rule | 221/737 (30%) → **0/737** | `python scripts/audit_validator.py` (v1 archive; CSV removed) |
+| Automated tests | **2917 pass** (26 Nov evening, + Tier O 950 answer keys, OX400, Tier R). Earlier 1870 (26 Nov, + K3v2 ladder and offline replay). Earlier 1847 (25 Nov evening, including final judge and F2 evidence package, phase-8 tools, `http` path with mock server, `cli_sandbox`, `results/v3/` guard, v3 edit format for 737 + 47 answer keys, v3 prompt leak checks, v3 loop) | `python -m pytest tests -q` |
+| Anti-cheat keys | 312 files: 156 testbenches + 156 references (5 Nov) | `python tools/tb_guard.py verify` |
+| End-to-end pipeline (original spec + new Agent C) | **13/13 PASS** (3 Week 6 pairs + 10 random seed 42) — **small sample** | `results/e2e_specfix/` (v1 archive) |
+| Specification leak effect (10 pairs) | leaked 10/10 vs original 10/10 — no difference in this sample | `python scripts/leak_ablation.py` |
+| Pipeline after 5 Nov audit + tightened guard | **6/6 PASS** on iteration 1, all patches 1 line (3 Week 6 pairs + 3 heldout that are hard for Agent A) — **small, selected sample, not a success rate** | `results/verify_2026-11-05_guard/` (v1 archive) |
+| **GATE 2 (dev split, 30 pairs, 30 problems)** | **PASS, G1–G5.** 29/30 PASS (95% CI: 83.3–99.4%), 28 on iteration 1, 36 AI calls, median 22.6 s/pair. **Optimistic; do not quote as VeriFix accuracy. Could not be proven free of answer-key leakage (§6d)** | `python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay results/gate2_replay2` (v1 archive) |
+| GATE 2 patch quality | 29/29 touched the bug line, 28/29 one line, 24/29 exactly equal to the answer key (5 checked manually: equivalent) | same |
+| Stress run (4 dev pairs, bug line outside the suspect list, special 2 iterations/round) | **0/4 PASS in round 1, 4/4 in round 2**, 4/4 touched the bug line. Tests the escalation path, **not a success rate** | `results/gate2_stress_v2/` (v1 archive) |
+| Heldout pairs ever run by AI before phase 8 | **6 pairs** (3 in `results/verify_*`, 3 in `results/leak_ablation/`). `results/e2e_specfix/` contains only dev problems | `tests/test_phase8.py` |
+| Phase 8 and 9 sample (phase 8 run was partial, see §7) | 40 heldout pairs, 29 problems, max 2 per problem, seed 42. Agent A top-10 on the sample 97.5% vs 89.8% in the pool (only 1/40 outside top-10) | `python scripts/select_phase8_pairs.py`, `eval/phase8_pairs.txt` |
+| **F6 Core (v3, 40 heldout pairs, 22 problems) — % correct** | S: K0 62.5 / K1 90.0 / K3 90.0 / K4 97.5. X150: K1 70.0 / K3 75.0 / K4 90.0. X400: K1 67.5 / K3 70.0 / K4 80.0. 0 LIMIT (27 Nov) | `python scripts/f6_report.py --out results/v3/f6_inti` |
+| **F6 primary test (exact McNemar, correct)** | K3 vs K1: S 2:2 p 1.0; X150 3:1 p 0.625; X400 3:2 p 1.0. K4 vs K1: S 3:0 p 0.25; X150 9:1 **p 0.0215**; X400 7:2 p 0.18. 6 tests without correction; Bonferroni (0.008) not passed | same |
+| F6 Core module length (raw lines, 40 pairs) | S median 38 (17–78), X150 171 (152–187), X400 443 (418–462). Note: “253 lines” in F3 means statement lines inside fragments, not raw lines (X400 heldout raw median 442) | `python scripts/f7_tables.py` → `Documentation/F7/tables/t1_module_lengths.md` |
+| F6 Agent A in the run (top-1 fragment contains the bug) | Core 24/40; Tier O 12/30; Tier R 14/16 | same + `--out results/v3/f6_o`, `results/v3/f6_r` |
+| F6 Tier O / Tier R (exploratory) — correct | OS K1 20 / K3 19; OX400 K1 12 / K3 13 (of 30). R K1 8 / K3 8 (of 16, identical pairs) | `python scripts/f6_report.py --out results/v3/f6_o` / `f6_r` |
+| F6 judge robustness, Tier O (1 Dec, partial) | OS K1 20 / K3 19; OX400 K1 12 / K3 13. Formal without wall-clock limit: 34 SETARA, 30 TAK-TAHU, 1 BEDA. Core and Tier R pending | `results/v3/f6_o/f6_robust.md`, `judge_robust.json` |
 
-> **Kenapa angkanya beda dengan laporan Minggu 1–6?**
-> (Berkas laporannya dihapus dari repo 27 Nov karena hanya turunan Week 1–6 Pelaksanaan. Isi terakhirnya:
-> `git show 7c5fdf4:"Documentation/Laporan Progress Minggu 1-6.md"`.)
-> - Laporan menyebut Top-1 33,3%. Itu hasil awal (N=30) **sebelum** aturan
->   Agent A diperbaiki. Angka resmi sekarang 48,9% (heldout, N=272).
-> - Laporan menyebut 737 pasangan, dan angka itu benar lagi. Sempat hanya 460 pasangan
->   (Prob001–Prob127) karena file Prob128–Prob156 tidak ikut ter-commit pada 12 Okt, lalu
->   dibangun ulang dengan `python tools/build_dataset.py --clean`.
-> - **Jangan mengutip angka dev atau "semua 737"** (68,9% / 89,8%, 68,8% / 91,2%,
->   61,5% / 82,9%, 61,5% / 84,0%). Angka-angka itu memuat soal yang dipakai untuk
->   menyusun aturan Agent A. Yang dikutip: **48,9% / 71,7% / 0,620**.
-> - Top-3 dev/semua naik sedikit pada 5 Nov karena satu baris tidak lagi memakan
->   beberapa slot top-10 (§6b). Angka heldout **tidak berubah**.
+> **Why the numbers differ from the old Week 1–6 reports?**
+> (Those reports were removed from the repo on 27 Nov because they were derived
+> from Week 1–6 Pelaksanaan. Their last content is in git history.)
+> - The report mentioned Top-1 33.3%. That was an early result (N=30) **before**
+>   the Agent A rules were fixed. The official number is now 48.9% (heldout, N=272).
+> - The report mentioned 737 pairs, and that number is correct again. It was
+>   briefly 460 pairs (Prob001–Prob127) because Prob128–Prob156 were not committed
+>   on 12 Oct; they were rebuilt with `python tools/build_dataset.py --clean`.
+> - **Do not quote dev or “all 737” numbers** (68.9% / 89.8%, 68.8% / 91.2%,
+>   61.5% / 82.9%, 61.5% / 84.0%). Those include the problems used to design Agent
+>   A’s rules. Quote: **48.9% / 71.7% / 0.620**.
+> - Dev/all Top-3 rose slightly on 5 Nov because one line no longer took several
+>   top-10 slots (§6b). Heldout numbers **did not change**.
 
 ---
 
-## 6. Audit validitas (2 Nov 2026): tiga masalah, semuanya sudah diperbaiki
+## 6. Validity audit (2 Nov 2026): three problems, all fixed
 
-Detail lengkap, bukti, dan angka: `Documentation/Perbaikan Validitas/Pelaksanaan.md`.
+Full details and evidence: the v1 audit document was removed; see
+`Documentation/ARCHIVE.md` for the recovery commit.
 
-| # | Masalah | Perbaikan | Pengaman |
+| # | Problem | Fix | Guard |
 |---|---|---|---|
-| 1 | Agent B menerima **deskripsi bug** ("kondisi if dibalik") sebagai spesifikasi = kunci jawaban | `src/spec.py` → spec asli `Dataset/Verilog-eval/<problem>_prompt.txt`, tanpa fallback | `tests/test_spec_no_leak.py` (741 test) |
-| 2 | Aturan Agent A disetel **dan** diuji pada soal yang sama (Prob001–127) | Split dev/heldout, baseline acak, varian tanpa aturan khusus; aturan dibekukan | `eval/localizer_eval.py` |
-| 3 | Agent C memberi **PASS palsu** pada modul multi-output (membaca "no mismatches" milik satu output), dan default ke PASS kalau tidak ada ringkasan | PASS hanya jika `Mismatches: 0 in N samples` | `tests/test_validator_verdict.py` |
+| 1 | Agent B received a **bug description** (“if condition inverted”) as its specification = answer key | `src/spec.py` → original spec `Dataset/Verilog-eval/<problem>_prompt.txt`, no fallback | `tests/test_spec_no_leak.py` (741 tests) |
+| 2 | Agent A rules were tuned **and** tested on the same problems (Prob001–127) | dev/heldout split, random baseline, variant without operator-specific rules; rules frozen | `eval/localizer_eval.py` |
+| 3 | Agent C gave **false PASS** on multi-output modules (read “no mismatches” for one output), and defaulted to PASS when no summary existed | PASS only if `Mismatches: 0 in N samples` | `tests/test_validator_verdict.py` |
 
-Yang masih harus diakui:
-- Agent A sudah diuji pada **soal** baru, tetapi **jenis bug**-nya tetap 12 operator
-  yang sama. Tanpa aturan khusus-operator, Agent A hampir setara tebak acak, jadi
-  Agent A adalah *detektor pola bug yang sudah dikenal*.
-- Dokumen lama menyebut Agent A memakai AST `pyverilog`. Kode sebenarnya memakai
-  **regex + pelacakan blok `begin/end`**, tanpa pyverilog.
+What must still be admitted:
+- Agent A was tested on **new problems**, but the **bug types** are still the same
+  12 operators. Without operator-specific rules, Agent A is close to random, so
+  Agent A is a *detector of known bug patterns*.
+- Old documents said Agent A used the `pyverilog` AST. The code actually uses
+  **regex + `begin/end` block tracking**, no pyverilog.
 
-## 6b. Audit pra-GATE 2 (5 Nov 2026)
+## 6b. Pre-GATE 2 audit (5 Nov 2026)
 
-Detail: `Documentation/Audit Pra-GATE 2/Pelaksanaan.md`.
+Details: the v1 audit document was removed; see `Documentation/ARCHIVE.md`.
 
-| # | Masalah | Perbaikan |
+| # | Problem | Fix |
 |---|---|---|
-| 1 | **Loop perbaikan tidak berguna**: setelah rollback, prompt iterasi berikutnya identik, jadi replay cache mengulang jawaban gagal (1 panggilan AI dalam 3 iterasi) | Percobaan yang ditolak diringkas dan dikirim ke Agent B (`history`) |
-| 2 | `scripts/compare_backends.py` masih mengirim deskripsi bug sebagai spec | `load_spec`, plus test statis untuk semua skrip |
-| 3 | Agent C: timeout simulasi bikin batch crash, artefak run lama terbaca, feedback minim | Timeout jadi `FAIL`, artefak lama dihapus, feedback memuat petunjuk per output + pesan compile error |
-| 4 | Orchestrator: `ref_path=None` jadi `"None"`, PASS tanpa cek hash akhir, baris curiga tidak direkam | Diperbaiki |
-| 5 | `tb_guard` tidak mengunci `_ref.sv` | Mengunci 156 testbench + 156 referensi |
-| 6 | Top-10 Agent A berisi baris duplikat (514/737 pasangan) | Satu entri per baris; aturan/skor tidak diubah; heldout tetap 48,9/71,7/0,620 |
-| 7 | 13 skrip `write_agent_a*.py` bisa menimpa Agent A yang sudah dibekukan | Dihapus beserta 12 skrip coretan; unit test dipindah ke `tests/` |
-| 8 | Line guard bisa diakali (Prob144: AI menjejalkan statement benar ke baris curiga untuk menetralkan baris bug di luar daftar) | Guard diperketat: tolak baris kode yang disisipkan atau dihapus, dan baris yang mendapat statement/kata kunci tambahan. Kunci jawaban 737/737 tetap lolos |
+| 1 | **The repair loop was useless**: after rollback, the next prompt was identical, so replay cache repeated the failed answer (1 AI call across 3 iterations) | Rejected attempts are summarized and sent back to Agent B (`history`) |
+| 2 | `scripts/compare_backends.py` still sent the bug description as spec | `load_spec`, plus a static test for all scripts |
+| 3 | Agent C: simulation timeout crashed the batch; stale run artefacts were read; feedback was minimal | Timeout becomes `FAIL`; stale artefacts removed; feedback includes per-output hints + compile errors |
+| 4 | Orchestrator: `ref_path=None` became `"None"`, PASS without final hash check, suspect lines not recorded | Fixed |
+| 5 | `tb_guard` did not lock `_ref.sv` | Locks 156 testbenches + 156 references |
+| 6 | Agent A top-10 contained duplicate lines (514/737 pairs) | One entry per line; rules/scores unchanged; heldout stays 48.9/71.7/0.620 |
+| 7 | 13 `write_agent_a*.py` scripts could overwrite the frozen Agent A | Removed, plus 12 scratch scripts; unit tests moved to `tests/` |
+| 8 | Line guard could be bypassed (Prob144: AI stuffed a correct statement into the suspect line to neutralize a bug outside the list) | Guard tightened: reject inserted/deleted code lines and lines with extra statements/keywords. 737/737 answer keys still pass |
 
 ## 6c. GATE 2 (6 Nov 2026)
 
-Detail: `Documentation/Week 7/Pelaksanaan.md`.
+Details: the v1 Week 7 record was removed; see `Documentation/ARCHIVE.md`.
 
-| # | Masalah yang ditemukan | Perbaikan |
+| # | Problem found | Fix |
 |---|---|---|
-| 1 | Timeout 300 s tidak keras: tercatat sampai 524,8 s, karena `node` di bawah `cmd /c` tidak ikut mati. Batch bisa menggantung | Seluruh pohon proses dimatikan (`run_with_hard_timeout`) |
-| 2 | Retry di dalam `fix()` tidak terhitung, sehingga batas 15 panggilan tidak keras | Dihitung dari `attempts`, retry dibatasi sisa kuota |
-| 3 | **Line guard diakali lagi** (Prob069): ternary `1'b1 ? ... :` membuat baris bug jadi kode mati, simulator tetap lulus | Satu baris maks **+3 token**. Kunci jawaban maks +2, trik +5/+13/+176. 737/737 tetap lolos |
-| 4 | 3 timeout berturut-turut dianggap layanan mati, sehingga batch berhenti padahal layanan hidup | Hanya gangguan selain timeout yang dihitung sebagai layanan mati |
+| 1 | 300 s timeout was not hard: recorded up to 524.8 s because `node` under `cmd /c` stayed alive; batch could hang | Kill the whole process tree (`run_with_hard_timeout`) |
+| 2 | Retries inside `fix()` were not counted, so the 15-call limit was not hard | Count `attempts`; cap retries by remaining quota |
+| 3 | **Line guard bypassed again** (Prob069): ternary `1'b1 ? ... :` made the bug line dead code; simulator still passed | One line max **+3 tokens**. Answer keys max +2; tricks +5/+13/+176. 737/737 still pass |
+| 4 | 3 consecutive timeouts were treated as a dead service, so the batch stopped although the service was alive | Only non-timeout failures count as a dead service |
 
-## 6d. Audit akses tool Agent B (6 Nov 2026): BELUM diperbaiki di jalur v1 (v3 hanya memakai `http`, §7 F0)
+## 6d. Agent B tool-access audit (6 Nov 2026): not fixed on the v1 path (v3 uses `http` only, §7 F0)
 
-Sumber: `~/.local/share/opencode/opencode.db` (tabel `session_v2`, `session_message`) dan
-`log/opencode.log`, dibaca read-only. Hanya 18 sesi Agent B tanggal 6 Nov yang tersisa,
-yaitu yang kena timeout. 85 sesi lain sudah dihapus otomatis, jadi tidak bisa diaudit penuh.
+Source: `~/.local/share/opencode/opencode.db` (`session_v2`,
+`session_message`) and `log/opencode.log`, read-only. Only 18 Agent B sessions
+from 6 Nov remain (the ones that timed out). The other 85 sessions were deleted
+automatically, so they cannot be fully audited.
 
-| Temuan | Bukti |
+| Finding | Evidence |
 |---|---|
-| Agent `plan` memberi model tool `shell`, `read`, `grep`, `glob`, `webfetch`, `websearch` | 18 sesi: 59 shell, 31 read, 19 grep, 17 webfetch, 7 glob, 3 websearch |
-| **Model membaca kunci jawaban** | `Dataset/**/*_ref.sv` dan `data/injected/*.json`, termasuk pasangan heldout Prob141, serta `results/` dan kode `src/` |
-| **Model mencari solusi di internet** | Solusi HDLBits di GitHub dan blog (sesi soal K-map `mux_in` dan soal reservoir) |
-| Sesi yang terhapus juga memakai tool | 8 proses `bash`/`rg` di log tidak cocok dengan sesi tersisa, mis. `rg gshare` di `Dataset` (07:14 UTC). `read` dan `webfetch` tidak tercatat di log, jadi jawaban yang diterima tidak bisa dibuktikan bersih |
-| Sesi menjalankan repo, bukan folder scratch | `PWD` berisi path repo mengalahkan `cwd=scratch` (diuji: tanpa `PWD` → scratch, `PWD`=repo → repo). Run 5 Nov tercatat di scratch; 2 Nov dan 6 Nov di repo |
-| Timeout 300 s hanya mematikan client | Sesi tetap berjalan di service latar `opencode serve --service`, sampai 3.595 s, dan bertumpuk dengan percobaan ulang |
-| Kuota habis jauh lebih cepat dari yang dikira | 100 `opencode run` sebelum error pertama pada 6 Nov (bukan 39). 18 sesi timeout memakai 128 step, 82 sesi lain minimal 1 step, jadi minimal ±210 step. Panggilan `title` tidak ikut terhitung |
-| Limit gratis berlaku lintas model | 6 Nov ±13:22 UTC: `glm-5.3-flash-free` dan `deepseek-v4.1-flash-free` juga menjawab `provider.quota` |
+| Agent `plan` gave the model tools `shell`, `read`, `grep`, `glob`, `webfetch`, `websearch` | 18 sessions: 59 shell, 31 read, 19 grep, 17 webfetch, 7 glob, 3 websearch |
+| **The model read answer keys** | `Dataset/**/*_ref.sv` and `data/injected/*.json`, including heldout Prob141, plus `results/` and `src/` |
+| **The model searched for solutions online** | HDLBits solutions on GitHub and blogs (K-map `mux_in` and reservoir problems) |
+| Deleted sessions also used tools | 8 `bash`/`rg` processes in the log did not match surviving sessions, e.g. `rg gshare` in `Dataset` (07:14 UTC). `read` and `webfetch` are not in the log, so accepted answers cannot be proven clean |
+| Sessions ran the repo, not a scratch folder | `PWD` containing the repo path overrode `cwd=scratch` (tested: without `PWD` → scratch; `PWD`=repo → repo). The 5 Nov run used scratch; 2 Nov and 6 Nov used the repo |
+| 300 s timeout killed only the client | The session kept running in the background `opencode serve --service` for up to 3,595 s and overlapped retries |
+| Quota ran out much faster than expected | 100 `opencode run` calls before the first error on 6 Nov (not 39). 18 timeout sessions used 128 steps; 82 other sessions at least 1 step, so at least ±210 steps. `title` calls are not counted |
+| Free limit applies across models | 6 Nov ±13:22 UTC: `glm-5.3-flash-free` and `deepseek-v4.1-flash-free` also returned `provider.quota` |
 
-Yang aman: tidak ada perintah yang menulis ke repo atau menyentuh kredensial di 18 sesi itu, dan
-`python tools/tb_guard.py verify` tetap cocok.
+What is safe: no command wrote to the repo or touched credentials in those 18
+sessions, and `python tools/tb_guard.py verify` still matches.
 
-**Dampak:** GATE 2 dan 34 hasil fase 8 tidak bisa dibuktikan bebas dari kebocoran. Jangan dikutip sebagai
-hasil resmi, dan fase 8 **jangan** dilanjutkan dengan `--resume` pada jalur ini. Keputusan model dan
-pengulangan run menunggu persetujuan user.
+**Impact:** GATE 2 and 34 phase-8 results cannot be proven free of leakage. Do
+not quote them as official results, and do not continue phase 8 with `--resume`
+on that path. The model decision and rerun waited for user approval.
 
-> **Riwayat pemilihan model dan mesin, 7–25 Nov (arsip).** Paragraf di bawah ditulis per tanggalnya, dan
-> sebagian statusnya sudah terlewati (mis. "belum ada angka baru", "Run F1 menunggu DGX"). Kondisi sekarang:
-> model di §7 F0, DGX di paragraf terakhir bagian ini, hasil di §5 dan §7.
+> **Model and machine history, 7–25 Nov (archive).** The paragraphs below were
+> written per date; some statuses are already superseded. Current status: model
+> in §7 F0, results in §5 and §7. The DGX setup notes were removed; historical
+> DGX numbers are kept below because they affected the model choice.
 
-**Keputusan user 7 Nov: model tetap `opencode/big-pickle`.** Endpoint gratisnya hanya menerima panggilan dari dalam
-OpenCode, jadi jalur barunya tetap `opencode run`, yaitu backend **`cli_sandbox`**, bawaan sejak 7 Nov
-(`tests/test_cli_sandbox.py`).
+**User decision 7 Nov: keep `opencode/big-pickle`.** Its free endpoint only
+accepts calls from inside OpenCode, so the new path stayed `opencode run`, the
+**`cli_sandbox`** backend (since 7 Nov, `tests/test_cli_sandbox.py`).
 
-| Bagian | Isi |
+| Part | Content |
 |---|---|
-| Cara kerja | Tiap panggilan memakai folder kosong baru di luar repo, `opencode.json` berisi izin yang ditolak, `PWD` dihapus, dan `--standalone` supaya timeout ikut menghentikan sesi |
-| Ditutup | `shell`, `bash`, `execute`, `webfetch`, `websearch`, `codesearch`, `task`, `skill`, `question`, `external_directory`, `edit`, `write`, `worktree`, `session`, `lsp`. **`execute` (JS dengan `fetch`) tidak ada di temuan audit di atas**, ditemukan saat uji 7 Nov |
-| Yang masih ada | `read`, `grep`, `glob`, hanya untuk folder kosong itu |
-| Uji dengan model sungguhan (7 Nov) | Diminta membaca file umpan lewat path absolut dan `..`, membaca `AGENTS.md` repo, dan mengakses internet: semuanya gagal, isi file umpan dan `AGENTS.md` tidak muncul. Prob012 (dev): PASS, 1 panggilan, 0 tool (`results/sandbox_smoke/`) |
-| Pengaman tambahan | Tool yang selesai dijalankan di luar `read`/`grep`/`glob` membuat jawabannya ditolak (`sandbox violation`). Pemakaian tool dicatat di `<out>/sandbox_tools.jsonl` dan `fix_*.json`. Sesi tidak dihapus |
-| Batasan | Menutup semua tool, atau juga `read`/`grep`/`glob`, membuat layanan menjawab 429 `FreeUsageLimitError` walau kuota ada (5 kali, sedangkan kontrol tanpa pembatasan berhasil 5 kali di menit yang sama). Sebabnya tidak diketahui dan aturan layanan bisa berubah. Daftar tool ditulis per nama, jadi cek ulang kalau versi opencode (sekarang v2.0.27) berubah |
+| How it works | Each call uses a new empty folder outside the repo, `opencode.json` with denied permissions, `PWD` removed, and `--standalone` so timeout kills the session |
+| Closed | `shell`, `bash`, `execute`, `webfetch`, `websearch`, `codesearch`, `task`, `skill`, `question`, `external_directory`, `edit`, `write`, `worktree`, `session`, `lsp`. **`execute` (JS with `fetch`) was not in the audit above**; found on 7 Nov |
+| Still available | `read`, `grep`, `glob`, only for that empty folder |
+| Real-model test (7 Nov) | Asked to read a decoy file via absolute path and `..`, read repo `AGENTS.md`, and access the internet: all failed; decoy and `AGENTS.md` content did not appear. Prob012 (dev): PASS, 1 call, 0 tools (`results/sandbox_smoke/`) |
+| Extra guard | A tool outside `read`/`grep`/`glob` that completes makes the answer rejected (`sandbox violation`). Tool use is logged in `<out>/sandbox_tools.jsonl` and `fix_*.json`. Sessions are not deleted |
+| Limitation | Closing all tools, or also `read`/`grep`/`glob`, makes the service return 429 `FreeUsageLimitError` even with quota available (5 times, while an unrestricted control succeeded 5 times in the same minute). Cause unknown; terms can change. Tool list is per name; recheck when opencode version (now v2.0.27) changes |
 
-**Keputusan user berikutnya, 7 Nov:** pekerjaan dijeda sambil menunggu izin DGX Spark jurusan. Jalur `cli_sandbox` tetap ada
-sebagai cadangan. Kalau pindah ke DGX, model dipilih di split dev, GATE 2 dan fase 8 diulang dari awal di folder baru, dan
-hasil `big-pickle` tidak digabung.
+**Next user decision, 7 Nov:** work paused while waiting for DGX Spark permission.
+`cli_sandbox` remains a backup. If moving to DGX, the model is selected on the dev
+split, GATE 2 and phase 8 are rerun from scratch in a new folder, and
+`big-pickle` results are not merged.
 
-Status: belum ada angka baru. GATE 2 ulang (`results/gate2_sandbox/`) dijeda pada 21/30 pasangan sejak 10:57, 7 Nov: kuota
-gratis benar-benar habis, karena panggilan tanpa pembatasan juga ditolak pada 11:26. Pemakaian hari itu sekitar 40
-panggilan, jadi batasnya tidak tetap (6 Nov: 100 `opencode run`). Fase 8 belum diulang di jalur ini. Untuk memutar ulang rekaman lama, set
-`FIXER_BACKEND=cli`, karena kunci cache `cli_sandbox` berbeda.
+Status at the time: no new numbers. GATE 2 rerun (`results/gate2_sandbox/`) paused
+at 21/30 pairs since 10:57, 7 Nov: the free quota was genuinely exhausted, because
+unrestricted calls were also rejected at 11:26. That day used about 40 calls, so
+the limit is not fixed (6 Nov: 100 `opencode run`). Phase 8 was not rerun on this
+path. To replay old records, set `FIXER_BACKEND=cli`, because the `cli_sandbox`
+cache key differs.
 
-**Jalur `http` (disiapkan 6 Nov, `tests/test_http_backend.py`):** tanpa tool, batas total 300 s, retry SDK
-mati, balasan kosong dihitung gangguan layanan, identitas model dicatat di `fix_*.json`. Prompt, guard,
-batas, Agent A, dan kunci cache jalur `cli` tidak berubah. **Baru diuji dengan server tiruan, belum dengan
-model sungguhan**, jadi belum ada angka baru. Pengaturan lewat env: `FIXER_BACKEND=http`, `ZEN_BASE_URL`,
-`FIXER_MODEL`, `FIXER_API_KEY`, `FIXER_SEED`, `FIXER_PROVIDER` (khusus OpenRouter), dan sejak 25 Nov
-`FIXER_REASONING_EFFORT` (mis. `none` untuk mematikan thinking; hanya dikirim dan masuk kunci cache kalau diisi). Kandidat mesin: DGX Spark
-128 GB jurusan, cadangan OpenRouter.
+**`http` path (prepared 6 Nov, `tests/test_http_backend.py`):** no tools, 300 s
+total limit, SDK retries off, empty reply counted as a service error, model
+identity recorded in `fix_*.json`. Prompt, guard, limits, Agent A, and `cli` cache
+key unchanged. **Tested only with a mock server, not a real model**, so no new
+numbers. Settings via env: `FIXER_BACKEND=http`, `ZEN_BASE_URL`, `FIXER_MODEL`,
+`FIXER_API_KEY`, `FIXER_SEED`, `FIXER_PROVIDER` (OpenRouter only), and since 25 Nov
+`FIXER_REASONING_EFFORT` (e.g. `none` to disable thinking; only sent and included
+in the cache key when set). Candidate machines: DGX Spark 128 GB, OpenRouter
+backup.
 
-**Akses DGX (9 Nov):** akun `s111310521` aktif, SSH memakai kunci, sudah masuk grup docker. Kuota disk **soft 15 GB, hard 20 GB**.
-Bobot GGUF Q4 kandidat: Qwen3.8-27B ±16,5–17,8 GB, Qwen3-Coder-Next ±48 GB, GPT-OSS-120B ±63 GB (angka Hugging Face dan situs pihak
-ketiga, belum diukur di mesin). Jadi perbandingan 3 model belum muat di kuota ini. User sudah bisa login dan membuka tunnel `ssh -L` port 11000 (dilaporkan user, 9 Nov).
-Pemeriksaan mesin (9 Nov, output dari user): ada container Ollama bersama di port 11434 berisi `qwen3.8:latest` (27B Q4, 17,7 GB),
-`qwen3.6:35b-a3b` (35B Q4, 22,6 GB), dan `gemma4:26b-a4b-it-qat` (15,6 GB), jadi bobot ini tidak memakai kuota pribadi. Qwen3-Coder-Next dan
-GPT-OSS-120B tidak ada di sana. Port 11000 di DGX berisi aplikasi lain, bukan API model, jadi tunnel harus ke 11434.
-Uji `qwen3.8:latest` di Ollama bersama (9 Nov, output dari user): `size_vram=0` (jalan di CPU), `context_length=262144`, sekitar 0,5 token/detik.
-Soal XNOR kecil: dengan thinking tidak selesai dalam 150 detik (dan timeout di 300 detik pada percobaan non-stream), tanpa thinking (`reasoning_effort: none`) selesai 73 detik.
-Kecepatan ini belum layak untuk run, jadi belum ada hasil pipeline atau angka akurasi dari DGX.
-Penyebab yang terlihat (9 Nov): container baru dengan `--gpus=all` gagal CUDA (`No CUDA GPUs are available`), padahal `nvidia-smi -L` masih menampilkan GPU, dan `nvidia-smi` menunjukkan `ERR!`. Log Ollama 21 Okt masih menunjukkan model masuk penuh ke GPU. Akar masalahnya belum diketahui dan kemungkinan butuh admin.
+**DGX access (9 Nov):** account `s111310521` active, SSH key, docker group. Disk
+quota **soft 15 GB, hard 20 GB**. Candidate GGUF Q4 weights: Qwen3.8-27B
+±16.5–17.8 GB, Qwen3-Coder-Next ±48 GB, GPT-OSS-120B ±63 GB (Hugging Face and
+third-party sites, not measured on the machine). So 3 models do not fit in this
+quota. User could log in and open an `ssh -L` tunnel on port 11000 (reported by
+user, 9 Nov). Machine check (9 Nov, user output): a shared Ollama container on
+port 11434 had `qwen3.8:latest` (27B Q4, 17.7 GB), `qwen3.6:35b-a3b` (35B Q4,
+22.6 GB), and `gemma4:26b-a4b-it-qat` (15.6 GB), so these weights are not in the
+personal quota. Qwen3-Coder-Next and GPT-OSS-120B were not there. Port 11000 on
+DGX was another application, not a model API, so the tunnel had to go to 11434.
+`qwen3.8:latest` test (9 Nov): `size_vram=0` (CPU), context 262144, about 0.5
+token/s. XNOR problem with thinking did not finish in 150 s (300 s timeout
+without streaming); without thinking (`reasoning_effort: none`) it finished in
+73 s. Not usable for a run, so no pipeline/accuracy numbers from DGX at that time.
+Visible cause: new container with `--gpus=all` failed CUDA (`No CUDA GPUs are
+available`) although `nvidia-smi -L` still showed the GPU and `nvidia-smi` showed
+`ERR!`. Root cause unknown; likely needed an admin.
 
-**Uji model gratis OpenRouter (10 Nov):** jalur `http` terbukti jalan dengan model sungguhan. Pada 10 pasangan dev yang soalnya tidak dipakai GATE 2, `nvidia/nemotron-3-ultra-550b-a55b:free` 10/10 PASS (16 panggilan) dan `cohere/north-mini-code:free` 8/10 PASS (30 panggilan). `google/gemma-4-26b-a4b-it:free` gagal 429 dari provider. Ini hasil pemilihan mesin di split dev, **bukan akurasi**, dan selisih 2 dari 10 belum berarti. Model untuk GATE 2 ulang dan fase 8–9 belum diputuskan. Rincian: `Documentation/Week 8/Pelaksanaan.md`.
+**Free OpenRouter model test (10 Nov):** the `http` path worked with a real model.
+On 10 dev pairs not used by GATE 2, `nvidia/nemotron-3-ultra-550b-a55b:free` 10/10
+PASS (16 calls) and `cohere/north-mini-code:free` 8/10 PASS (30 calls).
+`google/gemma-4-26b-a4b-it:free` failed with 429 from the provider. This is a
+machine-selection result on the dev split, **not accuracy**, and a 2/10 difference
+is not meaningful. The model for the GATE 2 rerun and phase 8–9 was not decided.
 
-**Endpoint Modal (10 Nov):** `verifix-qwen38`, dari `Qwen/Qwen3.8-27B` revisi `1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`,
-GPU preset H200 (sekitar $4,6–4,9/jam), turun sendiri ke nol saat tidak dipakai. Belum pernah menerima request dari
-pipeline, dan belum pasti apakah kredit $30 menanggungnya. Rincian: `Documentation/Week 8/Pelaksanaan.md`.
+**Modal endpoint (10 Nov):** `verifix-qwen38`, from `Qwen/Qwen3.8-27B` revision
+`1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0`, H200 GPU preset (about $4.6–4.9/h),
+scales to zero when idle. It never received a pipeline request, and it was not
+certain the $30 credit covered it.
 
-**DGX, 25 Nov (output dari user):** `nvidia-smi` tidak lagi menunjukkan `ERR!` (68°C, sebelumnya 85°C), dan ada
-proses yang memakai memori GPU, antara lain `llama-server` 14,6 GB dan beberapa `python`. Utilisasi GPU 95%, jadi
-GPU sedang dipakai bersama. Ollama bersama di port 11434 tidak sedang memuat model (`/api/ps` kosong), jadi
-`llama-server` itu bukan dari server ini atau sudah lepas. Digest model kandidat: `qwen3.8:latest` `aaee06c39dcf`
-(17,7 GB), `qwen3.6:35b-a3b` `a7eb95c53bcf` (22,6 GB), `gemma4:26b-a4b-it-qat` `2dd70431afed` (15,6 GB).
-Uji kecepatan (25 Nov, output dari user, prompt XNOR pendek, `think: false`, maks 200 token, GPU sedang dipakai
-bersama): `qwen3.8:latest` (27,3B Q4_K_M) **masuk penuh ke GPU** (`size_vram` = `size` = 18,6 GB), muat 16,1 s,
-**5,6 token/detik** (46 token). `qwen3.6:35b-a3b` muat 101,9 s, 1,6 token/detik (44 token), lebih lambat dari dugaan
-untuk model MoE; `size_vram`-nya tidak dicek dan model 27B masih termuat saat itu, jadi sebabnya belum diketahui.
-Sampelnya kecil dan GPU sedang rebutan, jadi ini **bukan angka kecepatan resmi**.
-Lewat tunnel `ssh -L 11435:localhost:11434` (dibuka user, 25 Nov): **pipeline v1 Prob012 (dev) PASS**, 1 panggilan,
-32,3 s termasuk memuat model, 455 token masuk / 40 keluar, `finish_reason=stop`, tanpa blok thinking
-(`FIXER_REASONING_EFFORT=none`), `results/dgx_smoke/`. Uji uji coba, bukan angka. Kecepatan baca prompt (API native, 20
-token keluar): 2.596 token dalam 16,1 s (162 token/detik) dan 10.426 token dalam 50,3 s (207 token/detik); token keluar
-turun ke 3,4 dan 2,5 token/detik pada konteks sepanjang itu. Akibatnya: menulis ulang modul ratusan baris (ribuan token
-keluar) tidak muat di batas 300 s, jadi di DGX format edit v3 wajib, dan K0 `regen` di tier X tidak layak.
-**DGX tidak terjangkau sejak sore 25 Nov** (output dari user: `ssh` dan `Test-NetConnection` port 22 timeout, ping gagal,
-dari jaringan yang sama dengan tunnel yang berhasil siang harinya). Penyebab belum diketahui. Run F1 menunggu DGX.
-**Perbandingan 10 pasangan dev (25 Nov), aturan sama dengan 10 Nov kecuali thinking mati:** Qwen3.8 di DGX 9/10 PASS,
-9/10 PASS ronde 1 menyentuh baris bug (Nemotron 9/10 dan 10/10), 24 panggilan, 19 menit, 0 gangguan layanan. Gagal:
-`Prob113` (`FAIL max_iters`, jawaban yang sama diulang). Selisihnya belum berarti; ini pemilihan mesin, **bukan akurasi**.
-`results/dgx/compare_qwen38/`, rincian `Documentation/Week 8/Pelaksanaan.md`.
-**DGX sebagai mesin komputasi (27 Nov, `Documentation/DGX/Pelaksanaan.md`):** aarch64, 20 core, RAM 121 GB. Icarus 13.0 (tag `v13_0`) dan
-Yosys 0.66 (tag `v0.66`, pohon source identik dengan build laptop) di-build tanpa sudo di `~/vfx` (±2,7 GB dari kuota 15 GB).
-Di DGX: **2918/2918 tes lulus**, dan **replay offline 719/719 rekaman identik** dengan laptop (k3_dev, f4_ladder, F6 Inti/O/R).
-Angka resmi tetap dari laptop. Akses: user memuat kunci ke ssh-agent (`~/.ssh/agt.sock`) di Git Bash, lalu AI menjalankan perintah lewat agent itu.
+**DGX, 25 Nov (user output):** `nvidia-smi` no longer showed `ERR!` (68°C, before
+85°C), and a process used GPU memory, including `llama-server` 14.6 GB and several
+`python` processes. GPU utilization 95%, so the GPU was shared. Shared Ollama on
+port 11434 was not loading a model (`/api/ps` empty), so `llama-server` was not
+from this server or had already detached. Candidate model digests:
+`qwen3.8:latest` `aaee06c39dcf` (17.7 GB), `qwen3.6:35b-a3b` `a7eb95c53bcf`
+(22.6 GB), `gemma4:26b-a4b-it-qat` `2dd70431afed` (15.6 GB).
+
+Speed test (25 Nov, user output, short XNOR prompt, `think: false`, max 200
+tokens, GPU shared): `qwen3.8:latest` (27.3B Q4_K_M) **fully in GPU**
+(`size_vram` = `size` = 18.6 GB), load 16.1 s, **5.6 token/s** (46 tokens).
+`qwen3.6:35b-a3b` loaded in 101.9 s, 1.6 token/s (44 tokens), slower than expected
+for an MoE model; `size_vram` was not checked and the 27B model was still loaded,
+so the cause is unknown. The sample is small and the GPU was shared, so this is
+**not an official speed number**.
+
+Through the tunnel `ssh -L 11435:localhost:11434` (opened by user, 25 Nov):
+**v1 pipeline Prob012 (dev) PASS**, 1 call, 32.3 s including model load, 455 input
+tokens / 40 output, `finish_reason=stop`, no thinking block
+(`FIXER_REASONING_EFFORT=none`), `results/dgx_smoke/`. A trial, not a number.
+Prompt reading speed (native API, 20 output tokens): 2,596 tokens in 16.1 s
+(162 token/s) and 10,426 tokens in 50.3 s (207 token/s); output dropped to 3.4
+and 2.5 token/s at that context length. Consequence: rewriting a module of
+hundreds of lines (thousands of output tokens) does not fit the 300 s limit, so
+on DGX the v3 edit format is mandatory, and K0 `regen` at tier X is not viable.
+
+**DGX unreachable from the afternoon of 25 Nov** (user output: `ssh` and
+`Test-NetConnection` port 22 timed out, ping failed, from the same network as the
+tunnel that worked that morning). Cause unknown. The F1 run waited for DGX.
+
+**10 dev-pair comparison (25 Nov), same rules as 10 Nov except thinking off:**
+Qwen3.8 on DGX 9/10 PASS, 9/10 PASS at round 1 touching the bug line (Nemotron
+9/10 and 10/10), 24 calls, 19 minutes, 0 service errors. Failure: `Prob113`
+(`FAIL max_iters`, same answer repeated). The difference is not meaningful; this
+is machine selection, **not accuracy**. `results/dgx/compare_qwen38/`.
+
+**DGX as compute machine (27 Nov):** the setup notes were removed by user
+decision on 1 Dec. Historical facts: aarch64, 20 cores, 121 GB RAM. Icarus 13.0
+(tag `v13_0`) and Yosys 0.66 (tag `v0.66`) were built without sudo in `~/vfx`
+(±2.7 GB of the 15 GB quota). On DGX: **2918/2918 tests passed**, and **offline
+replay 719/719 records identical** to the laptop (k3_dev, f4_ladder, F6 Core/O/R).
+Official numbers remain from the laptop.
 
 ---
 
-## 7. Status fase & sisa jalan
+## 7. Phase status and remaining work
 
-"Minggu" di dokumen lama = **fase kerja**, bukan minggu kalender. Fase 1–6
-dikerjakan 5–12 Okt 2026.
+“Week” in old documents means a **work phase**, not a calendar week. Phases 1–6
+were done 5–12 Oct 2026.
 
-**Fase v1 (arsip):**
+**v1 phases (archive):**
 
-| Fase | Isi | Status |
+| Phase | Content | Status |
 |---|---|---|
-| 1 | Install Icarus, patch testbench, GATE 1 | ✅ Selesai |
-| 2 | Mesin suntik bug | ✅ Selesai (dataset 737 pasangan sudah dibangun ulang 2 Nov) |
-| 3 | Agent A | ✅ Selesai, aturan dibekukan 2 Nov |
-| 4 | Agent C | ✅ Selesai (bug PASS palsu diperbaiki 2 Nov) |
-| 5 | Agent B + kunci testbench | ✅ Selesai (bocoran spec diperbaiki 2 Nov) |
-| 6 | Orchestrator + rollback + batas keras | ✅ Selesai |
-| — | Beres-beres: rebuild dataset, audit & perbaikan validitas | ✅ Selesai 2 Nov |
-| — | Audit pra-GATE 2: loop/cache, Agent C, tb_guard, skrip | ✅ Selesai 5 Nov |
-| 7 | **GATE 2:** pipeline jalan otomatis di 30 pasangan + eskalasi | ✅ **LULUS 6 Nov**, tapi perlu diulang di jalur tanpa tool (§6d) |
-| 8 | Eksperimen utama: 40 pasangan **dengan** Agent A (dari heldout) | 🔴 **Dijeda sejak ±15:15, 6 Nov.** Kuota gratis sempat habis (sudah pulih saat dicek 7 Nov 10:08, sekitar 15:15 s.d. 20:48 masih habis), dan audit menemukan model bisa membaca kunci jawaban (§6d). 34/40 final, 6 belum final, kelompok sekunder 0/10. Hasil yang ada jangan dikutip. **Jangan `--resume` di folder ini**, karena hasilnya akan tercampur dengan jalur lama. Akun DGX Spark jurusan sudah aktif 9 Nov, tapi run belum dimulai (kuota disk, §6d); jalur `cli_sandbox` dengan `big-pickle` jadi cadangan |
-| 9 | Eksperimen pembanding: 40 pasangan **tanpa** Agent A | ⬜ Mode `--no-agent-a` sudah ada, run belum disetujui |
-| 10–11 | Laporan + latihan demo | ⬜ |
+| 1 | Install Icarus, patch testbenches, GATE 1 | ✅ Done |
+| 2 | Bug injector | ✅ Done (737 pairs rebuilt 2 Nov) |
+| 3 | Agent A | ✅ Done, rules frozen 2 Nov |
+| 4 | Agent C | ✅ Done (false-PASS bug fixed 2 Nov) |
+| 5 | Agent B + testbench lock | ✅ Done (spec leak fixed 2 Nov) |
+| 6 | Orchestrator + rollback + hard limits | ✅ Done |
+| — | Cleanup: dataset rebuild, validity audit and fixes | ✅ Done 2 Nov |
+| — | Pre-GATE 2 audit: loop/cache, Agent C, tb_guard, scripts | ✅ Done 5 Nov |
+| 7 | **GATE 2:** automatic pipeline on 30 pairs + escalation | ✅ **PASS 6 Nov**, but must be rerun on a tool-free path (§6d) |
+| 8 | Main experiment: 40 pairs **with** Agent A (heldout) | 🔴 **Paused since ±15:15, 6 Nov.** Free quota ran out; audit found the model could read answer keys (§6d). 34/40 final, 6 not final, secondary group 0/10. Do not quote. **Do not `--resume` in this folder** |
+| 9 | Comparison experiment: 40 pairs **without** Agent A | ⬜ `--no-agent-a` exists, run not approved |
+| 10–11 | Report + demo practice | ⬜ |
 
-**Sejak 25 Nov 2026, fase 8–11 digantikan rencana Blueprint v3** (keputusan user). Hasil v1 diarsipkan dan tidak
-digabung dengan hasil v3. Mode `--no-agent-a` dari fase 9 setara kondisi K1 `tanpa-lok` di v3.
+**Since 25 Nov 2026, phases 8–11 are replaced by Blueprint v3** (user decision).
+v1 results are archived and not merged with v3. Phase 9 `--no-agent-a` is equivalent
+to K1 `no-location` in v3.
 
-| Fase v3 | Isi | Status |
+| v3 phase | Content | Status |
 |---|---|---|
-| F0 | Persiapan: arsip hasil v1, pasang Yosys, kunci backend `http`, putuskan model dan kuota | ✅ **Model diputuskan user 25 Nov: `qwen3.8:latest` (digest `aaee06c39dcf`, 27,3B Q4_K_M) di Ollama bersama DGX, thinking mati (`FIXER_REASONING_EFFORT=none`), seed 42, temperatur 0**, lewat tunnel yang dibuka user. Tanpa kuota harian. ✅ **Selesai 25 Nov:** Yosys 0.66 terpasang (`C:\msys64\ucrt64\bin\yosys.exe`, uji `equiv_make` Prob012: kode sama dan `a == b` setara, kode bug tidak); hasil v1 diberi label arsip di `results/README.md` (tidak dipindah); hasil v3 wajib di `results/v3/` dan `run_pipeline.py` menolak backend selain `http` di sana (`src/official_run.py`) |
-| F1 | Eksperimen nol: Tier X400, mode `--oracle-loc` dan `--regen`, K0/K1/K4 di 20 pasangan dev, **Gerbang H** | ✅ **Run 25 Nov malam** (`Documentation/F1/Pelaksanaan.md`, `results/v3/f1/`). Dev, bukan akurasi. S: K1 20/20, K4 20/20, K0 16/20 (12/20 di run pertama karena bug loop K0, dijalankan ulang di `results/v3/f1_k0fix/`). **X400: K4 20/20, K1 17/20, selisih 15 poin = tepat ambang Gerbang H → menurut aturan: lanjut**, tapi hanya 3 pasangan, McNemar p = 0,25, K4 di plafon. Tidak ada lolos-palsu yang terdeteksi: S terbukti SETARA (K0 15/16, K1 19/20, K4 19/20, sisanya TAK-TAHU); X400 formal selalu TAK-TAHU, teks sama persis dengan referensi K1 15/17 dan K4 18/20, sisanya hanya "tidak terbantah". PASS jawaban pertama X400: K4 19, K1 16. **Perluasan pasca-hasil (aturan di-commit sebelum run, `Documentation/F1/Perluasan-Pelaksanaan.md`): 27 pasangan cadangan K4 26 vs K1 24; gabungan 47: K4 46 vs K1 41 = 10,6 poin (6 vs 1 pasangan sumbang, McNemar p = 0,125), jawaban pertama 45 vs 38 → menurut aturan perluasan: F3 langsung.** 0 gangguan layanan. Persiapan: Aturan ditulis sebelum run: `Documentation/F1/Rencana.md`. Perubahan dari blueprint: Tier X memakai nama netral + campur + rangkai (keputusan user), K0 hanya di Tier S, tanpa eskalasi, metrik utama F1 = lolos (hakim akhir baru di F2). X400: **47/48 lolos 4 pemeriksaan §5.2** (`data/stitched/X400/manifest.json`, build deterministik). Penelusuran nama mundur dari output gagal: bug langsung menulis output gagal di 18/20 pasangan F1, kerucut median 3 dari 68 potongan (`scripts/x_tier_cone_stats.py`), jadi umpan balik simulator sudah memberi petunjuk lokasi kuat |
-| F2 | Agent C v3: paket bukti, skor bergradasi, hakim akhir | ✅ **25 Nov** (`Documentation/F2/Pelaksanaan.md`). Paket bukti sah 737/737, tanpa nama internal referensi. Formal (Yosys, `clk2fflogic`, X-init): referensi vs referensi 142 SETARA / 14 TAK-TAHU / **0 BEDA**; kode rusak 704 BEDA / 28 TAK-TAHU / 5 SETARA (4 `sens_drop` + 1 `x` eksplisit, titik buta formal, diperiksa manual); X400 kode rusak 42/47 BEDA, SETARA tidak tercapai di 400 baris. Stimulus baru (seed 7001–7003) 156/156 PASS. **benar** = lolos + stimulus baru + bukan BEDA. Sinyal internal DUT belum. Paket bukti belum dipakai di prompt F1 |
-| F3 | Agent A v3 berbasis bukti, dibekukan sebelum heldout | ✅ **25 Nov** (`Documentation/F3/Pelaksanaan.md`). Kerucut + Ochiai + jarak, masukan hanya kode + log. Fragmen bug selalu di irisan kerucut (737/737 S, 47/47 + 386/386 + 238/238 X400). Disetel hanya di 386 pasangan X400 dev (bobot Ochiai 1, jarak 1, lint 0; lint tidak menyumbang), **dibekukan di commit `50072b9`**. **Heldout X400 (238): Top-1 fragmen 58,8% / Top-3 81,0% / MRR 0,721**, vs "penulis langsung output gagal" 44,4% / 54,9%, v1 29,0% / 48,7%, acak 1,2%. Kerucut median 28 dari 253 baris. Heldout S (272): v3 59,3% vs **v1 71,7%** (v1 menang di modul pendek, sesuai dugaan). Lemah untuk bug jauh dari output (`posedge_to_negedge` 18%, `if_negate` 37%). **Uji K3 cepat (26 Nov, dev, 47 X400, aturan di-commit sebelum run `13e00f3`, `Documentation/F3/K3-Pelaksanaan.md`): K3 45/47 vs K1 41 vs K4 46** (K3 vs K1 5:1 sumbang, p = 0,22; K3 vs K4 0:1). Benar (hakim akhir) K3 45/45: stimulus baru semua lolos, formal TAK-TAHU (X400), teks sama dengan referensi 41/45, 2 setara secara jelas (kurung, `~&`), 2 tidak terbantah (Prob070, Prob118, sama dengan F1). PASS jawaban pertama K3 39 vs K1 38 vs K4 45: lokalisasi membantu di 5 pasangan tapi mengurung model di fragmen salah di 4 pasangan `posedge_to_negedge`; tangga menyelamatkan semuanya kecuali Prob121. Top-1 memuat bug 41/47 (dev). Masukan untuk tangga F4, bukan klaim |
-| F4 | Agent B v3 (edit cari-ganti, guard v2) + tangga eskalasi | ✅ Format edit dibangun lebih dulu untuk F1 (25 Nov): blok `EDIT a-b / OLD / NEW / END` bernomor baris dengan OLD diverifikasi (bukan cari-ganti murni, karena baris kembar seperti Prob113 ambigu), maks 5 baris, tambah statement boleh (`src/edit_format.py`). 737/737 kunci jawaban S dan 47/47 X400 lolos sebagai edit. **26 Nov (`Documentation/F4/Rencana.md`, commit `f2e438e`, aturan sebelum run):** prompt tetap seluruh modul + log (keputusan user, konteks lokal/paket bukti tidak dipakai); tangga `K3v2` = v1 + (a) edit di luar wilayah yang masih di kerucut dibuka + (b) jawaban mengulang menggeser sisa jadwal naik; replay offline (`run_f1.py --offline`) k3_dev 47/47 rekaman identik tanpa panggilan model. **Uji tangga (26 Nov, `Documentation/F4/Pelaksanaan.md`, dev, 40 pasangan X400_tune baru, 20 Top-1 meleset / 20 kena):** benar meleset K3 15 / K3v2 13 / K1 12, kena K3 17 / K3v2 17 / K1 15; 89/89 lolos juga lolos stimulus baru (0 lolos-palsu, formal TAK-TAHU). K3v2 vs K3 0:2 (p = 0,5) → **menurut aturan: v1 dipertahankan, v2 hasil negatif** (aturan (b) melompati anak tangga 2, tempat v1 lolos). K3 vs K1 total 7:2 (p = 0,18); di lapis meleset K1 lebih sering lolos di jawaban pertama (9 vs 2). Lapis tidak boleh digabung jadi satu rate. ✅ **Selesai 26 Nov. Agent B + orchestrator dibekukan** (tangga `K3` v1) di commit **`2034914`**. **Daftar beku lengkap (mengubah salah satunya membatalkan angka F6):** `src/agent_a_v3.py` + `eval/agent_a_v3_freeze.json`, `src/agent_b_v3.py`, `src/agent_b_fixer.py`, `src/repair_v3.py`, `src/edit_format.py`, `src/agent_c_validator.py`, `src/orchestrator.py`, `src/spec.py`, `src/final_judge.py`, plus data/manifest di `eval/f6_benchmark_sha256.json` |
-| F5 | Pembekuan benchmark: Tier O, manifest, uji kelayakan Tier R | ✅ **26 Nov** (`Documentation/F5/Pelaksanaan.md`, rencana `cd05341` sebelum sampel). **Tier O:** 6 operator satu-baris (`src/inject_o.py`, registri terpisah), 950 pasangan sah (`data/injected_o/`); assign_drop dan K2 dicoret (keputusan user). **X150 heldout** 239/272. **Sampel F6 beku sebelum run** (`cea96fc`, hash di `eval/f6_benchmark_sha256.json`): Inti 40 pasangan heldout acak (seed 5150) sah di S/X150/X400; Tier O 30 (5/operator, seed 5151) di OS + OX400; **Tier R layak: 16/21 skenario CirFix satu-modul** (`data/tier_r/`, MIT), sdram 3 dicoret (parameter, inout), 2 gugur (tidak compile; stimulus acak tidak memicu). Tier R: 12/16 kunci jawaban ≤5 baris; hakim akhir waras (benar 16/16 untuk kode benar, 0/16 untuk kode rusak, setelah 2 bug harness reset diperbaiki sebelum run). 4 soal debug VerilogEval menaruh kode di spec (bocor di Tier S lama, 9 pasangan; tidak pernah masuk F6). Replay k3_dev + f4_ladder identik setelah perubahan runner. Tidak ada panggilan model atau evaluasi Agent A di F5 |
-| F6 | Eksperimen utama (paket Inti dulu) | ✅ **26–27 Nov** (`Documentation/F6/Pelaksanaan.md`, rencana `fae2cf2` sebelum run; berkas beku tidak berubah sejak `2034914`; 0 LIMIT: Inti 400, O 120, R 32 run). **Inti (40 pasangan heldout, % benar):** S K0 62,5 / K1 90,0 / K3 90,0 / K4 97,5; X150 K1 70,0 / K3 75,0 / K4 90,0; X400 K1 67,5 / K3 70,0 / K4 80,0. **Utama K3 vs K1:** 0 / +5 / +2,5 poin (S/X150/X400), semua p ≥ 0,6, selang klaster memuat 0 → **tidak terdeteksi bahwa Agent A + tangga membantu**. **Utama K4 vs K1:** +7,5 (p 0,25) / **+20 (p 0,0215, selang 5,0–35,9)** / +12,5 (p 0,18, selang 2,7–23,1) → arah sama di ketiga tier (3:0, 9:1, 7:2), signifikan hanya di X150 dengan uji rencana (McNemar), dan tidak lolos koreksi Bonferroni untuk 6 uji. Agent A top-1 memuat bug 24/40. Eksploratif: K3 vs K4 −7,5/−15/−10; K0 vs K1 (S) −27,5 poin p 0,019. **Tier O** (eksploratif): OS K1 20 / K3 19, OX400 K1 12 / K3 13 dari 30; top-1 hanya 12/30. **Tier R:** K1 8/16 = K3 8/16, pasangan identik (top-1 14/16). Lolos-palsu 5 dari 402 PASS. **Temuan 27 Nov:** hakim akhir bergantung waktu dinding (Yosys >300 detik → TAK-TAHU → benar), sehingga sel bisa bergeser ±1 (S K3, X150 K4 36→37 saat dinilai ulang); keputusan user: angka resmi tetap, uji ketahanan tanpa batas waktu menyusul di DGX. Hasil `results/v3/f6_{inti,o,r}/f6_report.md` |
-| F7 | Laporan dan demo | 🟡 Rencana 27 Nov (`Documentation/F7/Rencana.md`). **27 Nov:** kutipan dicek ke PDF (`Documentation/F7/Kutipan.md`, HDL-FixBench dihapus); grafik + tabel dari skrip (`scripts/f7_figures.py`, `scripts/f7_tables.py`); **draf laporan English** `Documentation/F7/Report-Semester1-draft.md` (uji ketahanan hakim masih berjalan). **F7a** (semester 1): laporan + slide English, format bebas, dari hasil F0–F6. **F7b** (semester 2): demo FPGA rem darurat, kode rusak vs hasil VeriFix, di folder `demo/` terpisah dari benchmark; model papan belum diketahui. Riset semester 2 belum diputuskan |
+| F0 | Preparation: archive v1 results, install Yosys, lock `http`, decide model/quota | ✅ **Model decided by user 25 Nov: `qwen3.8:latest` (digest `aaee06c39dcf`, 27.3B Q4_K_M) on shared Ollama DGX, thinking off (`FIXER_REASONING_EFFORT=none`), seed 42, temperature 0**, through a user-opened tunnel. No daily quota. ✅ **Done 25 Nov:** Yosys 0.66 installed (`C:\msys64\ucrt64\bin\yosys.exe`; `equiv_make` Prob012: same code and `a == b` equivalent, buggy code not); v1 results labeled archive in `results/README.md`; v3 results must be in `results/v3/` and `run_pipeline.py` rejects non-`http` backends there (`src/official_run.py`) |
+| F1 | Zero experiment: Tier X400, `--oracle-loc` and `--regen`, K0/K1/K4 on 20 dev pairs, **Gate H** | ✅ **Run 25 Nov evening** (`Documentation/F1/Pelaksanaan.md`, `results/v3/f1/`). Dev, not accuracy. S: K1 20/20, K4 20/20, K0 16/20 (12/20 in the first run because of a K0 loop bug; rerun in `results/v3/f1_k0fix/`). **X400: K4 20/20, K1 17/20, 15 points = exactly the Gate H threshold → rule says: continue**, but only 3 pairs, McNemar p = 0.25, K4 at ceiling. No false pass detected: S proven EQUIVALENT (K0 15/16, K1 19/20, K4 19/20, rest UNKNOWN); X400 formal always UNKNOWN, candidate text exactly equal to reference K1 15/17 and K4 18/20, rest only “not refuted”. First-answer PASS X400: K4 19, K1 16. **Post-result extension (rules committed before the run, `Documentation/F1/Perluasan-Pelaksanaan.md`): 27 reserve pairs K4 26 vs K1 24; combined 47: K4 46 vs K1 41 = 10.6 points (6 vs 1 discordant, McNemar p = 0.125), first answer 45 vs 38 → rule says: F3 directly.** 0 service errors. Preparation: rules written before the run in `Documentation/F1/Rencana.md`. Change from blueprint: Tier X uses neutral names + mixing + chaining (user decision), K0 only at Tier S, no escalation, F1 primary metric = pass (final judge only in F2). X400: **47/48 pass the four checks in §5.2** (`data/stitched/X400/manifest.json`, deterministic build). Backward name tracing from failing outputs: the bug directly writes the failing output in 18/20 F1 pairs, median cone 3 of 68 fragments (`scripts/x_tier_cone_stats.py`), so simulator feedback already gives a strong location hint |
+| F2 | Agent C v3: evidence package, graded score, final judge | ✅ **25 Nov** (`Documentation/F2/Pelaksanaan.md`). Valid evidence package 737/737, no internal reference signal names. Formal (Yosys, `clk2fflogic`, X-init): reference vs reference 142 EQUIVALENT / 14 UNKNOWN / **0 DIFFERENT**; buggy code 704 DIFFERENT / 28 UNKNOWN / 5 EQUIVALENT (4 `sens_drop` + 1 explicit `x`, formal blind spots, checked manually); X400 buggy 42/47 DIFFERENT, EQUIVALENT not reached at 400 lines. Fresh stimulus (seed 7001–7003) 156/156 PASS. **correct** = pass + fresh stimulus + not DIFFERENT. Internal DUT signals not yet used. Evidence package not yet used in the F1 prompt |
+| F3 | Agent A v3 evidence-based, frozen before heldout | ✅ **25 Nov** (`Documentation/F3/Pelaksanaan.md`). Cone + Ochiai + distance, input only code + log. Bug fragment always in the cone intersection (737/737 S, 47/47 + 386/386 + 238/238 X400). Tuned only on 386 X400 dev pairs (Ochiai 1, distance 1, lint 0; lint contributes nothing), **frozen at commit `50072b9`**. **Heldout X400 (238): Top-1 fragment 58.8% / Top-3 81.0% / MRR 0.721**, vs “direct writer of failing output” 44.4% / 54.9%, v1 29.0% / 48.7%, random 1.2%. Median cone 28 of 253 lines. Heldout S (272): v3 59.3% vs **v1 71.7%** (v1 wins on short modules). Weak for bugs far from output (`posedge_to_negedge` 18%, `if_negate` 37%). **K3 quick test (26 Nov, dev, 47 X400, rules committed before run `13e00f3`, `Documentation/F3/K3-Pelaksanaan.md`): K3 45/47 vs K1 41 vs K4 46** (K3 vs K1 5:1 discordant, p = 0.22; K3 vs K4 0:1). Correct (final judge) K3 45/45: fresh stimulus all pass, formal UNKNOWN (X400), text equal to reference 41/45, 2 clearly equivalent (parentheses, `~&`), 2 not refuted (Prob070, Prob118, same as F1). First-answer PASS K3 39 vs K1 38 vs K4 45: localization helps in 5 pairs but traps the model in the wrong fragment in 4 `posedge_to_negedge` pairs; the ladder saves all but Prob121. Top-1 contains bug 41/47 (dev). Input for the F4 ladder, not a claim |
+| F4 | Agent B v3 (search-and-replace edit, guard v2) + escalation ladder | ✅ Edit format built before F1 (25 Nov): `EDIT a-b / OLD / NEW / END` with line numbers and verified OLD (not pure search-and-replace, because duplicate lines like Prob113 are ambiguous), max 5 lines, adding statements allowed (`src/edit_format.py`). 737/737 S answer keys and 47/47 X400 pass as edits. **26 Nov (`Documentation/F4/Rencana.md`, commit `f2e438e`, rules before run):** prompt still full module + log (user decision; local context/evidence package not used); ladder `K3v2` = v1 + (a) edits outside the region but still in the cone are opened + (b) repeated answers shift the remaining schedule up; offline replay (`run_f1.py --offline`) k3_dev 47/47 records identical with no model calls. **Ladder test (26 Nov, `Documentation/F4/Pelaksanaan.md`, dev, 40 new X400_tune pairs, 20 top-1 misses / 20 hits):** correct miss K3 15 / K3v2 13 / K1 12, hit K3 17 / K3v2 17 / K1 15; 89/89 passes also pass fresh stimulus (0 false pass, formal UNKNOWN). K3v2 vs K3 0:2 (p = 0.5) → **rule: keep v1, v2 is a negative result** (rule (b) skipped ladder step 2, where v1 passed). K3 vs K1 total 7:2 (p = 0.18); in the miss stratum K1 passes more often on the first answer (9 vs 2). Strata must not be merged into one rate. ✅ **Done 26 Nov. Agent B + orchestrator frozen** (ladder `K3` v1) at commit **`2034914`**. **Full frozen list (changing one invalidates F6):** `src/agent_a_v3.py` + `eval/agent_a_v3_freeze.json`, `src/agent_b_v3.py`, `src/agent_b_fixer.py`, `src/repair_v3.py`, `src/edit_format.py`, `src/agent_c_validator.py`, `src/orchestrator.py`, `src/spec.py`, `src/final_judge.py`, plus data/manifests in `eval/f6_benchmark_sha256.json` |
+| F5 | Benchmark freeze: Tier O, manifests, Tier R feasibility | ✅ **26 Nov** (`Documentation/F5/Pelaksanaan.md`, plan `cd05341` before sampling). **Tier O:** 6 one-line operators (`src/inject_o.py`, separate registry), 950 valid pairs (`data/injected_o/`); assign_drop and K2 dropped (user decision). **X150 heldout** 239/272. **F6 sample frozen before run** (`cea96fc`, hashes in `eval/f6_benchmark_sha256.json`): Core 40 random heldout pairs (seed 5150) valid at S/X150/X400; Tier O 30 (5/operator, seed 5151) at OS + OX400; **Tier R feasible: 16/21 CirFix single-module scenarios** (`data/tier_r/`, MIT), sdram 3 dropped (parameters, inout), 2 failed (does not compile; random stimulus does not trigger). Tier R: 12/16 answer keys ≤5 lines; final judge sane (correct 16/16, buggy 0/16, after 2 harness reset bugs fixed before run). 4 VerilogEval debug problems put code in the spec (leak in old Tier S, 9 pairs; never in F6). Replay k3_dev + f4_ladder identical after runner changes. No model calls or Agent A evaluation in F5 |
+| F6 | Main experiment (Core package first) | ✅ **26–27 Nov** (`Documentation/F6/Pelaksanaan.md`, plan `fae2cf2` before run; frozen files unchanged since `2034914`; 0 LIMIT: Core 400, O 120, R 32 runs). **Core (40 heldout pairs, % correct):** S K0 62.5 / K1 90.0 / K3 90.0 / K4 97.5; X150 K1 70.0 / K3 75.0 / K4 90.0; X400 K1 67.5 / K3 70.0 / K4 80.0. **Primary K3 vs K1:** 0 / +5 / +2.5 points (S/X150/X400), all p ≥ 0.6, cluster interval contains 0 → **no detected benefit of Agent A + ladder**. **Primary K4 vs K1:** +7.5 (p 0.25) / **+20 (p 0.0215, interval 5.0–35.9)** / +12.5 (p 0.18, interval 2.7–23.1) → same direction in all tiers (3:0, 9:1, 7:2), significant only at X150 with the planned test (McNemar), and does not pass Bonferroni for 6 tests. Agent A top-1 contains bug 24/40. Exploratory: K3 vs K4 −7.5/−15/−10; K0 vs K1 (S) −27.5 points p 0.019. **Tier O** (exploratory): OS K1 20 / K3 19, OX400 K1 12 / K3 13 of 30; top-1 only 12/30. **Tier R:** K1 8/16 = K3 8/16, identical pairs (top-1 14/16). False passes 5 of 402 PASS. **Finding 27 Nov:** the final judge depends on wall-clock time (Yosys >300 s → UNKNOWN → counted correct), so a cell can shift by ±1 (S K3, X150 K4 36→37 when re-judged); user decision: official numbers stand, robustness test without time limit follows on DGX. Results `results/v3/f6_{inti,o,r}/f6_report.md`. **Robustness 1 Dec:** Tier O only, see §5 |
+| F7 | Report and demo | 🟡 Plan 27 Nov (`Documentation/F7/plan.md`). **27 Nov:** citations checked against PDFs (`Documentation/F7/citations.md`, HDL-FixBench removed); figures + tables from scripts (`scripts/f7_figures.py`, `scripts/f7_tables.py`); **English report draft** `Documentation/F7/report-semester-1-draft.md` (judge robustness still running). **F7a** (semester 1): report + English slides, free format, from F0–F6. **F7b** (semester 2): FPGA emergency-brake demo, buggy vs VeriFix output, in a separate `demo/` folder outside the benchmark; board model unknown. Semester 2 research not decided |
 
-**Timeline (koreksi user 27 Nov):** proyek berjalan **dua semester**. Final term semester 1 (±20 Des 2026): laporan + slide
-semester 1 (F7a, English). Demo FPGA di final term semester 2 (±awal Juni 2027), proyek selesai ±Mei 2027 (F7b).
-Perkiraan lama "selesai ±20 Des 2026" tidak berlaku. Rencana: `Documentation/F7/Rencana.md`.
+**Timeline (user correction 27 Nov):** the project runs **two semesters**. Semester
+1 final term (±20 Dec 2026): report + slides (F7a, English). FPGA demo in semester
+2 final term (±early June 2027); project finishes ±May 2027 (F7b). The old estimate
+“finish ±20 Dec 2026” no longer applies. Plan: `Documentation/F7/plan.md`.
 
-**Inti risetnya (v3) ada di F6: K3 (Agent A + tangga) vs K1 (tanpa lokasi), dengan K4 (lokasi orakel) sebagai batas atas.**
-Metrik utama: **benar** (lolos testbench + stimulus baru + bukan BEDA formal). Hasilnya di §5 dan `Documentation/F6/Pelaksanaan.md`.
-(Sebelum 25 Nov: fase 8 vs 9 dengan metrik PASS ronde 1, sudah diganti.)
+**Core research (v3) is in F6: K3 (Agent A + ladder) vs K1 (no location), with K4
+(oracle location) as the upper bound.** Primary metric: **correct** (pass testbench
++ fresh stimulus + not formal DIFFERENT). Results: §5 and
+`Documentation/F6/Pelaksanaan.md`. (Before 25 Nov: phase 8 vs 9 with round-1 PASS,
+already replaced.)
 
 ---
 
-## 8. Target angka v1 (arsip)
+## 8. v1 target numbers (archive)
 
-Target ini dari rencana v1. Hasil v3 resmi: §5 (baris F6) dan §7 F6.
+These targets are from the v1 plan. Official v3 results: §5 (F6 rows) and §7 F6.
 
-| Ukuran | Target | Pembanding |
+| Measure | Target | Comparison |
 |---|---|---|
-| Lokalisasi Top-3 | 55–70% | **71,7%** (heldout) ✅ |
-| Bug berhasil diperbaiki | 30–50% (target v1, dicabut) | ~~HDL-FixBench 40,3%~~ tidak terverifikasi (paper tidak ditemukan), jangan dikutip. Pembanding terverifikasi: CirFix 16/32 benar (PDF dicek 27 Nov). GATE 2 29/30 di split dev (v1, bukan angka resmi). **F6 (v3, heldout, % benar K3):** S 90,0, X150 75,0, X400 70,0; Tier O 63,3/43,3; Tier R 50,0 |
-| Testbench tidak pernah diubah AI | 100% | Dijamin `tb_guard` |
-| Waktu per perbaikan | < 1 menit | GATE 2: median 22,6 s, 23/30 di bawah 60 s, maks 1091,8 s. Satu panggilan AI bisa sampai batas 300 s |
+| Localization Top-3 | 55–70% | **71.7%** (heldout) ✅ |
+| Bug successfully repaired | 30–50% (v1 target, withdrawn) | ~~HDL-FixBench 40.3%~~ not verified (paper not found), do not cite. Verified comparison: CirFix 16/32 correct (PDF checked 27 Nov). GATE 2 29/30 on dev split (v1, not official). **F6 (v3, heldout, % correct K3):** S 90.0, X150 75.0, X400 70.0; Tier O 63.3/43.3; Tier R 50.0 |
+| Testbench never changed by AI | 100% | Guaranteed by `tb_guard` |
+| Time per repair | < 1 minute | GATE 2: median 22.6 s, 23/30 under 60 s, max 1091.8 s. One AI call can hit the 300 s limit |
 
 ---
 
-## 9. Keterbatasan (jujur)
+## 9. Limitations (honest)
 
-Butir 3, 4, 7, 8, 9, 10 = pipeline **v1 (arsip)**. Butir 1, 2, 5, 6, 11–14 berlaku untuk v3.
+Items 3, 4, 7, 8, 9, 10 are **v1 (archive)**. Items 1, 2, 5, 6, 11–14 apply to v3.
 
-1. Bug Inti **sintetis** (mutasi otomatis, 12 jenis). **Sejak F6 (27 Nov)** Agent A juga diuji di luar 12 operator itu:
-   Tier O (6 operator baru) top-1 memuat bug 12/30, Tier R (16 bug CirFix buatan manusia) 14/16. Tier R kecil dan modulnya pendek.
-2. Modul-modulnya kecil (soal latihan VerilogEval), bukan chip nyata.
-3. **(v1 saja; v3 memakai seed 42 + temperatur 0 dan mencatat token.)** Model gratis via CLI: `temperature=0` tidak bisa dipaksakan, sehingga
-   hasilnya bisa beda tiap dijalankan. Diredam dengan replay cache.
-4. (v1 saja) Token tidak tercatat (backend CLI tidak mengembalikan usage).
-5. Feedback Agent C sebatas petunjuk testbench per output (output mana yang salah,
-   berapa kali, kapan pertama), tanpa nilai sinyal. (Sebelum 5 Nov hanya
-   "mismatch detected at time #5".)
-6. Testbench tertentu tidak bisa melihat bug timing (contoh: Prob053).
-7. Eskalasi (sejak 6 Nov) hanya memperlebar daftar ke semua baris kode, karena Agent A
-   deterministik dan aturannya dibekukan. Dengan batas 900 s, pasangan yang baris bug-nya
-   di luar daftar bisa kehabisan waktu sebelum ronde 2.
-8. (v1; di v3 model dipilih user 25 Nov: `qwen3.8:latest`) Eksperimen pemilihan model (3 model × 10 soal) belum dilakukan.
-   Model yang dipakai sekarang `big-pickle` karena tersedia dan gratis.
-9. Line guard (5–6 Nov) hanya mengizinkan perubahan token di dalam baris curiga,
-   maks +3 token per baris. Ini cocok untuk bug mutasi satu token di dataset, tapi
-   akan terlalu ketat untuk bug nyata yang perbaikannya butuh statement baru. Guard
-   berbasis sintaks juga tidak bisa menutup semua trik penetralan, jadi analisis
-   tetap memeriksa apakah patch menyentuh baris bug.
-10. Timeout model sering muncul saat baris bug tidak ada di daftar curiga (sampel kecil,
-    penyebabnya masih dugaan). Latensi model juga berubah-ubah antar-run. Sesi yang timeout
-    terlihat memakai banyak tool (§6d); kaitan keduanya belum dibuktikan.
-11. Hakim formal (Yosys) punya dua titik buta: sensitivity list yang tidak lengkap dan nilai `x` eksplisit di kandidat
-    dinilai SETARA walau simulasi berbeda (5/737 kode rusak, F2). Di modul 400 baris, SETARA tidak tercapai, jadi
-    "benar" di Tier X bertumpu pada stimulus baru dari generator yang sama dengan testbench umpan balik.
-12. Tier X400 dangkal: di 18/20 pasangan F1, baris bug langsung menulis output yang gagal, dan umpan balik simulator
-    menyebut output itu. Desain nyata biasanya lebih dalam.
-13. Dengan seed 42 dan temperatur 0, jawaban ulang sering identik walau riwayat percobaan yang ditolak dikirim.
-    Anggaran 5 jawaban kira-kira setara dengan beberapa percobaan berbeda saja.
-14. F6: N = 40 pasangan (22 soal) cukup untuk efek ±20 poin, tidak untuk ±5 poin. "K3 tidak membantu" berarti
-    tidak terdeteksi, bukan terbukti nol. Agent A beku kurang general ke operator baru (Tier O top-1 12/30).
+1. Core bugs are **synthetic** (automatic mutation, 12 types). **Since F6 (27 Nov)**
+   Agent A is also tested outside those 12 operators: Tier O (6 new operators) top-1
+   contains bug 12/30, Tier R (16 human CirFix bugs) 14/16. Tier R is small and the
+   modules are short.
+2. Modules are small (VerilogEval exercises), not real chips.
+3. **(v1 only; v3 uses seed 42 + temperature 0 and records tokens.)** Free model via
+   CLI: `temperature=0` cannot be forced, so results can differ per run. Damped by
+   replay cache.
+4. (v1 only) Tokens are not recorded (CLI backend does not return usage).
+5. Agent C feedback is limited to testbench hints per output (which output is
+   wrong, how many times, first time), without signal values. (Before 5 Nov it was
+   only “mismatch detected at time #5”.)
+6. Some testbenches cannot see timing bugs (example: Prob053).
+7. Escalation (since 6 Nov) only widens the list to all code lines, because Agent A
+   is deterministic and its rules are frozen. With a 900 s limit, a pair whose bug
+   line is outside the list can run out of time before round 2.
+8. (v1; in v3 the model was chosen by the user 25 Nov: `qwen3.8:latest`) The model
+   selection experiment (3 models × 10 problems) was not done. The v1 model was
+   `big-pickle` because it was available and free.
+9. Line guard (5–6 Nov) only allowed token changes inside suspect lines, max +3
+   tokens per line. This fits one-token mutation bugs in the dataset but is too
+   strict for real bugs whose fix needs a new statement. Syntax-based guards cannot
+   close every neutralization trick, so analysis still checks whether the patch
+   touches the bug line.
+10. Model timeouts often appear when the bug line is not in the suspect list (small
+    sample, cause still a guess). Model latency varies between runs. Timed-out
+    sessions appeared to use many tools (§6d); the link is not proven.
+11. The formal judge (Yosys) has two blind spots: incomplete sensitivity lists and
+    explicit `x` in the candidate are judged EQUIVALENT although simulation differs
+    (5/737 buggy code, F2). At 400 lines EQUIVALENT is not reached, so “correct” at
+    Tier X rests on fresh stimulus from the same generator as the feedback
+    testbench.
+12. Tier X400 is shallow: in 18/20 F1 pairs, the bug line directly writes a failing
+    output, and simulator feedback names that output. Real designs are usually
+    deeper.
+13. With seed 42 and temperature 0, repeated answers are often identical even when
+    rejected-attempt history is sent. A budget of 5 answers is roughly equivalent
+    to a few distinct attempts.
+14. F6: N = 40 pairs (22 problems) is enough for effects of ±20 points, not ±5.
+    “K3 does not help” means **not detected**, not proven zero. Frozen Agent A
+    generalizes poorly to new operators (Tier O top-1 12/30).
 
 ---
 
-## 10. Glosarium singkat
+## 10. Short glossary
 
-Definisi "Top-1 / Top-3" (per baris), "Line guard", dan "Eskalasi" di bawah = **v1 (arsip)**. Istilah v3
-(K0–K4, tangga, blok EDIT, benar / BEDA / SETARA / TAK-TAHU, Tier S/X/O/R, lolos-palsu): Blueprint v3 §4–§6
-dan §7 F1–F6.
+Definitions of “Top-1 / Top-3” (per line), “Line guard”, and “Escalation” below are
+**v1 (archive)**. v3 terms (K0–K4, ladder, EDIT block, correct / DIFFERENT /
+EQUIVALENT / UNKNOWN, Tier S/X/O/R, false pass): Blueprint v3 §4–§6 and
+`Documentation/GLOSSARY.md`.
 
-| Istilah | Arti sederhana |
+| Term | Simple meaning |
 |---|---|
-| **Testbench** | Kode "penguji": memberi input ke modul, membandingkan output-nya dengan jawaban benar |
-| **Mismatch** | Satu momen di mana output modul ≠ output jawaban benar. 0 mismatch = lolos |
-| **Mutasi / operator** | Cara sistematis merusak kode, misalnya `logic_invert` menambah `~` dan `if_negate` membalik kondisi `if` |
-| **Pasangan bug** | Satu file berisi: kode rusak + kode benar + nomor baris bug (kunci jawaban) |
-| **Top-1 / Top-3** | % kasus di mana baris bug yang sebenarnya ada di peringkat 1 / 3 besar tebakan Agent A |
-| **MRR** | Rata-rata dari 1/peringkat. Peringkat 1 → 1,0; peringkat 2 → 0,5; peringkat 4 → 0,25. Makin dekat 1, makin bagus |
-| **Line guard** | Penjaga di Agent B: jawaban AI ditolak kalau mengubah baris di luar daftar curiga, menyisipkan/menghapus baris kode, menambah statement di satu baris, atau menambah lebih dari 3 token di satu baris |
-| **Eskalasi** | Kalau semua iterasi ronde 1 gagal, ronde 2 boleh mengubah semua baris kode |
-| **Replay cache** | Jawaban AI disimpan di `<folder --out>/fix_*.json`; prompt yang sama tidak memanggil AI lagi. Percobaan yang ditolak ikut masuk prompt berikutnya, jadi jawaban gagal tidak diputar ulang |
-| **Rollback** | Kalau perbaikan baru lebih buruk, kembali ke versi terbaik sebelumnya |
-| **tb_guard / hash** | "Sidik jari" testbench; kalau berubah, berarti ada yang curang → `TAMPERED` |
-| **VCD** | Rekaman nilai semua sinyal sepanjang simulasi |
-| **GATE** | Titik cek "lanjut/tidak" dalam rencana |
-| **In-distribution** | Diuji pada jenis data yang sama dengan yang dipakai merancang sistem |
-| **Ablation / eksperimen pembanding** | Mematikan satu komponen (Agent A) untuk membuktikan komponen itu berguna |
+| **Testbench** | “Checker” code: feeds inputs to the module and compares outputs with the correct answer |
+| **Mismatch** | A moment when the module output ≠ the correct output. 0 mismatches = pass |
+| **Mutation / operator** | A systematic way to break code, e.g. `logic_invert` adds `~`, `if_negate` flips an `if` condition |
+| **Bug pair** | One file containing: buggy code + correct code + bug line (answer key) |
+| **Top-1 / Top-3** | % of cases where the actual bug line is in Agent A’s top 1 / top 3 guesses |
+| **MRR** | Mean of 1/rank. Rank 1 → 1.0; rank 2 → 0.5; rank 4 → 0.25. Closer to 1 is better |
+| **Line guard** | A guard in Agent B: the AI answer is rejected if it changes lines outside the suspect list, inserts/deletes code lines, adds a statement on one line, or adds more than 3 tokens to one line |
+| **Escalation** | If all round-1 iterations fail, round 2 may change all code lines |
+| **Replay cache** | AI answers are stored in `<out>/fix_*.json`; the same prompt does not call AI again. Rejected attempts are included in the next prompt, so failed answers are not replayed |
+| **Rollback** | If a new repair is worse, return to the best previous version |
+| **tb_guard / hash** | Testbench “fingerprint”; if it changes, someone cheated → `TAMPERED` |
+| **VCD** | Recording of all signal values during simulation |
+| **GATE** | A go/no-go checkpoint in the plan |
+| **In-distribution** | Tested on the same kind of data used to design the system |
+| **Ablation / comparison experiment** | Turning off one component (Agent A) to show whether it helps |

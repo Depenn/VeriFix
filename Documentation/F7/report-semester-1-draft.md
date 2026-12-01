@@ -4,7 +4,7 @@
 
 > Numbers in this draft come from the tables in `Documentation/F7/tables/`, which `scripts/f7_tables.py` generates from result files. Figures come from `scripts/f7_figures.py`. Commands are listed in Appendix A.
 >
-> Paper numbers are limited to those checked against the original PDFs (`Documentation/F7/Kutipan.md`).
+> Paper numbers are limited to those checked against the original PDFs (`Documentation/F7/citations.md`).
 >
 > Section 6.6 (judge robustness check) is still running.
 

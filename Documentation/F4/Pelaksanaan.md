@@ -1,83 +1,111 @@
-# F4: hasil uji tangga (K3 v1 vs K3v2 vs K1)
+# F4: Ladder Test Results (K3 v1 vs K3v2 vs K1)
 
-Dijalankan 26 November 2026 sesuai `Rencana.md` (aturan di-commit sebelum run, commit `f2e438e`). Selama run tidak ada aturan yang diubah.
+Run 26 November 2026 according to `Rencana.md` (rules committed before the run,
+commit `f2e438e`). No rule changed during the run.
 
 ## Run
 
-- 40 pasangan X400_tune dev baru (`eval/f4_pairs.txt`): 20 di lapis **meleset** (Top-1 Agent A salah) dan 20 di lapis **kena**.
-- Model, digest, seed, guard, anggaran, dan Agent A beku (`50072b9`) sama dengan F1/K3.
-- Hasil ada di `results/v3/f4_ladder/`, log di `results/v3_f4_ladder_run.log`, laporan dari `python scripts/f4_report.py --out results/v3/f4_ladder`.
-- Tunnel putus sekali di pasangan pertama (13:20). Pasangan itu tercatat `LIMIT api_unavailable`, lalu dilanjutkan dengan `--resume` tanpa mengulang jawaban yang sudah ada.
-- Hasil akhirnya 120 baris, 0 LIMIT.
+- 40 new X400_tune dev pairs (`eval/f4_pairs.txt`): 20 in the **miss** stratum
+  (Agent A Top-1 wrong) and 20 in the **hit** stratum.
+- Model, digest, seed, guard, budget, and frozen Agent A (`50072b9`) are the same as
+  F1/K3.
+- Results in `results/v3/f4_ladder/`, log in `results/v3_f4_ladder_run.log`, report
+  from `python scripts/f4_report.py --out results/v3/f4_ladder`.
+- The tunnel dropped once on the first pair (13:20). That pair was recorded
+  `LIMIT api_unavailable`, then resumed with `--resume` without repeating existing
+  answers.
+- Final result: 120 rows, 0 LIMIT.
 
-## Hasil (benar = lolos + stimulus baru + bukan BEDA)
+## Results (correct = pass + fresh stimulus + not DIFFERENT)
 
-| Lapis | Kondisi | Benar | PASS jawaban ke-1 | Jawaban dipakai | Anak tangga PASS (1/2/3/4) |
+| Stratum | Condition | Correct | PASS reply 1 | Replies used | Ladder step of PASS (1/2/3/4) |
 |---|---|---|---|---|---|
-| meleset (20) | K3 v1 | **15** | 2 | 75 | 2 / 5 / 7 / 1 |
-| meleset (20) | K3v2 | 13 | 2 | 73 | 3 / 1 / 7 / 2 |
-| meleset (20) | K1 | 12 | 9 | 57 | — |
-| kena (20) | K3 v1 | **17** | 15 | 35 | 16 / 1 / 0 / 0 |
-| kena (20) | K3v2 | 17 | 15 | 35 | 16 / 1 / 0 / 0 |
-| kena (20) | K1 | 15 | 14 | 41 | — |
+| miss (20) | K3 v1 | **15** | 2 | 75 | 2 / 5 / 7 / 1 |
+| miss (20) | K3v2 | 13 | 2 | 73 | 3 / 1 / 7 / 2 |
+| miss (20) | K1 | 12 | 9 | 57 | — |
+| hit (20) | K3 v1 | **17** | 15 | 35 | 16 / 1 / 0 / 0 |
+| hit (20) | K3v2 | 17 | 15 | 35 | 16 / 1 / 0 / 0 |
+| hit (20) | K1 | 15 | 14 | 41 | — |
 
-- **Hakim akhir:** 89/89 kandidat yang lolos juga lolos stimulus baru (seed 7001–7003). Formal selalu TAK-TAHU (X400). Tidak ada lolos-palsu.
-- **Lapis tidak boleh digabung jadi satu rate.** Lapis meleset sengaja dibuat berlebih (di populasi aslinya 56/386).
+- **Final judge:** 89/89 passing candidates also passed fresh stimulus (seeds
+  7001–7003). Formal always UNKNOWN (X400). No false pass.
+- **Strata must not be merged into one rate.** The miss stratum is deliberately
+  over-represented (56/386 in the population).
 
-## Perbandingan berpasangan (benar)
+## Paired comparisons (correct)
 
 - **K3v2 vs K3:**
-  - meleset 0:2, p = 0,5.
-  - kena 0:0.
-  - Yang hanya benar di v1: Prob127_lemmings1 `if_negate` dan `posedge_to_negedge`.
+  - miss 0:2, p = 0.5.
+  - hit 0:0.
+  - The only correct-only v1 pairs: Prob127_lemmings1 `if_negate` and
+    `posedge_to_negedge`.
 - **K3 vs K1:**
-  - meleset 5:2, kena 2:0, total 7:2, p = 0,18.
+  - miss 5:2, hit 2:0, total 7:2, p = 0.18.
 - **K3v2 vs K1:**
-  - total 6:3, p = 0,51.
+  - total 6:3, p = 0.51.
 
-## Keputusan (aturan dari Rencana)
+## Decision (rule from the plan)
 
-**v1 dipertahankan.** Di metrik benar, v1 punya lebih banyak pasangan yang benar sendiri (0 vs 2), jadi menurut aturan 3, v2 dilaporkan sebagai hasil negatif. F6 memakai `K3` dengan `K3_STAGE_BY_CALLS = (1, 1, 2, 3, 4)`. Kode `K3v2` tetap ada, tapi hanya untuk reproduksi.
+**v1 is kept.** On the correct metric, v1 has more correct-only pairs (0 vs 2), so
+by rule 3 v2 is reported as a negative result. F6 uses `K3` with
+`K3_STAGE_BY_CALLS = (1, 1, 2, 3, 4)`. The `K3v2` code remains, but only for
+reproduction.
 
-## Kenapa v2 kalah (eksploratif, dilihat setelah hasil)
+## Why v2 lost (exploratory, seen after the result)
 
-- **Aturan (b) melompati anak tangga 2.**
-  - Jawaban ke-2 hampir selalu mengulang jawaban ke-1 di lapis meleset. Aturan (b) terpicu 20 kali di sana, di setiap pasangan yang gagal di anak tangga 1.
-  - Karena itu v2 langsung loncat dari fragmen #1 ke kerucut (anak tangga 3).
-  - Hasilnya, PASS di anak tangga 2 turun dari 5 ke 1.
-  - Di Prob127 `posedge_to_negedge` dan Prob079 `logic_invert` L13, v1 lolos tepat di anak tangga 2 (tiga fragmen teratas). Di v2, wilayah kerucut lebih lebar dan model meleset di sana. Prob127 gagal total, sedangkan Prob079 baru lolos di anak tangga 4.
-  - **Penghematan v2 (lebih cepat 1 jawaban di 7 pasangan) dibayar dengan kehilangan 2 pasangan.**
-- **Aturan (a) terpicu 4 kali.**
-  - Dua kali membantu: Prob080 lolos di jawaban ke-2 (v1 ke-3), Prob095 lolos di ke-3 (v1 ke-4).
-  - Satu kali, di Prob074 `op_swap`, fragmen bug (329–331) dibuka, editnya disimulasikan, tapi hasilnya tetap FAIL. Pasangan ini gagal di ketiga kondisi.
-  - Satu kali, di Prob127 `if_negate`, fragmen dibuka, tapi editnya tidak mengubah apa-apa. Setelah itu prompt v2 berbeda (wilayah tambahan masuk ke kalimat lokasi), dan alur jawabannya menyimpang dari v1, yang lolos di jawaban ke-3.
-  - **Di lapis kena, aturan (a) tidak pernah terpicu.** Aturan (b) terpicu 5 kali tanpa mengubah hasil.
-- **Ide yang belum diuji:** "aturan (a) saja, tanpa (b)".
-  - Ini **belum boleh dipakai**, karena idenya muncul setelah melihat data ini.
-  - Kalau mau diuji, harus di pasangan baru lagi dengan aturan yang ditulis sebelum run.
+- **Rule (b) skipped ladder step 2.**
+  - Reply 2 almost always repeats reply 1 in the miss stratum. Rule (b) triggered 20
+    times there, in every pair that failed at step 1.
+  - So v2 jumped directly from fragment #1 to the cone (step 3).
+  - As a result, PASS at step 2 fell from 5 to 1.
+  - In Prob127 `posedge_to_negedge` and Prob079 `logic_invert` L13, v1 passed exactly
+    at step 2 (top three fragments). In v2 the cone was wider and the model missed.
+    Prob127 failed completely, while Prob079 only passed at step 4.
+  - **v2 saved one reply in 7 pairs but lost 2 pairs.**
+- **Rule (a) triggered 4 times.**
+  - It helped twice: Prob080 passed on reply 2 (v1 reply 3), Prob095 on reply 3
+    (v1 reply 4).
+  - Once, in Prob074 `op_swap`, the bug fragment (329–331) was opened, the edit was
+    simulated, but the result was still FAIL. This pair failed in all three
+    conditions.
+  - Once, in Prob127 `if_negate`, the fragment was opened, but the edit changed
+    nothing. After that the v2 prompt differed (extra region in the location
+    sentence), and the answer path diverged from v1, which passed on reply 3.
+  - **In the hit stratum, rule (a) never triggered.** Rule (b) triggered 5 times
+    without changing the result.
+- **Untested idea:** “rule (a) only, without (b)”.
+  - This **may not be used yet**, because the idea came after seeing this data.
+  - If tested, it must be on new pairs again with rules written before the run.
 
-## Temuan lain
+## Other findings
 
-- **Lokalisasi tetap membantu walau Top-1 salah.** Di lapis meleset, K3 15 vs K1 12, karena tangga menyelamatkan pasangan itu.
-  - Tapi K1 jauh lebih sering lolos di jawaban pertama (9 vs 2).
-  - Jadi biaya lokalisasi yang salah adalah jawaban tambahan, bukan kegagalan.
-- **K1 di sampel ini (27/40) jauh di bawah K1 di 47 pasangan F1 (41/47).**
-  - Lapis meleset diisi `if_negate` dan FSM (Prob110, 111, 119, 120, 127), yang memang lebih sulit.
-  - Kedua sampel ini tidak bisa dibandingkan langsung.
+- **Localization still helps when Top-1 is wrong.** In the miss stratum, K3 15 vs
+  K1 12, because the ladder saves those pairs.
+  - But K1 is much more likely to pass on the first reply (9 vs 2).
+  - So the cost of a wrong location is extra replies, not failure.
+- **K1 on this sample (27/40) is far below K1 on the 47 F1 pairs (41/47).**
+  - The miss stratum is filled with `if_negate` and FSMs (Prob110, 111, 119, 120,
+    127), which are genuinely harder.
+  - The two samples cannot be compared directly.
 
-## F4 selesai
+## F4 done
 
-| Syarat F4 (blueprint §7) | Bukti |
+| F4 requirement (blueprint §7) | Evidence |
 |---|---|
-| 737/737 kunci jawaban lolos sebagai edit guard v2 | `tests/test_edit_format.py` (sejak 25 Nov) |
-| Jawaban tak ter-parse / di luar fragmen ditolak dengan alasan tercatat | `edit_error` per langkah di `steps` |
-| Replay dari cache identik | `results/v3/f4_replay_k3dev/`: 47/47 rekaman sama, tanpa panggilan model; `test_replay_from_cache_gives_identical_record` |
-| Tangga eskalasi | v1 dipilih lewat uji ini |
+| 737/737 answer keys pass as guard-v2 edits | `tests/test_edit_format.py` (since 25 Nov) |
+| Unparseable / out-of-fragment replies rejected with a recorded reason | `edit_error` per step in `steps` |
+| Replay from cache identical | `results/v3/f4_replay_k3dev/`: 47/47 records identical, no model call; `test_replay_from_cache_gives_identical_record` |
+| Escalation ladder | v1 selected through this test |
 
-**Agent B + orchestrator dibekukan** di commit yang memuat dokumen ini. Hash-nya dicatat di FACTS §7. Mulai sekarang, perubahan pada `src/agent_b_v3.py`, `src/repair_v3.py`, `src/edit_format.py`, `src/agent_c_validator.py`, atau `src/orchestrator.py` membatalkan angka F6.
+**Agent B + orchestrator frozen** at the commit containing this document. The hash
+is recorded in FACTS §7. From now on, changing `src/agent_b_v3.py`,
+`src/repair_v3.py`, `src/edit_format.py`, `src/agent_c_validator.py`, or
+`src/orchestrator.py` invalidates the F6 numbers.
 
-## Keterbatasan
+## Limitations
 
-- Data dev, N = 40, dan semua p > 0,05. Hasil ini hanya arah.
-- Agent A disetel di 386 pasangan yang sama dengan sumber sampel ini. Di heldout, Top-1 lebih rendah (58,8%), jadi lapis meleset akan lebih besar.
-- Pilihan "meleset/kena" memakai `bug_line`, tapi hanya untuk memilih pasangan. `bug_line` tidak pernah masuk prompt.
+- Dev data, N = 40, and all p > 0.05. This is only a direction.
+- Agent A was tuned on the same 386 pairs that are the source of this sample. On
+  heldout, Top-1 is lower (58.8%), so the miss stratum will be larger.
+- The miss/hit choice uses `bug_line`, but only to select pairs. `bug_line` never
+  enters the prompt.

@@ -1,4 +1,4 @@
-"""Pastikan `src/` bisa diimpor saat pytest dijalankan dari root repo."""
+"""Make sure `src/` can be imported when pytest is run from the repo root."""
 
 import sys
 from pathlib import Path

@@ -1,7 +1,7 @@
-"""Regresi: Agent B tidak boleh menerima kunci jawaban dari mesin suntik bug.
+"""Regression: Agent B must not receive the answer key from the bug-injection engine.
 
-Sampai 2 Nov 2026, `scripts/run_pipeline.py` mengirim `description`
-("kondisi if dibalik") sebagai spec. Tes ini mencegah bocoran itu kembali.
+Until 2 Nov 2026, `scripts/run_pipeline.py` sent `description`
+("if condition inverted") as the spec. This test prevents that leak from returning.
 """
 
 import importlib.util
@@ -38,7 +38,7 @@ def test_prompt_to_agent_b_has_no_answer_key():
     d = _load(ROOT / "data" / "injected" / "Prob012_xnorgate__logic_invert__L8.json")
     msgs = build_messages(load_spec(d["problem"]), d["buggy"], [8])
     prompt = "\n".join(m["content"] for m in msgs)
-    assert "XNOR" in prompt  # spec asli VerilogEval
+    assert "XNOR" in prompt  # the real VerilogEval spec
     assert d["description"] not in prompt
     assert d["operator"] not in prompt
 
@@ -49,10 +49,10 @@ def test_missing_spec_raises_instead_of_falling_back():
 
 
 def test_no_script_feeds_bug_description_as_spec():
-    """Regresi 5 Nov 2026: `scripts/compare_backends.py` masih mengirim
-    `description` ke Agent B walau `run_pipeline.py` sudah diperbaiki.
-    Satu-satunya pengecualian: `leak_ablation.py`, yang SENGAJA membuat
-    kondisi bocor untuk eksperimen pembanding."""
+    """Regression 5 Nov 2026: `scripts/compare_backends.py` still sent
+    `description` to Agent B even though `run_pipeline.py` had been fixed.
+    The only exception: `leak_ablation.py`, which DELIBERATELY creates
+    leaky conditions for the comparison experiment."""
     import re
 
     pat = re.compile(r"spec\s*=\s*[^\n]*[\"'](description|detail)[\"']")

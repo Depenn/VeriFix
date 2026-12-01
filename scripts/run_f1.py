@@ -1,17 +1,17 @@
-"""F1 "eksperimen nol" (Blueprint v3 §7): K0/K1/K4 x {S, X400} x pasangan dev.
+"""F1 "null experiment" (Blueprint v3 §7): K0/K1/K4 x {S, X400} x dev pairs.
 
-Aturan (ditulis sebelum run, lihat juga `src/repair_v3.py`):
-- Model: `FIXER_MODEL` di Ollama DGX lewat tunnel, digest dicek sebelum batch
-  (`--digest`, bawaan `aaee06c39dcf`); beda -> batch berhenti.
-- K0 `regen` hanya di Tier S (menulis ulang modul 400 baris tidak muat di batas
-  300 s per panggilan di DGX, FACTS §6d).
-- Urutan: per pasangan, semua kondisi dijalankan berurutan (S dulu, lalu X400),
-  supaya perubahan beban DGX terbagi rata ke semua kondisi.
-- Hasil: `<out>/summary.csv` + rekaman per pasangan; cache jawaban di
+Rules (written before the run, see also `src/repair_v3.py`):
+- Model: `FIXER_MODEL` on the DGX Ollama through the tunnel, digest checked before the batch
+  (`--digest`, default `aaee06c39dcf`); any difference stops the batch.
+- K0 `regen` only in Tier S (rewriting a 400-line module does not fit in the
+  300 s per-call limit on the DGX, FACTS §6d).
+- Order: per pair, all conditions run in sequence (S first, then X400),
+  so that changes in DGX load are spread evenly across all conditions.
+- Output: `<out>/summary.csv` + per-pair records; answer cache in
   `<out>/<tier>_<cond>/fix_*.json`.
-- `--resume`: baris yang sudah final dilewati; `LIMIT api_unavailable`/`timeout` diulang.
+- `--resume`: rows that are already final are skipped; `LIMIT api_unavailable`/`timeout` are retried.
 
-Contoh (tunnel ke DGX sudah dibuka):
+Example (tunnel to the DGX already open):
   $env:FIXER_BACKEND="http"; $env:ZEN_BASE_URL="http://localhost:11435/v1"; $env:FIXER_MODEL="qwen3.8:latest"
   $env:FIXER_API_KEY="ollama"; $env:FIXER_REASONING_EFFORT="none"; $env:FIXER_SEED="42"
   python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1
@@ -56,9 +56,9 @@ def check_digest(expected: str) -> str:
 
 
 def load_case(tier: str, pair: str) -> dict:
-    """Tier: `S`, `X400`, `X400_tune`, `X150_heldout`, `X400_heldout` (pasangan lama) atau
-    `OS`, `OX400` (Tier O, pasangan dari `data/injected_o`, F5)."""
-    if tier == "R":  # Tier R (CirFix, F5): data/tier_r/<skenario>/, tanpa berkas injected
+    """Tier: `S`, `X400`, `X400_tune`, `X150_heldout`, `X400_heldout` (old pairs) or
+    `OS`, `OX400` (Tier O, pairs from `data/injected_o`, F5)."""
+    if tier == "R":  # Tier R (CirFix, F5): data/tier_r/<scenario>/, no injected file
         pdir = ROOT / "data" / "tier_r" / pair
         meta = json.loads((pdir / "meta.json").read_text(encoding="utf-8"))
         buggy = (pdir / "buggy.sv").read_text(encoding="utf-8")
@@ -99,7 +99,7 @@ def main() -> None:
     ap.add_argument("--digest", default="aaee06c39dcf")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--offline", action="store_true",
-                    help="replay: hanya cache, tidak ada panggilan model (cache kosong -> LIMIT api_unavailable)")
+                    help="replay: cache only, no model call (empty cache -> LIMIT api_unavailable)")
     args = ap.parse_args()
 
     out = ROOT / args.out if not Path(args.out).is_absolute() else Path(args.out)
@@ -129,7 +129,7 @@ def main() -> None:
 
     localizer = None
     if {"K3", "K3v2"} & set(args.conditions.split(",")):
-        # Agent A v3 yang dibekukan (F3): bobot dari berkas pembekuan, tidak boleh diubah di sini.
+        # Frozen Agent A v3 (F3): weights come from the freeze file and must not be changed here.
         weights = json.loads(FREEZE.read_text(encoding="utf-8"))["weights"]
         localizer = lambda code, log: localize_v3(code, log, weights)  # noqa: E731
     clients = {}
@@ -143,7 +143,7 @@ def main() -> None:
                     continue
                 cdir = out / f"{tier}_{cond}"
                 cdir.mkdir(parents=True, exist_ok=True)
-                # K3v2 memakai cache K3: prompt yang sama -> jawaban yang sama, DGX tidak dipanggil dua kali.
+                # K3v2 uses the K3 cache: same prompt -> same answer, DGX is not called twice.
                 cache_cond = "K3" if cond == "K3v2" else cond
                 client = clients.setdefault((tier, cache_cond), ModelClient(str(out / f"{tier}_{cache_cond}"), offline=args.offline))
                 rec = run_v3(client, cond, case["buggy"], case["spec"], case["tb"], case["ref"],

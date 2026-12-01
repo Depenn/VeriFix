@@ -1,33 +1,33 @@
-"""Ukur akurasi lokalisasi Agent A di seluruh dataset pasangan bug.
+"""Measure Agent A localization accuracy over the whole bug-pair dataset.
 
-Ground truth = `bug_line` di tiap `data/injected/*.json` (baris yang
-disuntik bug oleh mesin mutasi). Untuk tiap pasangan, jalankan Localizer
-dan cari peringkat baris ground-truth di keluaran.
+Ground truth = `bug_line` in each `data/injected/*.json` (the line where
+the mutation engine injected the bug). For each pair, run the Localizer
+and find the rank of the ground-truth line in its output.
 
-Metrik:
-  found  : baris GT ada di daftar kandidat (top-k)
-  top-1  : GT di peringkat 1
-  top-3  : GT di peringkat <= 3
-  MRR    : mean reciprocal rank (1/rank), dirata-rata atas semua pasangan
+Metrics:
+  found  : the GT line is in the candidate list (top-k)
+  top-1  : GT at rank 1
+  top-3  : GT at rank <= 3
+  MRR    : mean reciprocal rank (1/rank), averaged over all pairs
 
-Supaya angkanya jujur (lihat VERIFIX-FACTS.md §6), hasil juga dipecah:
+So that the numbers are honest (see VERIFIX-FACTS.md §6), the results are also split:
 
-  split dev     : Prob001-Prob127. Skor aturan Agent A dikalibrasi di sini
+  dev split     : Prob001-Prob127. The Agent A rule scores are calibrated here
                   (docstring agent_a_localizer.py: 62/62 if_negate, 63/106
-                  case_value, 12/12 width_truncate = isi dataset 460 pasangan).
-  split heldout : Prob128-Prob156. Tidak pernah dilihat saat aturan disusun.
-                  Ini angka yang dilaporkan sebagai akurasi Agent A.
+                  case_value, 12/12 width_truncate = contents of the 460-pair dataset).
+  heldout split : Prob128-Prob156. Never seen while the rules were written.
+                  This is the number reported as Agent A accuracy.
 
-  baseline acak : nilai harapan kalau baris dipilih acak dari baris kode di
-                  badan modul (analitis, tanpa random seed).
-  tanpa aturan khusus-operator : Agent A dengan aturan yang mencocokkan bentuk
-                  spesifik satu operator mutasi (TAILORED_RULES) dimatikan.
-                  Selisihnya = seberapa besar akurasi bergantung pada
-                  pengetahuan tentang jenis bug yang disuntik.
+  random baseline : expected value if a line were picked at random from the code lines in
+                  the module body (analytical, no random seed).
+  without operator-tailored rules : Agent A with the rules that match the specific shape of
+                  one mutation operator (TAILORED_RULES) turned off.
+                  The difference = how much the accuracy depends on
+                  knowledge of the injected bug type.
 
-Keluaran:
-  eval/localizer_eval_pairs.csv   - satu baris per pasangan
-  eval/localizer_eval_summary.txt - ringkasan manusiawi
+Output:
+  eval/localizer_eval_pairs.csv   - one row per pair
+  eval/localizer_eval_summary.txt - human-readable summary
 """
 
 from __future__ import annotations
@@ -48,21 +48,21 @@ DATA = ROOT / "data" / "injected"
 OUT_DIR = ROOT / "eval"
 TOPK = 10
 
-# Batas split: soal <= DEV_MAX dipakai saat menyusun aturan Agent A.
+# Split boundary: problems <= DEV_MAX were used when the Agent A rules were written.
 DEV_MAX = 127
 
-# Aturan yang mencocokkan bentuk hasil satu operator mutasi tertentu.
-# Aturan lain (A1/A2 blocking vs nonblocking, A4, header always/case,
-# assign/if/ekspresi generik) adalah pemeriksaan lint Verilog umum.
+# Rules that match the result shape of one specific mutation operator.
+# The other rules (A1/A2 blocking vs nonblocking, A4, header always/case,
+# generic assign/if/expression) are general Verilog lint checks.
 TAILORED_RULES = {
     "IFNEG": "if_negate",        # if (!...)
     "NEG_RHS": "logic_invert",   # assign ... = ~(...)
-    "A5dup": "case_value",       # label case duplikat
-    "A5v": "case_value",         # nilai label case
-    "CMP": "cmp_flip",           # operator perbandingan
-    "WIDTH": "width_truncate",   # literal biner kurang 1 bit
-    "INITv": "initial_value",    # nilai di blok initial
-    "SENS1": "sens_drop",        # always @(satu_sinyal)
+    "A5dup": "case_value",       # duplicate case label
+    "A5v": "case_value",         # case label value
+    "CMP": "cmp_flip",           # comparison operator
+    "WIDTH": "width_truncate",   # binary literal one bit short
+    "INITv": "initial_value",    # value in an initial block
+    "SENS1": "sens_drop",        # always @(single signal)
 }
 
 _SKIP_LINE = re.compile(r"^\s*(//.*)?$|^\s*(end|endcase|endmodule|begin|else)\b\s*(//.*)?$")
@@ -74,7 +74,7 @@ def split_of(problem: str) -> str:
 
 
 def code_lines(text: str) -> list[int]:
-    """Baris kode di badan modul (setelah daftar port), untuk baseline acak."""
+    """Code lines in the module body (after the port list), for the random baseline."""
     lines = text.splitlines()
     start = 0
     for i, l in enumerate(lines):
@@ -85,7 +85,7 @@ def code_lines(text: str) -> list[int]:
 
 
 def rank_of(suspects, bug_line: int) -> int:
-    """Peringkat 1-based baris bug di keluaran localizer, 0 kalau tidak ada."""
+    """1-based rank of the bug line in the localizer output, 0 if it is absent."""
     for i, s in enumerate(suspects, 1):
         if s.line == bug_line:
             return i
@@ -114,7 +114,7 @@ def metrics(rows, rank_key="rank") -> dict:
 
 
 def random_baseline(rows) -> dict:
-    """Nilai harapan Top-1/Top-3/MRR untuk urutan acak dari baris kode."""
+    """Expected Top-1/Top-3/MRR for a random ordering of the code lines."""
     n = len(rows)
     t1 = t3 = mrr = 0.0
     for r in rows:
@@ -144,8 +144,8 @@ def main() -> None:
         bug_line = int(rec["bug_line"])
         suspects = loc.localize_text(rec["buggy"])
         rk = rank_of(suspects, bug_line)
-        # Filter aturan khusus DULU, baru satukan per baris: kalau dibalik,
-        # baris yang juga cocok aturan generik ikut hilang (tidak adil).
+        # Filter the tailored rules FIRST, then merge per line: the other way round,
+        # lines that also match a generic rule would disappear too (unfair).
         raw = loc_all.localize_text(rec["buggy"], unique_lines=False)
         generic = unique_by_line([s for s in raw if s.rule not in TAILORED_RULES])[:TOPK]
         cl = code_lines(rec["buggy"])
@@ -171,7 +171,7 @@ def main() -> None:
     m = metrics(rows)
     found, top1, top3, mrr = m["found"], m["top1"], m["top3"], m["mrr"]
 
-    # rincian per operator
+    # per-operator breakdown
     per_op: dict[str, list[dict]] = defaultdict(list)
     for r in rows:
         per_op[r["operator"]].append(r)

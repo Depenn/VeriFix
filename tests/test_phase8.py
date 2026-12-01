@@ -1,4 +1,4 @@
-"""Regresi perkakas fase 8: pemilihan sampel dan laporan."""
+"""Phase 8 tooling regression: sample selection and report."""
 
 from __future__ import annotations
 
@@ -26,11 +26,11 @@ from src.agent_b_fixer import FixResult, build_messages, line_guard  # noqa: E40
 from src.orchestrator import Orchestrator  # noqa: E402
 
 
-# --- pemilihan sampel -------------------------------------------------------
+# --- sample selection -------------------------------------------------------
 
 
 def test_manifest_on_disk_matches_the_selection_rule():
-    """Sampel yang dipakai run harus bisa dibuat ulang dari aturan tertulis."""
+    """The sample used by the run must be reproducible from the written rules."""
     assert rp.read_manifest(sel.MANIFEST) == [r["name"] for r in sel.select(sel.load_pool())]
 
 
@@ -45,7 +45,7 @@ def test_sample_respects_every_written_rule():
 
 
 def test_used_pairs_cover_every_heldout_pair_in_earlier_run_records():
-    """Pasangan heldout yang pernah dijalankan AI sebelum fase 8 tidak boleh ada yang terlewat."""
+    """No heldout pair that AI ever ran before phase 8 may be missed."""
     pattern = re.compile(r"Prob1(?:2[89]|[3-5]\d)_\w+?__\w+?__L\d+")
     seen = set()
     for folder in ("verify_2026-11-05", "verify_2026-11-05_guard", "leak_ablation", "e2e_specfix", "gate2", "gate2_stress", "gate2_stress_v2", "compare_cli", "compare_http"):
@@ -58,7 +58,7 @@ def test_used_pairs_cover_every_heldout_pair_in_earlier_run_records():
 
 
 def test_selection_never_reads_agent_a_or_run_results():
-    """Sampel yang melihat peringkat Agent A bisa menguntungkan salah satu kelompok."""
+    """A sample that sees Agent A's ranking could favour one group."""
     src = inspect.getsource(sel)
     for banned in ("agent_a_localizer", "Localizer", "bug_line", "localizer_eval", "batch_summary", "results"):
         assert banned not in src, banned
@@ -71,12 +71,12 @@ def test_allocation_is_proportional_with_minimum_one():
 
 
 def test_allocation_does_not_cap_mid_sized_operator_at_one_seat():
-    """Operator berisi <=20 pasangan tetap dapat jatah proporsional, beda dengan GATE 2."""
+    """An operator with <=20 pairs still gets a proportional share, unlike GATE 2."""
     assert sel.allocate_proportional({"a": 80, "b": 80, "lemah": 20}, 36)["lemah"] == 4
 
 
 def test_minimum_seat_does_not_also_collect_leftover_seats():
-    """Kuota 0,75 cukup 1 kursi; sisa pembagian harus ke operator yang masih di bawah kuota."""
+    """A quota of 0.75 is enough for 1 seat; leftover seats must go to operators still below quota."""
     seats = sel.allocate_proportional({"besar": 261, "kecil": 5, "sedang": 0 + 31}, 40)
     assert seats["kecil"] == 1
     assert sum(seats.values()) == 40
@@ -93,7 +93,7 @@ def test_select_fails_loudly_when_cap_makes_it_impossible():
         sel.select(rows, n=3, cap=2)
 
 
-# --- laporan ----------------------------------------------------------------
+# --- report ----------------------------------------------------------------
 
 
 def test_bootstrap_is_degenerate_when_all_outcomes_agree():
@@ -103,7 +103,7 @@ def test_bootstrap_is_degenerate_when_all_outcomes_agree():
 
 
 def test_bootstrap_is_wider_than_wilson_when_problems_are_clustered():
-    """Dua pasangan per soal dengan hasil kembar: informasinya setara setengah N."""
+    """Two pairs per problem with twin outcomes: the information is equivalent to half of N."""
     flags = {f"p{i}": [i % 2 == 0, i % 2 == 0] for i in range(20)}
     clo, chi = report.cluster_bootstrap(flags, reps=4000)
     wlo, whi = report.g2.wilson(20, 40)
@@ -209,7 +209,7 @@ def test_detail_csv_round_trips(tmp_path):
     assert rows[0]["pass_round1_touching"] == "True"
 
 
-# --- detektor statement (K4) ------------------------------------------------
+# --- statement detector (K4) ------------------------------------------------
 
 
 def _dataset_pair(name):
@@ -224,7 +224,7 @@ def _dataset_pair(name):
     ("Prob124_rule110__op_swap__L15", False),
 ])
 def test_statement_pointed_on_dev_pairs_outside_top10(name, pointed):
-    """Acuan yang diperiksa manual: lima pasangan dev yang baris bug-nya di luar top-10."""
+    """Manually checked reference: five dev pairs whose bug line is outside the top-10."""
     d = _dataset_pair(name)
     suspects = [s.line for s in Localizer().localize_text(d["buggy"])]
     assert d["bug_line"] not in suspects
@@ -268,7 +268,7 @@ def test_comments_and_strings_cannot_end_a_statement():
 
 
 def test_exact_line_hit_always_counts_as_statement_pointed():
-    """Definisi longgar tidak boleh lebih sempit dari peringkat di top-10."""
+    """The loose definition must not be narrower than the top-10 ranking."""
     loc = Localizer()
     for path in sorted((ROOT / "data" / "injected").glob("*.json"))[:150]:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -294,7 +294,7 @@ def test_report_includes_statement_column():
     assert "ditunjuk" in report.format_report([], details, pairs, title="judul")
 
 
-# --- kelompok sekunder (K1) -------------------------------------------------
+# --- secondary group (K1) ---------------------------------------------------
 
 
 def test_miss_manifest_matches_rule_and_is_disjoint_from_main_sample():
@@ -313,7 +313,7 @@ def test_miss_manifest_matches_rule_and_is_disjoint_from_main_sample():
     assert max(problems.values()) <= 2
 
 
-# --- mode tanpa Agent A (fase 9) --------------------------------------------
+# --- mode without Agent A (phase 9) -----------------------------------------
 
 
 BUGGY_DEMO = "module m(input a, output b);\n  assign b = a;\nendmodule\n"
@@ -378,7 +378,7 @@ def test_orchestrator_default_factory_sets_neutral_prompt(tmp_path):
 
 
 def test_answer_key_fits_guard_and_bug_line_is_reachable_without_agent_a():
-    """Kalau tidak, fase 9 mustahil berhasil di pasangan itu dan perbandingannya berat sebelah."""
+    """Otherwise phase 9 can never succeed on that pair and the comparison is biased."""
     for path in (ROOT / "data" / "injected").glob("*.json"):
         d = json.loads(path.read_text(encoding="utf-8"))
         assert line_guard(d["buggy"], d["fixed"], body_code_lines(d["buggy"]))[0], path.stem

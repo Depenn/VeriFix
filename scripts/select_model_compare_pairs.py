@@ -1,8 +1,8 @@
-"""Pilih 10 pasangan dev untuk membandingkan model Agent B (Documentation/Week 8/Pelaksanaan.md).
+"""Select 10 dev pairs to compare Agent B models (the removed v1 phase-8 record (see Documentation/ARCHIVE.md)).
 
-Soal yang dipakai GATE 2 dibuang, supaya memilih model tidak mencemari GATE 2 ulang.
-Pemilihan hanya melihat nama soal dan operator, berstrata per operator, maks 1 per soal,
-seed 42. Peringkat Agent A dan hasil run tidak dipakai.
+Problems used by GATE 2 are dropped, so that model selection does not contaminate GATE 2 again.
+Selection only looks at problem names and operators, stratified per operator, at most 1 per problem,
+seed 42. Agent A ranks and run results are not used.
 
   python scripts/select_model_compare_pairs.py
 """
@@ -21,11 +21,11 @@ MANIFEST = ROOT / "eval" / "model_compare_pairs.txt"
 
 N_PAIRS = 10
 SEED = 42
-SMOKE_PROBLEM = "Prob012_xnorgate"  # sudah dipakai uji coba jalur
+SMOKE_PROBLEM = "Prob012_xnorgate"  # already used for the path smoke test
 
 
 def allocate(counts: dict, n: int) -> dict:
-    """Bagi kursi proporsional per operator (sisa pembagian terbesar)."""
+    """Split seats proportionally per operator (largest remainder)."""
     total = sum(counts.values())
     seats = {op: c * n // total for op, c in counts.items()}
     by_remainder = sorted(counts, key=lambda op: (-(counts[op] * n / total - seats[op]), op))

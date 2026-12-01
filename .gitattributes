@@ -1,5 +1,8 @@
-# Berkas Tier X dicek dengan SHA-256 (manifest.json): akhir baris harus tetap LF.
+# data/injected and Dataset/patched hashes were recorded on a Windows checkout (CRLF).
+# Keep LF in the repository, check out CRLF, so hash checks pass on every platform.
+# Tier X files are checked with SHA-256 (manifest.json): line endings must stay LF.
 data/stitched/** -text
-data/injected/** -text
+data/injected/*.json text eol=crlf
 data/injected_o/** -text
 data/tier_r/** -text
+Dataset/patched/*.sv text eol=crlf

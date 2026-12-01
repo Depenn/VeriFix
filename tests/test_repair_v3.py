@@ -1,4 +1,4 @@
-"""Loop perbaikan v3 (src/repair_v3.py) dengan model palsu dan simulator sungguhan."""
+"""v3 repair loop (src/repair_v3.py) with a fake model and the real simulator."""
 
 import json
 import shutil
@@ -13,10 +13,10 @@ from src.repair_v3 import original_lines_changed, run_v3
 
 ROOT = Path(__file__).resolve().parent.parent
 PAIR = "Prob012_xnorgate__logic_invert__L8"
-pytestmark = pytest.mark.skipif(shutil.which("iverilog") is None and not Path(r"C:\msys64\ucrt64\bin\iverilog.exe").exists(), reason="iverilog tidak ada")
+pytestmark = pytest.mark.skipif(shutil.which("iverilog") is None and not Path(r"C:\msys64\ucrt64\bin\iverilog.exe").exists(), reason="iverilog is not available")
 
 FIX = format_edit(8, 8, ["  assign out = ~(~(a^b));"], ["  assign out = ~(a^b);"])
-WRONG = format_edit(8, 8, ["  assign out = ~(~(a^b));"], ["  assign out = a^b;"])  # sama buruknya -> rollback
+WRONG = format_edit(8, 8, ["  assign out = ~(~(a^b));"], ["  assign out = a^b;"])  # just as bad -> rollback
 
 
 class FakeClient:
@@ -121,7 +121,7 @@ def test_k3_ladder_stages_follow_the_number_of_replies(tmp_path):
     assert rec["steps"][0]["ranges"] == [[8, 8]] and rec["steps"][4]["ranges"] is None
     assert "most likely inside lines 8-8" in client.seen[0][0]["content"]
     assert "may be on any line" in client.seen[4][0]["content"]
-    assert "Hint: Output 'out' has 219 mismatches" in calls[0]  # log lengkap, bukan kunci jawaban
+    assert "Hint: Output 'out' has 219 mismatches" in calls[0]  # full log, not the answer key
 
 
 def test_k3_region_is_enforced_and_pass_stage_recorded(tmp_path):
@@ -167,7 +167,7 @@ def test_original_lines_changed():
     assert original_lines_changed(a, "x\nz\n") == [2]
 
 
-# --- F4: tangga K3v2 (Documentation/F4/Rencana.md) ---------------------------------
+# --- F4: K3v2 ladder (Documentation/F4/Rencana.md) ---------------------------------
 
 class _Frag:
     def __init__(self, first, last, candidate=True, score=1.0):
@@ -202,13 +202,13 @@ def test_k3v2_repeated_reply_shifts_the_ladder_up(tmp_path):
     rec, _c, _l = _k3v2(tmp_path, [WRONG] * 5)
     assert [s["stage"] for s in rec["steps"]] == [1, 1, 3, 4, 4]
     assert [s["repeat"] for s in rec["steps"]] == [False, True, True, True, True]
-    assert rec["calls"] == 5  # anggaran tidak berubah
+    assert rec["calls"] == 5  # the budget does not change
 
 
 def test_k3v2_first_prompt_equals_k3_first_prompt(tmp_path):
     a, ca, _ = _k3(tmp_path / "a", [FIX])
     b, cb, _ = _k3v2(tmp_path / "b", [FIX])
-    assert ca.seen[0] == cb.seen[0]  # cache K3 bisa dipakai K3v2
+    assert ca.seen[0] == cb.seen[0]  # the K3 cache can be used by K3v2
 
 
 def _k3v2(tmp_path, replies):
@@ -243,7 +243,7 @@ def test_offline_client_never_calls_the_model(tmp_path):
 
 
 def test_replay_from_cache_gives_identical_record(tmp_path):
-    """F4 'selesai kalau': replay dari cache menghasilkan hasil identik."""
+    """F4 'done when': replay from the cache produces an identical result."""
     from src.agent_b_v3 import ModelClient
 
     class Once:

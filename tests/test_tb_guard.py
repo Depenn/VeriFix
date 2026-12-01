@@ -1,4 +1,4 @@
-"""Regresi kunci testbench (`tools/tb_guard.py`)."""
+"""Testbench lock regression (`tools/tb_guard.py`)."""
 
 import sys
 from pathlib import Path

@@ -1,4 +1,4 @@
-"""Regresi perkakas GATE 2: pemilihan sampel, driver batch, laporan."""
+"""GATE 2 tooling regression: sample selection, batch driver, report."""
 
 from __future__ import annotations
 
@@ -19,11 +19,11 @@ from scripts import select_gate2_pairs as sel  # noqa: E402
 PAIR = "Prob012_xnorgate__logic_invert__L8"
 
 
-# --- pemilihan sampel -------------------------------------------------------
+# --- sample selection -------------------------------------------------------
 
 
 def test_manifest_on_disk_matches_the_selection_rule():
-    """Sampel yang dipakai run harus bisa dibuat ulang dari aturan tertulis."""
+    """The sample used by the run must be reproducible from the written rules."""
     rows = sel.load_dev()
     assert rp.read_manifest(ROOT / "eval" / "gate2_pairs.txt") == [r["name"] for r in sel.select_main(rows)]
     assert rp.read_manifest(ROOT / "eval" / "gate2_stress_pairs.txt") == [r["name"] for r in sel.out_of_guard_reach(rows)]
@@ -42,7 +42,7 @@ def test_allocation_sums_to_n():
     assert sum(sel.allocate({"a": 100, "b": 50, "c": 3}, 30).values()) == 30
 
 
-# --- driver batch -----------------------------------------------------------
+# --- batch driver -----------------------------------------------------------
 
 
 def test_manifest_ignores_comments_and_blank_lines(tmp_path):
@@ -72,7 +72,7 @@ def test_resume_retries_errors_and_outages_but_keeps_final_results(tmp_path):
 
 
 class FakeOrch:
-    """Merekam pasangan yang dijalankan; `down` mensimulasikan layanan mati."""
+    """Records the pairs that are run; `down` simulates the service being dead."""
 
     ran = []
     down = set()
@@ -118,7 +118,7 @@ def test_outage_stops_batch_and_resume_finishes_it(monkeypatch, tmp_path):
     assert all(r["status"] == "PASS" for r in rows)
 
 
-# --- laporan ----------------------------------------------------------------
+# --- report ----------------------------------------------------------------
 
 
 def test_wilson_interval():
@@ -160,7 +160,7 @@ def test_true_fix_passes_resimulation(tmp_path):
 
 
 def test_recorded_pass_with_buggy_code_fails_resimulation(tmp_path):
-    """G4 harus menangkap rekaman PASS yang tidak benar-benar lolos simulator."""
+    """G4 must catch a recorded PASS that did not actually pass the simulator."""
     assert _checks(_fake_run(tmp_path, _pair()["buggy"]))["G4"][1] is False
 
 

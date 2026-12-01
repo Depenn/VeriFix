@@ -1,10 +1,10 @@
-"""GATE 1 — memastikan Icarus bisa menjalankan testbench VerilogEval.
+"""GATE 1 — verify that Icarus can run the VerilogEval testbenches.
 
-Langkah:
-  1. Salin _ref.sv, ganti nama module RefModule -> TopModule (kandidat).
-  2. Kompilasi bersama _test.sv pakai iverilog.
-  3. Jalankan vvp, baca jumlah mismatch.
-  HARUS menghasilkan mismatch = 0.
+Steps:
+  1. Copy _ref.sv, rename module RefModule -> TopModule (the candidate).
+  2. Compile it together with _test.sv using iverilog.
+  3. Run vvp, read the mismatch count.
+  MUST produce mismatch = 0.
 """
 
 import re
@@ -29,7 +29,7 @@ def build(problem: str) -> tuple[bool, str]:
     out_dir = WORK / problem
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # ref -> kandidat. Module di file jawaban bernama RefModule.
+    # ref -> candidate. The module in the answer file is named RefModule.
     src = ref.read_text(encoding="utf-8", errors="replace")
     src = re.sub(r"\bmodule\s+RefModule\b", "module TopModule", src)
     dut = out_dir / "dut.v"
@@ -72,7 +72,7 @@ def main() -> None:
 
     m = re.search(r"Mismatches:\s*(\d+)\s+in\s+(\d+)", output)
     if not m:
-        print("HASIL: GAGAL — baris 'Mismatches:' tidak ditemukan di output")
+        print("RESULT: FAIL — the line 'Mismatches:' was not found in the output")
         sys.exit(1)
 
     bad, total = int(m.group(1)), int(m.group(2))

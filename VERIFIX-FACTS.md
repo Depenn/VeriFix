@@ -141,6 +141,10 @@ Reproduction without AI (replay cache): copy `results/verify_2026-11-05_guard`
 > “GATE 2”, “Patch quality”, “Stress run”, “phase 8” are **v1 (archive)** results,
 > not accuracy. The “F6” rows at the bottom are **v3** results. Agent A v3 numbers:
 > §7 F3. The dataset, automated tests, and anti-cheat keys apply to both.
+>
+> **Historical v1 result paths** in this table were removed from the working tree
+> on 1 Dec 2026. Their files remain in git history; see `Documentation/ARCHIVE.md`.
+> The numbers in this table are unchanged.
 
 | Item | Value | How to check |
 |---|---|---|

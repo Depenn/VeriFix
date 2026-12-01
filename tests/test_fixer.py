@@ -1,6 +1,6 @@
-"""Regresi Agent B tanpa API: line guard, parser, prompt, replay cache.
+"""Agent B regression without the API: line guard, parser, prompt, replay cache.
 
-Bagian unit dipindah dari `scripts/test_fixer.py` (5 Nov 2026).
+The unit part was moved from `scripts/test_fixer.py` (5 Nov 2026).
 """
 
 import sys
@@ -47,7 +47,7 @@ def test_guard_ignores_fence_whitespace():
     assert ok and ch == [6]
 
 
-# --- aturan struktural (5 Nov 2026) -----------------------------------------
+# --- structural rules (5 Nov 2026) ------------------------------------------
 
 import json  # noqa: E402
 
@@ -66,8 +66,8 @@ def _set_line(text, ln, new):
 
 
 def test_guard_rejects_prob144_statement_stuffing():
-    """Trik nyata dari run 5 Nov: statement benar dijejalkan ke baris curiga 24
-    supaya baris bug 25 (di luar daftar) hanya jalan saat i==0."""
+    """A real trick from the 5 Nov run: a correct statement was stuffed into suspect line 24
+    so that bug line 25 (outside the list) only runs when i==0."""
     d = json.loads((DATA / "Prob144_conwaylife__op_swap__L25.json").read_text(encoding="utf-8"))
     buggy = d["buggy"]
     l24 = buggy.splitlines()[23]
@@ -110,10 +110,10 @@ def test_guard_allows_blank_line_and_indent_changes():
     assert ok and ch == [6]
 
 
-@pytest.mark.skipif(not PAIRS, reason="dataset tidak ada")
+@pytest.mark.skipif(not PAIRS, reason="dataset is missing")
 def test_guard_accepts_true_fix_for_every_pair():
-    """Tidak boleh ada penolakan palsu: kunci jawaban (fixed) dari 737 pasangan
-    harus lolos guard dengan daftar curiga = baris bug saja."""
+    """There must be no false rejection: the answer key (fixed) of all 737 pairs
+    must pass the guard with the suspect list = bug line only."""
     bad = []
     for p in PAIRS:
         d = json.loads(p.read_text(encoding="utf-8"))
@@ -150,7 +150,7 @@ def test_history_appears_in_prompt_and_changes_cache_key(tmp_path):
 
 
 def test_no_history_keeps_old_prompt_format():
-    """Tanpa history, prompt iterasi 1 sama persis dengan format lama."""
+    """Without history, the iteration-1 prompt is exactly the old format."""
     assert build_messages("s", ORIG, [6]) == build_messages("s", ORIG, [6], history=[])
 
 
@@ -167,12 +167,12 @@ def test_replay_cache_hit_needs_no_api(tmp_path):
 
 
 def test_spec_is_the_only_problem_text_in_prompt():
-    """Prompt hanya memuat spec yang diberikan, bukan deskripsi bug."""
+    """The prompt contains only the given spec, not the bug description."""
     m = build_messages("REAL SPEC TEXT", ORIG, [6])
     assert "REAL SPEC TEXT" in m[1]["content"]
 
 
-# --- Fase 7: trik penetralan lewat ekspresi --------------------------------
+# --- Phase 7: neutralisation tricks through expressions --------------------
 
 PROB069_BUGGY = (
     "module TopModule (input x3, input x2, input x1, output f);\n"
@@ -185,7 +185,7 @@ PROB069_BUGGY = (
 
 
 @pytest.mark.parametrize("line9", [
-    # Kandidat asli AI pada run stres GATE 2. Baris bug (4) tidak tersentuh.
+    # Real AI candidates from the GATE 2 stress run. Bug line (4) is untouched.
     "  assign f = ( ~x2 & ( x3 ^ x1 ) ) ? 1'b0 : ( ~x3 & x2 & ~x1 ) |",
     "  assign f = 1'b1 ? ( x3 & x1 ) | ( ~x3 & x2 ) :",
 ])
@@ -196,10 +196,10 @@ def test_guard_rejects_ternary_that_turns_bug_line_into_dead_code(line9):
 
 
 @pytest.mark.parametrize("old,new", [
-    ("  assign y = a | b;", "  assign y = ~(a | b);"),       # negasi: +3 token, batas atas
+    ("  assign y = a | b;", "  assign y = ~(a | b);"),       # negation: +3 tokens, upper bound
     ("  assign y = ~a | b;", "  assign y = ~(a | b);"),      # paren_drop
     ("  assign y = a;", "  assign y = a; // komentar panjang sekali di sini"),
-    ("  assign y = a == b || a == c || a == d;", "  assign y = a != e;"),  # menyusut
+    ("  assign y = a == b || a == c || a == d;", "  assign y = a != e;"),  # shrinks
 ])
 def test_guard_allows_small_token_edits(old, new):
     code = f"module m;\n{old}\nendmodule\n"
@@ -207,12 +207,12 @@ def test_guard_allows_small_token_edits(old, new):
     assert ok
 
 
-# --- Fase 7: batas waktu panggilan model -----------------------------------
+# --- Phase 7: model call deadline ------------------------------------------
 
 
 def test_timeout_is_hard_even_when_a_grandchild_holds_the_pipe():
-    """GATE 2, Prob093: batas 300 s, nyatanya 524,8 s, karena `node` di bawah
-    `cmd /c` masih memegang stdout. Di sini cucunya hidup 30 detik."""
+    """GATE 2, Prob093: the limit was 300 s but it actually took 524.8 s, because `node` under
+    `cmd /c` still held stdout. Here the grandchild stays alive for 30 seconds."""
     import subprocess
     import time
 
@@ -236,7 +236,7 @@ def test_hard_timeout_returns_output_of_normal_process():
     assert cp.returncode == 0 and cp.stdout.strip() == "HALO"
 
 
-# --- Fase 7: prompt eskalasi -----------------------------------------------
+# --- Phase 7: escalation prompt --------------------------------------------
 
 
 def _long_module(n=40):
@@ -249,7 +249,7 @@ def test_wide_prompt_uses_one_numbered_listing_instead_of_snippets():
     msg = build_messages("spec", code, list(range(2, 42)))[1]["content"]
     assert "  21 |   assign y19 = a19 & b19;" in msg
     assert "- line 21 (rule=" not in msg
-    # Tanpa ringkasan ini prompt akan memuat 40 x 11 baris cuplikan.
+    # Without this summary the prompt would contain 40 x 11 snippet lines.
     assert msg.count("assign y19 ") == 2
 
 

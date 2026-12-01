@@ -1,8 +1,8 @@
-"""Regresi jalur `http` Agent B, memakai server tiruan lokal (tanpa AI, tanpa biaya).
+"""Regression for Agent B's `http` path, using a local fake server (no AI, no cost).
 
-Server tiruan membalas sesuai skrip, jadi yang diuji adalah cara kode kita mencatat
-tiap kejadian: gangguan layanan tidak boleh tercatat sebagai jawaban salah, karena
-FAIL tidak boleh diulang sedangkan gangguan layanan boleh di-`--resume`.
+The fake server replies according to a script, so what is tested is how our code records
+each event: a service disruption must not be recorded as a wrong answer, because
+FAIL must not be retried while a service disruption may be `--resume`d.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ def completion(content, **message):
 
 
 class FakeServer:
-    """Server tiruan. `reply(handler)` menentukan balasan tiap permintaan."""
+    """Fake server. `reply(handler)` decides the reply for each request."""
 
     def __init__(self, reply):
         self.requests = []
@@ -57,7 +57,7 @@ class FakeServer:
                 try:
                     reply(self)
                 except OSError:
-                    pass  # client sudah memutus koneksi (kasus timeout)
+                    pass  # the client already closed the connection (timeout case)
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self.httpd.daemon_threads = True
@@ -107,7 +107,7 @@ def fix(f):
     return f.fix(CODE, [2], spec="spec")
 
 
-# --- Jawaban normal ---------------------------------------------------------
+# --- Normal answers ---------------------------------------------------------
 
 
 def test_prompt_is_sent_as_is_and_without_tools(tmp_path, serve):
@@ -118,7 +118,7 @@ def test_prompt_is_sent_as_is_and_without_tools(tmp_path, serve):
     assert s.requests[0]["path"] == "/v1/chat/completions"
     assert body["messages"] == build_messages("spec", CODE, [2])
     assert body["model"] == "fake-model" and body["temperature"] == 0.0
-    # Inti alasan pindah jalur: model tidak diberi tool apa pun.
+    # The core reason for switching paths: the model gets no tools at all.
     assert "tools" not in body and "tool_choice" not in body and "functions" not in body
 
 
@@ -159,7 +159,7 @@ def test_reasoning_effort_is_sent_recorded_and_keyed_only_when_set(tmp_path, ser
     assert f._cache_key(msgs) != default_key
 
 
-# --- Gangguan layanan -------------------------------------------------------
+# --- Service disruptions ----------------------------------------------------
 
 
 def test_slow_server_is_a_timeout(tmp_path, serve, monkeypatch):
@@ -176,7 +176,7 @@ def test_slow_server_is_a_timeout(tmp_path, serve, monkeypatch):
 
 
 def test_keep_alive_bytes_cannot_extend_the_deadline(tmp_path, serve, monkeypatch):
-    """Timeout SDK hanya membatasi jeda antar-byte; batas 300 s harus tetap keras."""
+    """The SDK timeout only bounds the gap between bytes; the 300 s limit must stay hard."""
     monkeypatch.setattr(fixer_mod, "HTTP_TIMEOUT", 0.5)
 
     def trickle(h):
@@ -206,7 +206,7 @@ def test_empty_content_is_a_service_error_not_a_wrong_answer(tmp_path, serve, co
     r = fix(http_fixer(tmp_path, s))
     assert r.infra_error is True and r.timed_out is False and r.candidate is None
     assert "empty content" in r.error and r.attempts == 1
-    assert not list((tmp_path / "res").glob("fix_*.json"))  # tidak masuk replay cache
+    assert not list((tmp_path / "res").glob("fix_*.json"))  # not stored in the replay cache
 
 
 @pytest.mark.parametrize("status", [429, 500, 503])
@@ -214,7 +214,7 @@ def test_http_errors_are_not_retried_silently(tmp_path, serve, status):
     s = serve(lambda h: send_json(h, {"error": {"message": "x"}}, status=status))
     r = fix(http_fixer(tmp_path, s))
     assert r.infra_error is True and r.timed_out is False and r.attempts == 1
-    assert len(s.requests) == 1  # SDK bawaan mengulang 2x tanpa terhitung
+    assert len(s.requests) == 1  # the bundled SDK retries twice without being counted
 
 
 def test_response_without_choices_is_a_service_error(tmp_path, serve):
@@ -237,7 +237,7 @@ def test_non_json_response_is_a_service_error(tmp_path, serve):
 
 
 def test_unreachable_server_is_a_service_error(tmp_path, serve):
-    """Tunnel SSH putus: tidak ada yang mendengarkan di port itu."""
+    """The SSH tunnel is down: nothing is listening on that port."""
     s = serve(lambda h: None)
     s.close()
     url = s.url
@@ -247,18 +247,18 @@ def test_unreachable_server_is_a_service_error(tmp_path, serve):
     assert r.infra_error is True and r.timed_out is False and r.attempts == 1
 
 
-# --- Jawaban model yang memang salah tetap dinilai sebagai jawaban ---------
+# --- Genuinely wrong model answers are still graded as answers --------------
 
 
 def test_real_wrong_answers_are_not_service_errors(tmp_path, serve):
     s = serve(lambda h: send_json(h, completion("maaf, saya tidak bisa")))
     r = fix(http_fixer(tmp_path, s))
     assert r.infra_error is False and r.error == "no valid Verilog code in response"
-    assert len(s.requests) == 2  # 1 + retry yang terhitung di attempts
+    assert len(s.requests) == 2  # 1 + a retry that counts toward attempts
     assert r.attempts == 2
 
 
-# --- Kunci API --------------------------------------------------------------
+# --- API keys ---------------------------------------------------------------
 
 
 def test_zen_key_is_never_sent_to_another_server(tmp_path, serve, monkeypatch):
@@ -284,7 +284,7 @@ def test_zen_key_still_works_for_the_zen_server(tmp_path, monkeypatch):
     assert Fixer(results_dir=str(tmp_path), backend="http").api_key == "zen-secret"
 
 
-# --- Jalur cli tidak berubah ------------------------------------------------
+# --- The cli path is unchanged ----------------------------------------------
 
 
 def test_cli_cache_key_is_unchanged(tmp_path, monkeypatch):
@@ -308,7 +308,7 @@ def test_http_cache_key_depends_on_seed_and_provider(tmp_path, monkeypatch):
     assert len({base, seeded, pinned}) == 3
 
 
-# --- Lewat Orchestrator -----------------------------------------------------
+# --- Through the Orchestrator -----------------------------------------------
 
 
 def orchestrator(tmp_path, url, **kw):
@@ -321,7 +321,7 @@ def orchestrator(tmp_path, url, **kw):
     )
 
 
-@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog tidak ada di PATH")
+@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog is not on PATH")
 def test_outage_ends_as_api_unavailable_and_is_resumable(tmp_path, serve):
     pair = json.loads((ROOT / "data" / "injected" / "Prob012_xnorgate__logic_invert__L8.json").read_text(encoding="utf-8"))
     s = serve(lambda h: send_json(h, completion("")))
@@ -330,13 +330,13 @@ def test_outage_ends_as_api_unavailable_and_is_resumable(tmp_path, serve):
         ref_path=str(ROOT / "Dataset" / "patched" / "Prob012_xnorgate_ref.sv"),
         spec=load_spec(pair["problem"]), problem_id=pair["problem"], key="outage",
     )
-    assert rec["status"] == "LIMIT" and rec["reason"] == "api_unavailable"  # `--resume` mengulang status ini
+    assert rec["status"] == "LIMIT" and rec["reason"] == "api_unavailable"  # `--resume` retries this status
     assert rec["infra_errors"] == 3
 
 
-@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog tidak ada di PATH")
+@pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog is not on PATH")
 def test_end_to_end_prob012_through_real_simulator(tmp_path, serve):
-    """Jawaban yang ditulis sendiri (bukan AI) melewati guard dan Icarus sungguhan."""
+    """A hand-written answer (not AI) goes through the guard and real Icarus."""
     pair = json.loads((ROOT / "data" / "injected" / "Prob012_xnorgate__logic_invert__L8.json").read_text(encoding="utf-8"))
     s = serve(lambda h: send_json(h, completion(f"```verilog\n{pair['fixed']}\n```")))
     rec = orchestrator(tmp_path, s.url).run(

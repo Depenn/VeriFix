@@ -1,11 +1,11 @@
-"""Syarat selesai hakim akhir F2 (Blueprint v3 §7 F2).
+"""F2 final judge completion criterion (Blueprint v3 §7 F2).
 
-1. Kode benar vs kode benar: SETARA atau TAK-TAHU untuk 156 soal (0 BEDA), dan
-   stimulus baru PASS.
-2. 737 kode rusak: tidak ada yang SETARA. Yang SETARA dicetak untuk diperiksa satu
-   per satu (bug di alat, atau mutasi yang memang tidak mengubah fungsi).
-3. Sama untuk Tier X400 (`data/stitched/X400`).
-Hasil: `results/f2_judge_selfcheck.json`.
+1. Correct code vs correct code: SETARA or TAK-TAHU for 156 problems (0 BEDA), and
+   the fresh stimulus passes.
+2. 737 broken files: none may be SETARA. Any SETARA is printed so it can be checked
+   one by one (a bug in the tool, or a mutation that really does not change behaviour).
+3. Same for Tier X400 (`data/stitched/X400`).
+Output: `results/f2_judge_selfcheck.json`.
 
   python scripts/f2_judge_selfcheck.py [--skip-pairs] [--workers 8]
 """

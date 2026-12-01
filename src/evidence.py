@@ -1,18 +1,19 @@
-"""Paket bukti Agent C v3 (Blueprint v3 §4.1 butir 1).
+"""Agent C v3 evidence pack (Blueprint v3 §4.1 item 1).
 
-Dari log dan VCD testbench yang sudah ada (VerilogEval men-dump scope `tb` saja,
-kedalaman 1: input, `<out>_ref`, `<out>_dut`):
-- output yang salah: jumlah mismatch dan waktu mismatch pertama (dari `Hint:`);
-- tabel maks `WINDOW` sampel di sekitar mismatch pertama: nilai input, nilai yang
-  diharapkan, dan nilai sebenarnya untuk output yang salah.
+From the existing testbench log and VCD (VerilogEval dumps only the `tb` scope,
+depth 1: inputs, `<out>_ref`, `<out>_dut`):
+- wrong outputs: number of mismatches and time of the first mismatch (from `Hint:`);
+- table of up to `WINDOW` samples around the first mismatch: input values, the
+  expected values, and the actual values for the wrong outputs.
 
-Nilai dibaca tepat SEBELUM tepi clock tempat testbench membandingkan (waktu t-1),
-karena perbandingan terjadi sebelum update nonblocking di waktu t.
+Values are read exactly BEFORE the clock edge at which the testbench compares
+(time t-1), because the comparison happens before the nonblocking update at
+time t.
 
-Larangan: sinyal internal modul referensi tidak boleh masuk bukti. Karena itu
-hanya variabel di scope `tb` yang dibaca, dan `<out>_ref` hanya untuk output yang
-salah (nilai harapan, sama dengan yang dilihat testbench).
-Belum dipakai di prompt F1 (aturan F1 sudah ditulis sebelum run).
+Prohibition: internal signals of the reference module must not enter the
+evidence. Therefore only variables in the `tb` scope are read, and `<out>_ref`
+only for wrong outputs (expected value, the same one the testbench sees).
+Not used in the F1 prompt (F1 rules were already written before the run).
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ SKIP = {"clk", "tb_mismatch", "tb_match", "wavedrom_enable", "wavedrom_title"}
 
 
 def read_tb_vcd(path: Path) -> Dict[str, List[tuple]]:
-    """{nama: [(waktu, nilai)]} untuk variabel yang dideklarasikan langsung di scope `tb`."""
+    """{name: [(time, value)]} for variables declared directly in the `tb` scope."""
     vars_, changes = {}, {}
     scope: List[str] = []
     t = 0
@@ -109,7 +110,7 @@ def build_evidence(sim_log: str, vcd_path: Optional[Path], window: int = WINDOW)
 
 
 def render_evidence(ev: dict, max_inputs: int = 12) -> str:
-    """Teks ringkas untuk prompt (dipakai mulai F3/F4, bukan F1)."""
+    """Compact text for the prompt (used from F3/F4 onward, not F1)."""
     lines = [f"Mismatches: {ev['mismatches']} in {ev['samples']} samples"]
     for f in ev["failing_outputs"][:10]:
         lines.append(f"Output '{f['output']}': {f['mismatches']} mismatches, first at time {f['first_time']}")

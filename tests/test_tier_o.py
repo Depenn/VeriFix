@@ -1,9 +1,9 @@
-"""Tier O (F5): operator baru, kunci jawaban sebagai edit guard v2, dan tanpa kebocoran.
+"""Tier O (F5): new operators, the answer key as a v2 edit guard, and no leakage.
 
-- Registri Tier O terpisah dari registri lama (737 pasangan tidak berubah).
-- Setiap kunci jawaban Tier O = satu blok EDIT di dalam fragmen orakel yang lolos guard v2
-  (setara syarat 737/737 F4), untuk S dan rakitan OX400.
-- Prompt Tier O tidak memuat nama/deskripsi operator, kode benar, atau nama soal.
+- The Tier O registry is separate from the old registry (the 737 pairs are unchanged).
+- Every Tier O answer key = one EDIT block inside the oracle fragment that passes guard v2
+  (equivalent to the 737/737 F4 requirement), for S and the OX400 assembly.
+- The Tier O prompt does not contain the operator name/description, the correct code, or the problem name.
 """
 
 import json
@@ -74,7 +74,7 @@ def test_operator_examples():
     assert _muts("reset_value")[24] == "if (reset) q <= 4'd1;"
     assert _muts("bit_index_shift")[26] == "assign y = a[3] & (state == C);"
     st = _muts("state_target_swap")
-    assert st[15] == "B: next = A;" and 20 not in st and 26 not in st  # bukan reset, bukan perbandingan
+    assert st[15] == "B: next = A;" and 20 not in st and 26 not in st  # not a reset, not a comparison
     assert _muts("const_off_by_one")[25].startswith("else q <= (q == 4'd10)")
     vs = _muts("var_swap")
     assert all("reset" not in v.split("=", 1)[1] and "clk" not in v for v in vs.values())
@@ -114,9 +114,9 @@ def _standard_spec(problem: str) -> bool:
     return bool(_INTRO.search(load_spec(problem)))
 
 
-# Soal "debug" VerilogEval (Prob062, Prob123, Prob131, Prob132) menaruh kode di spec-nya,
-# jadi baris benar bisa terlihat di prompt Tier S. Soal ini tidak bisa dirakit ke tier X
-# (build_tier_x menolaknya), sehingga tidak pernah masuk sampel F6 (yang wajib sah di X).
+# The VerilogEval "debug" problems (Prob062, Prob123, Prob131, Prob132) put code in their spec,
+# so the correct line can show up in the Tier S prompt. These problems cannot be assembled into tier X
+# (build_tier_x rejects them), so they never enter the F6 sample (which must be valid in X).
 LEAK_CASES = [("OS", p.stem) for p in O_PAIRS[::25] if _standard_spec(p.stem.split("__")[0])] + [("OX400", p.name) for p in OX400[::3]]
 
 
@@ -170,7 +170,7 @@ def test_tier_r_has_no_planter_notes_and_loads(pdir):
 
 
 def test_judge_reads_reset_schedule_for_real_reset_names():
-    """Bug 26 Nov malam: hakim hanya mengenali reset bernama `n###`; Tier R memakai nama asli."""
+    """Bug on the night of 26 Nov: the judge only recognised resets named `n###`; Tier R uses real names."""
     from scripts.f1_report import x_ports
     for pdir in R_DIRS:
         tb = (pdir / "tb.sv").read_text(encoding="utf-8")

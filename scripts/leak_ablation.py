@@ -1,15 +1,15 @@
-"""Eksperimen: seberapa besar efek bocoran spec ke Agent B?
+"""Experiment: how large is the effect of leaking the spec to Agent B?
 
-Pasangan yang sama dijalankan dua kali lewat Orchestrator:
-  leaky : spec = `description` dari mesin suntik bug (perilaku lama, sebelum 2 Nov 2026)
-  real  : spec = `Dataset/Verilog-eval/<problem>_prompt.txt` (perilaku sekarang)
+The same pairs are run twice through the Orchestrator:
+  leaky : spec = `description` from the bug injector (old behaviour, before 2 Nov 2026)
+  real  : spec = `Dataset/Verilog-eval/<problem>_prompt.txt` (current behaviour)
 
-Kondisi `leaky` hanya ada di skrip ini, untuk dokumentasi. Pipeline utama
-(`run_pipeline.py`) selalu memakai spec asli.
+The `leaky` condition exists only in this script, for documentation. The main pipeline
+(`run_pipeline.py`) always uses the real spec.
 
-Contoh:
+Example:
   python scripts/leak_ablation.py --pairs 10 --seed 42
-Keluaran: results/leak_ablation/summary.csv
+Output: results/leak_ablation/summary.csv
 """
 
 from __future__ import annotations

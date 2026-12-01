@@ -1,11 +1,11 @@
-"""Bangun pasangan Tier O S (operator baru, `src/inject_o.py`) yang sudah divalidasi.
+"""Build validated Tier O S pairs (new operators, `src/inject_o.py`).
 
-Aturan sama dengan `tools/build_dataset.py`: mutan hanya disimpan kalau kode benar
-LOLOS, mutan bisa dikompilasi, dan testbench GAGAL dengan mismatch > 0.
-Semua 156 soal dipakai: Tier O seluruhnya data uji (Blueprint v3 §5.4).
+Same rules as `tools/build_dataset.py`: a mutant is kept only if the correct code
+PASSES, the mutant compiles, and the testbench FAILS with mismatches > 0.
+All 156 problems are used: Tier O is entirely test data (Blueprint v3 §5.4).
 
-Keluaran: `data/injected_o/<soal>__<operator>__L<baris>.json` (skema sama dengan
-`data/injected/`, ditambah `"tier": "O"`) dan `data/injected_o/manifest.json`.
+Output: `data/injected_o/<problem>__<operator>__L<line>.json` (same schema as
+`data/injected/`, plus `"tier": "O"`) and `data/injected_o/manifest.json`.
 
   python tools/build_tier_o.py --clean
 """

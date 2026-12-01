@@ -1,15 +1,15 @@
-"""Audit: berapa kode rusak yang dinilai PASS oleh aturan Agent C lama?
+"""Audit: how many broken files does the old Agent C rule score as PASS?
 
-Semua `buggy` di data/injected disimulasikan sekali, lalu log yang sama
-dinilai dengan dua aturan:
-  lama : PASS kalau log memuat "no mismatches" atau "mismatches: 0" (sebelum 2 Nov 2026)
-  baru : PASS hanya kalau "Mismatches: 0 in N samples" (src/agent_c_validator.py)
+Every `buggy` file in data/injected is simulated once, then the same log is
+scored with two rules:
+  old : PASS if the log contains "no mismatches" or "mismatches: 0" (before 2 Nov 2026)
+  new : PASS only if it contains "Mismatches: 0 in N samples" (src/agent_c_validator.py)
 
-Setiap kode di sini terbukti salah saat dataset dibangun (mismatch > 0),
-jadi setiap PASS adalah PASS palsu.
+Every file here was already proven wrong when the dataset was built (mismatch > 0),
+so every PASS is a false PASS.
 
   python scripts/audit_validator.py
-Keluaran: results/audit_validator.csv
+Output: results/audit_validator.csv
 """
 
 from __future__ import annotations

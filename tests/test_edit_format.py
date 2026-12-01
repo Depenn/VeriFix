@@ -1,4 +1,4 @@
-"""Format edit v3 + guard v2 (src/edit_format.py)."""
+"""v3 edit format + v2 guard (src/edit_format.py)."""
 
 import json
 from pathlib import Path
@@ -63,7 +63,7 @@ OLD_BLOCK = BLOCK.split("\n")[1:7]
 
 
 def test_copying_a_whole_block_counts_only_lines_that_change():
-    # Uji coba 25 Nov: model menyalin potongan 2-7 utuh dan hanya mengubah satu baris.
+    # 25 Nov trial: the model copied fragment 2-7 verbatim and changed only one line.
     new = ["  always @(posedge clk) begin"] + OLD_BLOCK[1:]
     r = apply_edits(BLOCK, format_edit(2, 7, OLD_BLOCK, new), range(2, 8))
     assert r.error is None and r.changed_lines == [2]

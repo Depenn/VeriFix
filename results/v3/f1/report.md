@@ -1,4 +1,4 @@
-| Tier | Kondisi | N | Lolos | Selang 95% | Benar | PASS jawaban ke-1 | PASS menyentuh bug | LIMIT | Jawaban ditolak / total | Token masuk/jawaban (median) | Detik (median) |
+| Tier | Condition | N | Pass | 95% CI | Correct | PASS reply 1 | PASS touches bug | LIMIT | Rejected replies / total | Input tokens/reply (median) | Seconds (median) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | S | K0 | 20 | 12 | 0.39–0.78 | 12 | 11 | 0 | 0 | 0/53 | 287 | 16.5 |
 | S | K1 | 20 | 20 | 0.84–1.00 | 20 | 20 | 20 | 0 | 0/20 | 722 | 2.6 |
@@ -6,7 +6,7 @@
 | X400 | K1 | 20 | 17 | 0.64–0.95 | 17 | 16 | 17 | 0 | 6/34 | 17403 | 23.1 |
 | X400 | K4 | 20 | 20 | 0.84–1.00 | 20 | 19 | 20 | 0 | 0/21 | 17401 | 22.5 |
 
-| Uji | K4 | K1 | Selisih (poin) | Hanya K4 | Hanya K1 | McNemar p |
+| Test | K4 | K1 | Difference (points) | K4 only | K1 only | McNemar p |
 |---|---|---|---|---|---|---|
 | S_lolos | 20 | 20 | 0.0 | 0 | 0 | 1.0 |
 | S_benar | 20 | 20 | 0.0 | 0 | 0 | 1.0 |

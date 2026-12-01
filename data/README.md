@@ -34,3 +34,10 @@ this README instead.
 
 Tier X and Tier R folders are generated. Rebuild with `tools/build_tier_x.py` and
 `tools/tier_r_cirfix.py`; do not patch them by hand.
+
+## Line endings
+
+`data/injected/` is checked out with CRLF because the F6 hashes in
+`eval/f6_benchmark_sha256.json` were recorded on a Windows checkout. Git stores LF
+and `.gitattributes` applies CRLF on checkout. `data/injected_o/`, `data/stitched/`,
+and `data/tier_r/` stay LF; their hashes were recorded on LF.

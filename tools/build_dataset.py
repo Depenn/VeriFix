@@ -1,12 +1,12 @@
-"""Membangun dataset pasangan bug/fix yang sudah divalidasi.
+"""Build the validated bug/fix pair dataset.
 
-Aturan: sebuah mutasi hanya disimpan kalau
-  1. kandidat asli (_ref.sv -> TopModule) LOLOS, dan
-  2. mutannya bisa dikompilasi, dan
-  3. testbench GAGAL dengan mismatch > 0.
+Rule: a mutation is kept only if
+  1. the original candidate (_ref.sv -> TopModule) PASSES, and
+  2. the mutant compiles, and
+  3. the testbench FAILS with mismatches > 0.
 
-Kalau mutan LOLOS, itu bukan bug - jadi dibuang. Ini yang bikin
-"bug pair" dataset kita benar-benar layak pakai untuk benchmark.
+If a mutant PASSES it is not a bug, so it is discarded. This is what makes
+our "bug pair" dataset genuinely usable as a benchmark.
 """
 
 from __future__ import annotations
@@ -31,14 +31,14 @@ SCRATCH = ROOT / "work" / "inject"
 
 MISMATCH = re.compile(r"Mismatches:\s*(\d+)\s+in\s+(\d+)")
 
-# Batas waktu keras biar simulator yang hang tidak menggantung selamanya.
-# Kompilasi modul kecil < 1 dtk; 20 dtk sudah sangat longgar.
+# Hard timeout so a hanging simulator never blocks forever.
+# Small modules compile in < 1 s; 20 s is already very generous.
 TIMEOUT_COMPILE = 20
 TIMEOUT_RUN = 60
 
 
 def simulate(ref: Path, test: Path, dut_src: str, tag: str) -> tuple[str, int, int, str]:
-    """Kompilasi + jalankan. Balik (status, mismatch, total, pesan)."""
+    """Compile + run. Return (status, mismatches, total, message)."""
     d = SCRATCH / tag
     d.mkdir(parents=True, exist_ok=True)
     dut = d / "dut.v"
@@ -72,7 +72,7 @@ def simulate(ref: Path, test: Path, dut_src: str, tag: str) -> tuple[str, int, i
 
 
 def say(msg: str = "") -> None:
-    """Print dengan flush supaya progress kelihatan langsung (bukan tertahan pipe)."""
+    """Print with flush so progress is visible immediately (not buffered by the pipe)."""
     print(msg, flush=True)
 
 
@@ -146,9 +146,8 @@ def main() -> None:
                     "buggy": mut.text,
                     "fixed": base,
                 }
-                # Satu (problem, operator) bisa menghasilkan banyak mutan sah
-                # (beda baris). Nama berkas disertai baris supaya tidak saling
-                # menimpa -> ground-truth lokalisasi tetap utuh semua.
+                # One (problem, operator) can yield many valid mutants (different lines).
+                # Names include the line so no record is lost and localisation truth stays intact.
                 (OUT / f"{prob}__{mut.name}__L{mut.line}.json").write_text(
                     json.dumps(rec, indent=2), encoding="utf-8"
                 )
@@ -182,7 +181,7 @@ def main() -> None:
     say(f"\nwaktu: {(time.time() - t0)/60:.1f} menit")
     say(f"total berkas: {len(list(OUT.glob('*.json')))} di {OUT}")
 
-    # Baris terakhir harus stabil & pendek supaya gampang dipotong tail.
+    # The last line must be stable and short so it is easy to cut with tail.
     return stats["kept"]
 
 

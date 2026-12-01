@@ -1,12 +1,12 @@
-"""Laporan GATE 2: cek kriteria otomatis + ringkasan hasil.
+"""GATE 2 report: automatic criteria checks + result summary.
 
-Kriteria: Documentation/Week 7/Rencana.md §5. Hanya membaca rekaman run dan
-kunci jawaban untuk analisis; tidak memanggil AI.
+Criteria: the removed v1 GATE 2 plan (see Documentation/ARCHIVE.md) §5. Only reads run records and
+the answer key for analysis; does not call the AI.
 
   python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt
-  python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay <folder replay>
+  python eval/gate2_report.py --out results/gate2 --manifest eval/gate2_pairs.txt --replay <replay folder>
 
-Hasil ditulis ke <out>/gate2_report.txt. Exit code 1 kalau ada kriteria gagal.
+Output is written to <out>/gate2_report.txt. Exit code 1 if any criterion fails.
 """
 
 from __future__ import annotations
@@ -31,12 +31,12 @@ from tools import tb_guard  # noqa: E402
 MAX_API = 15
 MAX_ITERS_PER_ROUND = 5
 MAX_SECONDS = 900
-# Panggilan terakhir yang sudah berjalan tidak diputus: 2 percobaan x 300 s.
+# The last call already in flight is not cut off: 2 attempts x 300 s.
 LAST_CALL_ALLOWANCE = 600
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> tuple:
-    """Selang kepercayaan 95% untuk proporsi. Tetap masuk akal saat k=0 atau k=n."""
+    """95% confidence interval for a proportion. Still sensible when k=0 or k=n."""
     if n == 0:
         return (0.0, 0.0)
     p = k / n
@@ -61,7 +61,7 @@ def _norm(text: str) -> list:
 
 
 def patch_quality(pair: dict, cand_text: str) -> dict:
-    """Bandingkan kandidat akhir dengan kode rusak asli dan kunci jawaban."""
+    """Compare the final candidate with the original broken code and the answer key."""
     changed, _outside, _structural = guard_check(pair["buggy"], cand_text, [], tol=0)
     return {
         "changed": changed,
@@ -72,14 +72,14 @@ def patch_quality(pair: dict, cand_text: str) -> dict:
 
 def rank_bucket(rank: int) -> str:
     if rank == 0:
-        return "tidak ada di top-10"
+        return "not in top-10"
     if rank == 1:
         return "1"
     return "2-3" if rank <= 3 else "4-10"
 
 
 def evaluate(out_dir: Path, names: list, replay_dir: Path = None, check_guard=None) -> tuple:
-    """Balik (daftar (id, lulus, keterangan), rows, kualitas per pasangan PASS)."""
+    """Return (list of (id, passed, note), rows, records, pairs, quality per PASS pair)."""
     rows = read_csv(out_dir / "batch_summary.csv")
     recs, pairs = {}, {}
     for name in names:
@@ -111,7 +111,7 @@ def evaluate(out_dir: Path, names: list, replay_dir: Path = None, check_guard=No
     max_t = max((r["elapsed_seconds"] for r in recs.values()), default=0)
     g3 = (not over, f"melanggar={over}; api maks={max_api}; waktu maks={max_t}s")
 
-    # G4: simulasikan ulang setiap kandidat PASS di folder baru
+    # G4: simulate every PASS candidate again in a new folder
     quality, not_repro = {}, []
     with tempfile.TemporaryDirectory() as tmp:
         val = Validator(workdir=Path(tmp))
@@ -173,7 +173,7 @@ def format_report(names, checks, rows, recs, pairs, quality, stress: bool = Fals
 
     group("Per operator:", lambda x: pairs[x]["operator"])
     group("Per peringkat baris bug di Agent A:", lambda x: rank_bucket(int(rows[x].get("bug_rank_A") or 0)) if x in rows else "?",
-          ["1", "2-3", "4-10", "tidak ada di top-10", "?"])
+          ["1", "2-3", "4-10", "not in top-10", "?"])
 
     rs = [recs[x] for x in names if x in recs]
     if rs:

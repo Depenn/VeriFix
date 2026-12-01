@@ -1,12 +1,12 @@
-"""Laporan uji tangga F4 (Documentation/F4/Rencana.md, bagian "Yang dilaporkan").
+"""F4 ladder test report (Documentation/F4/Rencana.md, "What is reported" section).
 
-Per lapis (meleset/kena dari eval/f4_pairs.txt) dan total, untuk K3, K3v2, K1:
-lolos, benar (hakim akhir F2), PASS jawaban ke-1, anak tangga PASS, jawaban dipakai,
-pemicu aturan (a) dan (b); McNemar eksak K3v2 vs K3 dan K3v2 vs K1 (lolos dan benar);
-lalu aturan keputusan v1/v2 diterapkan apa adanya.
+Per stratum (`meleset`/`kena` from eval/f4_pairs.txt) and in total, for K3, K3v2, K1:
+passes, correct (final F2 judge), PASS on the first answer, PASS stage, answers used,
+rule triggers (a) and (b); exact McNemar K3v2 vs K3 and K3v2 vs K1 (passes and correct);
+then the v1/v2 decision rule applied as written.
 
   python scripts/f4_report.py --out results/v3/f4_ladder
-Hasil: <out>/f4_report.json dan <out>/f4_report.md
+Output: <out>/f4_report.json and <out>/f4_report.md
 """
 
 from __future__ import annotations
@@ -81,31 +81,31 @@ def main() -> None:
                 report["tests"][f"{g}|{a}_vs_{b}|{m}"] = {"only_" + a: only_a, "only_" + b: only_b,
                                                           "mcnemar_p": mcnemar_exact(len(only_a), len(only_b))}
 
-    # Aturan keputusan (Rencana.md), dihitung di total, metrik benar.
+    # Decision rule (Rencana.md), computed on the total, metric correct.
     t = report["tests"]["total|K3v2_vs_K3|benar"]
     v2, v1 = len(t["only_K3v2"]), len(t["only_K3"])
     mel = report["groups"]["meleset"]
     if v2 >= 1 and v2 > v1:
         decision = "v2 (benar-sendiri v2 lebih banyak)"
     elif v2 == v1:
-        decision = "v2 (seri, jawaban lapis meleset lebih sedikit)" if mel["K3v2"]["calls"] < mel["K3"]["calls"] else "v1 (seri, jawaban tidak lebih hemat)"
+        decision = "v2 (tied; fewer replies in the miss stratum)" if mel["K3v2"]["calls"] < mel["K3"]["calls"] else "v1 (tied; no reply saving)"
     else:
-        decision = "v1 (v1 lebih banyak benar-sendiri; v2 hasil negatif)"
+        decision = "v1 (more correct-only pairs; v2 negative)"
     report["decision"] = decision
 
-    md = ["| Lapis | Kondisi | N | Lolos | Benar | PASS jawaban ke-1 | Jawaban dipakai | Anak tangga PASS | Aturan (a) | Aturan (b) | LIMIT |",
+    md = ["| Stratum | Condition | N | Pass | Correct | PASS reply 1 | Replies used | Ladder step of PASS | Rule (a) | Rule (b) | LIMIT |",
           "|---|---|---|---|---|---|---|---|---|---|---|"]
     for g, cell in report["groups"].items():
         for c in CONDS:
             x = cell[c]
             md.append(f"| {g} | {c} | {x['n']} | {x['lolos']} | {x['benar']} | {x['first']} | {x['calls']} | "
                       f"{', '.join(f'{k}: {v}' for k, v in x['stage'].items())} | {x['rule_a']} | {x['rule_b']} | {x['limit']} |")
-    md += ["", "| Lapis | Uji | Metrik | Hanya kiri | Hanya kanan | McNemar p |", "|---|---|---|---|---|---|"]
+    md += ["", "| Stratum | Test | Metric | Left only | Right only | McNemar p |", "|---|---|---|---|---|---|"]
     for k, v in report["tests"].items():
         g, test, m = k.split("|")
         a, b = test.split("_vs_")
         md.append(f"| {g} | {a} vs {b} | {m} | {len(v['only_' + a])} {v['only_' + a]} | {len(v['only_' + b])} {v['only_' + b]} | {v['mcnemar_p']} |")
-    md += ["", f"**Keputusan menurut aturan:** {decision}"]
+    md += ["", f"**Decision by rule:** {decision}"]
     (out / "f4_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     (out / "f4_report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))

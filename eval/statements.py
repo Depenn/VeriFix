@@ -1,12 +1,12 @@
-"""Pembagian kode Verilog menjadi statement, untuk analisis fase 8 (Rencana.md, K4).
+"""Split Verilog code into statements, for the phase 8 analysis (Rencana.md, K4).
 
-Hanya dipakai saat analisis, tidak pernah oleh pipeline, dan tidak mengubah keluaran
-Agent A. Pertanyaannya: kalau baris bug tidak ada di top-10, apakah Agent A tetap
-menunjuk statement yang benar? Contoh Prob069: baris 9-12 adalah satu `assign`.
+Only used during analysis, never by the pipeline, and it does not change
+Agent A output. The question: if the bug line is not in the top-10, does Agent A still
+point at the correct statement? Example Prob069: lines 9-12 are one `assign`.
 
-Pembagian ini berbasis token, bukan parser penuh. Batas statement: `;` di luar kurung,
-kurung penutup header (`if (...)`, `case (...)`, `for (...)`, `always @(...)`), dan kata
-kunci blok (`begin`, `end`, `else`, ...). Isi `if` tanpa `begin` dihitung statement sendiri.
+This split is token-based, not a full parser. Statement boundaries: `;` outside parentheses,
+the closing parenthesis of a header (`if (...)`, `case (...)`, `for (...)`, `always @(...)`), and block
+keywords (`begin`, `end`, `else`, ...). An `if` body without `begin` counts as its own statement.
 """
 
 from __future__ import annotations
@@ -23,14 +23,14 @@ _TOKEN = re.compile(r"[A-Za-z_$][\w$]*|\S")
 
 
 def _blank_comments_and_strings(code: str) -> str:
-    """Komentar dan string jadi spasi; baris baru dipertahankan supaya nomor baris tetap."""
+    """Comments and strings become spaces; newlines are kept so line numbers stay valid."""
     def blank(m: re.Match) -> str:
         return re.sub(r"[^\n]", " ", m.group(0))
     return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"', blank, code, flags=re.S)
 
 
 def statement_spans(code: str) -> List[Tuple[int, int]]:
-    """Daftar (baris awal, baris akhir) tiap statement, berurutan, 1-based."""
+    """List of (start line, end line) for each statement, in order, 1-based."""
     spans: List[Tuple[int, int]] = []
     start = None
     last = 0
@@ -73,7 +73,7 @@ def statement_spans(code: str) -> List[Tuple[int, int]]:
 
 
 def same_statement_lines(code: str, line: int) -> set:
-    """Semua baris dari statement yang menyentuh `line`; berisi `line` itu sendiri."""
+    """All lines of the statement that touches `line`; contains `line` itself."""
     out = {line}
     for lo, hi in statement_spans(code):
         if lo <= line <= hi:
@@ -82,6 +82,6 @@ def same_statement_lines(code: str, line: int) -> set:
 
 
 def statement_pointed(code: str, bug_line: int, suspects: List[int]) -> bool:
-    """Ada baris curiga di statement yang sama dengan baris bug?"""
+    """Is there a suspect line in the same statement as the bug line?"""
     lines = same_statement_lines(code, bug_line)
     return any(s in lines for s in suspects)

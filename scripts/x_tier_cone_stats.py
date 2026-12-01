@@ -1,13 +1,13 @@
-"""Seberapa mudah bug Tier X ditemukan tanpa model? (konteks untuk membaca F1)
+"""How easy is it to find Tier X bugs without a model? (context for reading F1)
 
-Untuk tiap pasangan X: mulai dari output yang gagal (`failing_outputs`, sama dengan
-petunjuk Agent C), cari potongan statement yang menulis sinyal itu, lalu telusur
-mundur ke sinyal yang dibacanya. Dicatat:
-- `direct`   : potongan bug langsung menulis salah satu output yang gagal;
-- `cone`     : jumlah potongan di kerucut mundur semua output yang gagal;
-- `cone_frac`: bagian baris statement yang masuk kerucut (rasio pemangkasan);
-- `n_stmt`   : jumlah potongan statement di modul.
-Penelusuran memakai nama saja (regex), jadi ini perkiraan, bukan Agent A v3.
+For each X pair: start from the failing outputs (`failing_outputs`, the same hint Agent C
+gets), find the statement chunks that write that signal, then trace back to
+the signals it reads. Recorded:
+- `direct`   : the bug fragment directly writes one of the failing outputs;
+- `cone`     : number of chunks in the backward cone of all failing outputs;
+- `cone_frac`: fraction of statement lines inside the cone (pruning ratio);
+- `n_stmt`   : number of statement chunks in the module.
+The traversal uses names only (regex), so this is an estimate, not Agent A v3.
 
   python scripts/x_tier_cone_stats.py --tier X400 --pairs-file eval/f1_pairs.txt
 """

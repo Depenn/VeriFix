@@ -1,12 +1,12 @@
 # VeriFix: Does Locating the Bug First Help an LLM Repair Verilog?
 
-**Semester 1 progress report, DRAFT (27 November 2026)**
+**Semester 1 progress report, DRAFT (27 November 2026; updated 1 December 2026)**
 
 > Numbers in this draft come from the tables in `Documentation/F7/tables/`, which `scripts/f7_tables.py` generates from result files. Figures come from `scripts/f7_figures.py`. Commands are listed in Appendix A.
 >
 > Paper numbers are limited to those checked against the original PDFs (`Documentation/F7/citations.md`).
 >
-> Section 6.6 (judge robustness check) is still running.
+> Section 6.7 (judge robustness check) is partially complete: Tier O was re-judged on 1 Dec 2026; Core and Tier R are still pending.
 
 ---
 
@@ -326,7 +326,7 @@ Source: `tables/t5_tier_o_r_cells.md`, `tables/t6_tier_o_r_comparisons.md`.
 - Tier R tests bug *type* (human-planted), not length.
 - These numbers are **not comparable** to CirFix's 16/32. The subset (16 of 21 single-module scenarios), the oracle (our differential testbench + fresh stimulus + formal vs. their VCS testbenches) and the method all differ.
 
-### 6.7 Judge robustness check (pending)
+### 6.7 Judge robustness check (partially complete)
 
 After F6 we found that the final judge is not fully deterministic. When Yosys exceeds its 300-second wall-clock limit, the verdict becomes UNKNOWN, which counts as "not different". A candidate near that limit can therefore flip between DIFFERENT and UNKNOWN depending on machine load. Re-judging moved two cells by +1 (S K3 and X150 K4: 36 → 37).
 
@@ -335,7 +335,7 @@ The official F6 numbers above are unchanged (decision of 27 Nov). A re-judge of 
 - same 24-step bound;
 - a fixed per-process memory cap.
 
-Its results will be reported separately.
+Tier O was re-judged on 1 Dec: the cells match the official numbers (OS K1 20 / K3 19; OX400 K1 12 / K3 13), with 34 EQUIVALENT, 30 UNKNOWN, and 1 DIFFERENT. Core and Tier R are still pending. Results are reported separately in `results/v3/f6_o/f6_robust.md`.
 
 ## 7. Threats to validity
 
@@ -383,7 +383,7 @@ python -m pytest tests -q                              # 2918 tests
 - F6 sample and hashes: `cea96fc` (Tier R updated in `10ab8c0`, before the run).
 - Model digest: `aaee06c39dcf`.
 
-Plans, written before each run, are in `Documentation/F1`–`F6/Rencana.md`. Results are in `Pelaksanaan.md`.
+Plans written before each run are in `Documentation/F1`–`F6`; F2 and F3 do not have a full `Rencana.md` (see `Documentation/FROZEN.md`). Results are in `Pelaksanaan.md`.
 
 ## Appendix B: References (checked against PDFs)
 

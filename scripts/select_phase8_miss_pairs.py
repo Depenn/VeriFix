@@ -1,11 +1,11 @@
-"""Pilih kelompok sekunder fase 8: pasangan yang baris bug-nya di luar top-10 Agent A.
+"""Select the phase 8 secondary group: pairs whose bug line is outside Agent A's top-10.
 
-Aturan: Documentation/Week 8/Rencana.md §3 (keputusan K1). Menulis
-eval/phase8_miss_pairs.txt: 10 pasangan heldout, maks 2 per soal, berstrata per operator,
-seed 42, tidak bertumpang tindih dengan sampel utama atau pasangan bekas run.
+Rule: the removed v1 phase-8 plan (see Documentation/ARCHIVE.md) §3 (K1 decision). Writes
+eval/phase8_miss_pairs.txt: 10 heldout pairs, at most 2 per problem, stratified per operator,
+seed 42, not overlapping with the main sample or with pairs from earlier runs.
 
-Peringkat Agent A sengaja dipakai di sini, karena kelompok ini memang didefinisikan olehnya.
-Kelompok ini tidak digabung dengan sampel utama. Hasil model tidak dipakai untuk memilih.
+Agent A ranks are used on purpose here, because this group is defined by them.
+This group is not merged with the main sample. Model results are not used for selection.
 
   python scripts/select_phase8_miss_pairs.py
 """
@@ -28,7 +28,7 @@ N_PAIRS = 10
 
 
 def load_miss_pool() -> list:
-    """Pool utama yang baris bug-nya di luar top-10, tanpa yang sudah masuk sampel utama."""
+    """Main pool whose bug line is outside the top-10, minus those already in the main sample."""
     pool = main_sample.load_pool()
     taken = {r["name"] for r in main_sample.select(pool)}
     localizer = Localizer()
@@ -51,7 +51,7 @@ def main() -> None:
     chosen = select_miss(pool)
     header = [
         f"Kelompok sekunder fase 8 dan 9: baris bug di luar top-10 Agent A. Dibuat scripts/select_phase8_miss_pairs.py, seed {main_sample.SEED}.",
-        "Jangan digabung dengan eval/phase8_pairs.txt dan jangan diedit manual.",
+        "Do not merge with eval/phase8_pairs.txt and do not edit manually.",
     ]
     body = [f"# {h}" for h in header] + [r["name"] for r in chosen]
     MANIFEST.write_text("\n".join(body) + "\n", encoding="utf-8")

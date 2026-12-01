@@ -1,11 +1,11 @@
-"""Pilih pasangan uji tangga F4 (Documentation/F4/Rencana.md). Deterministik.
+"""Select pairs for the F4 ladder test (Documentation/F4/Rencana.md). Deterministic.
 
-- Sumber: `data/stitched/X400_tune` (dev, Prob001-127), hanya yang lolos 4 pemeriksaan.
-- Belum pernah dipakai untuk repair (F1, perluasan F1, cadangan, K3 dev).
-- Dua lapis menurut Top-1 Agent A v3 beku di `eval/agent_a_v3_tune_eval.json`:
-  `meleset` (fragmen peringkat 1 tidak memuat bug) dan `kena`. Lapis ditentukan dengan
-  `bug_line` (kunci jawaban) HANYA untuk memilih; tidak pernah masuk prompt.
-- 20 per lapis, maks 2 pasangan per soal di seluruh sampel, seed 20261126.
+- Source: `data/stitched/X400_tune` (dev, Prob001-127), only those that pass 4 checks.
+- Never used before for repair (F1, F1 extension, reserve, K3 dev).
+- Two strata based on frozen Agent A v3 Top-1 in `eval/agent_a_v3_tune_eval.json`:
+  `meleset` (rank-1 fragment does not contain the bug) and `kena`. The stratum is set with
+  `bug_line` (answer key) ONLY for selection; it never enters the prompt.
+- 20 per stratum, at most 2 pairs per problem across the whole sample, seed 20261126.
 
   python scripts/select_f4_pairs.py > eval/f4_pairs.txt
 """
@@ -36,7 +36,7 @@ def main() -> None:
     rng = random.Random(SEED)
     per_problem: Counter = Counter()
     out = []
-    for name in ("meleset", "kena"):  # lapis langka dulu, supaya batas per soal tidak menghabiskannya
+    for name in ("meleset", "kena"):  # scarce stratum first, so the per-problem cap does not exhaust it
         pool = list(strata[name])
         rng.shuffle(pool)
         k = 0

@@ -1,21 +1,21 @@
-"""Uji ketahanan hakim akhir F6 (keputusan user 27 Nov, Documentation/F6/Pelaksanaan.md).
+"""F6 final judge robustness test (user decision 27 Nov, Documentation/F6/Pelaksanaan.md).
 
-Masalah: `src/final_judge.py` (beku) memberi TAK-TAHU kalau Yosys melewati 300 detik waktu dinding,
-sehingga putusan bisa bergantung beban mesin. Skrip ini menilai ulang SEMUA PASS F6 dengan formal
-**tanpa batas waktu dinding** (batas langkah MAX_STEPS = 24 tetap), tanpa mengubah berkas beku:
-`final_judge.formal_equiv` dibungkus dengan timeout=None saat runtime.
+Problem: `src/final_judge.py` (frozen) returns TAK-TAHU when Yosys exceeds the 300-second wall clock,
+so the verdict can depend on machine load. This script re-judges EVERY F6 PASS with formal
+**without a wall-clock limit** (the step limit MAX_STEPS = 24 stays), without changing frozen files:
+`final_judge.formal_equiv` is wrapped with timeout=None at runtime.
 
-Angka resmi F6 tetap dari f6_report.py. Hasil skrip ini dilaporkan terpisah.
+The official F6 numbers still come from f6_report.py. This script's results are reported separately.
 
-**Mesin bersama (DGX, 27 Nov):** tanpa batas waktu, satu proses Yosys di modul panjang bisa memakan >14 GB.
-Dengan 12 worker, RAM 121 GB sempat penuh. Jadi skrip ini wajib dijalankan dengan batas memori per proses
-dan worker sedikit:
+**Shared machine (DGX, 27 Nov):** without a time limit, one Yosys process on a long module can use >14 GB.
+With 12 workers, the 121 GB of RAM filled up. So this script must be run with a per-process memory limit
+and few workers:
   nice -n 19 sh -c 'ulimit -v 16000000; python scripts/f6_robust_judge.py --out ... --workers 3'
-Kandidat yang kehabisan memori menjadi TAK-TAHU (alasan di `formal_detail`). Batas memori tidak bergantung
-pada beban mesin, berbeda dengan batas waktu dinding.
+Candidates that run out of memory become TAK-TAHU (reason in `formal_detail`). The memory limit does not
+depend on machine load, unlike the wall-clock limit.
 
   python scripts/f6_robust_judge.py --out results/v3/f6_inti --workers 16
-Hasil: <out>/judge_robust.json (putusan per pasangan) dan <out>/f6_robust.md (sel + uji utama).
+Output: <out>/judge_robust.json (verdict per pair) and <out>/f6_robust.md (cells and primary tests).
 """
 
 from __future__ import annotations

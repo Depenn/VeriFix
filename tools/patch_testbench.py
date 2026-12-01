@@ -1,13 +1,13 @@
-"""Menyesuaikan testbench VerilogEval agar bisa dikompilasi Icarus Verilog.
+"""Adapt the VerilogEval testbenches so that Icarus Verilog can compile them.
 
-Masalah: berkas testbench memanggil $dumpvars pada baris ~72, tapi
-`wire tb_mismatch` baru dideklarasikan pada baris ~77. Icarus menuntut
-variabel dideklarasikan sebelum dipakai. Verilator memaafkan, Icarus tidak.
+Problem: the testbench file calls $dumpvars around line ~72, but
+`wire tb_mismatch` is only declared around line ~77. Icarus requires
+variables to be declared before use. Verilator forgives this, Icarus does not.
 
-Perbaikan: blok `initial begin $dumpfile ... $dumpvars ... end` dipindahkan
-ke bagian bawah modul, tepat sebelum blok `final begin`.
+Fix: the `initial begin $dumpfile ... $dumpvars ... end` block is moved
+to the bottom of the module, just before the `final begin` block.
 
-Berkas asli tidak diubah. Hasil disimpan ke Dataset/patched/.
+The original files are not modified. Results are written to Dataset/patched/.
 """
 
 import re
@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "Dataset" / "Verilog-eval"
 DST = ROOT / "Dataset" / "patched"
 
-# Blok initial yang memuat $dumpfile / $dumpvars.
+# initial block that contains $dumpfile / $dumpvars.
 DUMP_BLOCK = re.compile(
     r"[ \t]*initial[ \t]+begin[ \t\r\n]+"
     r"\$dumpfile\s*\([^;]*;[ \t\r\n]*"
@@ -29,17 +29,15 @@ DUMP_BLOCK = re.compile(
 
 FINAL_BLOCK = re.compile(r"^[ \t]*final[ \t]+begin\b", re.MULTILINE)
 
-# Testbench rusak dari upstream: menghubungkan port yang tidak ada di
-# RefModule. Contoh Prob099: testbench memakai .Y2/.Y4, tapi prompt &
-# ref cuma punya Y1/Y3. Karena testbench bersifat self-comparison
-# (ref vs dut), rename port di testbench cukup untuk menyelamatkannya.
+# Upstream testbench bug: it connects ports RefModule does not have (Prob099:
+# .Y2/.Y4 vs Y1/Y3). Renaming them is enough since the tb compares ref vs dut.
 PORT_FIX: dict[str, tuple[str, ...]] = {
     "Prob099_m2014_q6c": ("Y2", "Y1", "Y4", "Y3"),
 }
 
 
 def fix_ports(name: str, text: str) -> tuple[str, bool]:
-    """Terapkan rename port berpasangan (lama, baru, lama, baru, ...)."""
+    """Apply paired port renames (old, new, old, new, ...)."""
     rules = PORT_FIX.get(name)
     if not rules:
         return text, False
@@ -58,7 +56,7 @@ def patch(text: str) -> tuple[str, bool]:
 
     f = FINAL_BLOCK.search(stripped)
     if not f:
-        # Tidak ada blok final — taruh di akhir modul terakhir.
+        # No final block - put it at the end of the last module.
         return stripped + "\n" + block, True
 
     at = f.start()
@@ -81,7 +79,7 @@ def main() -> None:
         if not changed:
             skipped += 1
 
-    # prompt.txt ikut disalin supaya paket soalnya utuh.
+    # prompt.txt is copied too so the problem package stays complete.
     for p in sorted(SRC.glob("*_prompt.txt")):
         (DST / p.name).write_text(p.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
     for r in sorted(SRC.glob("*_ref.sv")):
@@ -92,7 +90,7 @@ def main() -> None:
     print(f"  sudah pas   : {skipped}")
     print(f"tujuan  : {DST}")
     if skipped:
-        print("\nPERIKSA manual — berkas yang 'sudah pas' tidak punya pola $dumpvars:")
+        print("\nCHECK manually — files that are 'already patched' have no $dumpvars pattern:")
         for t in tests:
             if not DUMP_BLOCK.search(t.read_text(encoding="utf-8", errors="replace")):
                 print(f"  {t.name}")

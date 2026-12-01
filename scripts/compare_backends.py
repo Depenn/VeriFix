@@ -1,15 +1,15 @@
-"""Bandingkan dua backend Agent B pada satu pasangan bug: HTTP (Zen API) vs CLI.
+"""Compare two Agent B backends on one bug pair: HTTP (Zen API) vs CLI.
 
-Dipakai di Minggu 5 untuk memutuskan jalur panggilan model yang benar.
-Menjalankan Agent A -> Agent B -> Agent C dan mencatat:
+Used in Week 5 to decide which model call path is the right one.
+Runs Agent A -> Agent B -> Agent C and records:
   - guard_ok / changed_lines / attempts / cached
-  - error (kalau ada)  -> inilah yang jadi temuan penting
-  - status validasi Agent C
+  - error (if any)  -> this is the important finding
+  - Agent C validation status
 
-Backend HTTP memakai SDK `openai` ke ZEN_BASE_URL (default Zen) + ZEN_API_KEY.
-Backend CLI memanggil `opencode run` dengan agent read-only (lihat Fixer).
+The HTTP backend uses the `openai` SDK against ZEN_BASE_URL (default Zen) + ZEN_API_KEY.
+The CLI backend calls `opencode run` with a read-only agent (see Fixer).
 
-Jalankan:  python scripts/compare_backends.py [--pair NAMA_JSON] [--out DIR]
+Run:  python scripts/compare_backends.py [--pair NAMA_JSON] [--out DIR]
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def run_pair(pair: str, backend: str, out_dir: Path) -> dict:
         rec["status"] = res.status
         rec["trace"] = res.trace_lines
 
-        # replay: panggilan kedua harus kena cache (0 kuota)
+        # replay: the second call must hit the cache (0 quota)
         r2 = fixer.fix(buggy, suspects, spec=load_spec(data["problem"]))
         rec["replay_cached"] = r2.cached
 

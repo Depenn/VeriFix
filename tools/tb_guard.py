@@ -12,9 +12,8 @@ def _hash_file(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
-# Yang dikunci: testbench DAN modul referensi. Agent C membandingkan keluaran
-# kandidat dengan RefModule, jadi mengubah `_ref.sv` sama curangnya dengan
-# mengubah testbench (ditambahkan 5 Nov 2026; sebelumnya hanya `_test.sv`).
+# Locked: testbenches AND reference modules (Agent C compares candidate output with RefModule).
+# `_ref.sv` joined on 5 Nov 2026; before that only `_test.sv` was hashed.
 PATTERNS = ("*_test.sv", "*_ref.sv")
 
 

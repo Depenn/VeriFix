@@ -1,4 +1,4 @@
-"""Jalur cli_sandbox: big-pickle lewat opencode tanpa akses kunci jawaban atau internet."""
+"""cli_sandbox path: big-pickle through opencode without access to the answer key or the internet."""
 
 import json
 import subprocess

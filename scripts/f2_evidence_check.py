@@ -1,9 +1,9 @@
-"""Syarat selesai paket bukti F2: 737/737 pasangan menghasilkan bukti yang sah.
+"""F2 evidence package completion criterion: 737/737 pairs produce valid evidence.
 
-Sah berarti: ada output yang salah, tabel berisi baris mismatch pertama, di baris itu
-minimal satu output yang salah punya nilai harapan != nilai sebenarnya, dan tidak ada
-nama sinyal internal modul referensi (identifier yang bukan port) di bukti.
-Hasil: `results/f2_evidence_check.json`.
+Valid means: there is a wrong output, the table contains the first mismatch row, in that
+row at least one wrong output has expected value != actual value, and no internal signal
+name of the reference module (identifier that is not a port) appears in the evidence.
+Output: `results/f2_evidence_check.json`.
 
   python scripts/f2_evidence_check.py [--workers 8]
 """

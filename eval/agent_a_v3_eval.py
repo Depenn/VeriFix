@@ -1,14 +1,14 @@
-"""Evaluasi Agent A v3 (Blueprint v3 §7 F3).
+"""Agent A v3 evaluation (Blueprint v3 §7 F3).
 
-Subperintah:
-  cache       simulasikan kode rusak sekali, simpan baris Hint/Mismatches log ke
-              eval/a3_cache/<tier>/<pair>.log (masukan sah Agent A; bukan kunci jawaban)
-  soundness   fragmen bug harus ada di IRISAN kerucut semua output gagal
-  eval        metrik per tier untuk v3 (+ablation), v1, acak, "penulis langsung"
-  tune        grid bobot, HANYA split dev (S dev + X400_tune)
+Subcommands:
+  cache       simulate the broken code once, store the Hint/Mismatches lines of the log in
+              eval/a3_cache/<tier>/<pair>.log (legitimate Agent A input; not the answer key)
+  soundness   the bug fragment must be inside the INTERSECTION of the cones of all failing outputs
+  eval        per-tier metrics for v3 (+ablation), v1, random, "direct writer"
+  tune        weight grid, DEV split ONLY (S dev + X400_tune)
 
-Heldout (`--split heldout`) ditolak sampai `eval/agent_a_v3_freeze.json` berisi commit
-pembekuan yang ada di riwayat git (Blueprint v3 §8 aturan 1).
+Heldout (`--split heldout`) is rejected until `eval/agent_a_v3_freeze.json` holds a freeze
+commit that exists in the git history (Blueprint v3 §8 rule 1).
 
   python eval/agent_a_v3_eval.py cache --tier S
   python eval/agent_a_v3_eval.py cache --tier X400_tune
@@ -113,12 +113,12 @@ def cmd_soundness(tier: str):
 
 
 # ---------------------------------------------------------------------------
-# Metrik
+# Metrics
 # ---------------------------------------------------------------------------
 
 
 def v1_fragment_rank(code, frs, bi):
-    """Agent A v1 (regex, dibekukan): peringkat fragmen = peringkat baris terbaiknya."""
+    """Agent A v1 (regex, frozen): fragment rank = rank of its best line."""
     sus = Localizer().localize_text(code)
     order = []
     for s in sus:
@@ -132,7 +132,7 @@ def v1_fragment_rank(code, frs, bi):
 
 
 def direct_rank(frs, log, bi, outs):
-    """Pembanding: fragmen yang langsung menulis output gagal dulu (seri), lalu sisanya."""
+    """Baseline: fragments that directly write a failing output first (tied), then the rest."""
     fail, _ = outputs_from_log(log, outs)
     direct = {f.index for f in frs if f.writes & set(fail)}
     if bi in direct:
@@ -165,8 +165,8 @@ def evaluate(tier, split, weights, variants=True):
             ranked = localize_v3(code, log, w)
             er, above, ties = expected_rank(ranked, bi)
             cand = [f for f in ranked if f.candidate]
-            # Tingkat baris: baris di fragmen yang lebih tinggi ada di atas; baris di
-            # kelompok fragmen seri (termasuk fragmen bug sendiri) dianggap seri.
+            # Line level: lines in a higher-ranked fragment come first; lines in the
+            # tied fragment group (including the bug fragment itself) are treated as tied.
             tgt = next(f for f in ranked if f.index == bi)
             key = lambda f: (f.candidate, round(f.score, 9))  # noqa: E731
             l_above = sum(f.lines for f in ranked if key(f) != key(tgt) and
@@ -215,7 +215,7 @@ def summarize(rows, methods=None):
 
 def require_freeze():
     if not FREEZE.exists():
-        raise SystemExit("heldout ditolak: eval/agent_a_v3_freeze.json belum ada (bekukan Agent A v3 dulu)")
+        raise SystemExit("heldout refused: eval/agent_a_v3_freeze.json is missing (freeze Agent A v3 first)")
     commit = json.loads(FREEZE.read_text(encoding="utf-8"))["commit"]
     if subprocess.run(["git", "cat-file", "-e", commit + "^{commit}"], cwd=ROOT).returncode != 0:
         raise SystemExit(f"heldout ditolak: commit pembekuan {commit} tidak ada di git")
@@ -226,10 +226,10 @@ GRID = [0.0, 0.5, 1.0, 2.0]
 
 
 def cmd_tune(out_path: str = ""):
-    """Grid bobot di X400_tune (dev, bukan 47 pasangan F1). Tujuan: MRR fragmen, lalu Top-1.
+    """Weight grid on X400_tune (dev, not the 47 F1 pairs). Objective: fragment MRR, then Top-1.
 
-    Skor tiap lapis dihitung sekali per pasangan; tiap kombinasi bobot hanya
-    menghitung ulang peringkat. Hasil semua kombinasi disimpan.
+    Each stratum's score is computed once per pair; each weight combination only
+    recomputes the ranking. All combinations are stored.
     """
     pre = []
     for pair, pr, code, _tb, _ref, bug in cases("X400_tune"):

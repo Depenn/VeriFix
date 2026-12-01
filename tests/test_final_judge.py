@@ -1,4 +1,4 @@
-"""Hakim akhir (src/final_judge.py), paket bukti (src/evidence.py), skor bergradasi."""
+"""Final judge (src/final_judge.py), evidence package (src/evidence.py), graded score."""
 
 import json
 import shutil
@@ -21,15 +21,15 @@ def pair(name):
     return d, ref
 
 
-@pytest.mark.skipif(not HAS_YOSYS, reason="yosys tidak ada")
+@pytest.mark.skipif(not HAS_YOSYS, reason="yosys is not available")
 @pytest.mark.parametrize("name", [
-    "Prob012_xnorgate__logic_invert__L8",          # kombinasional
-    "Prob038_count15__posedge_to_negedge__L8",     # beda tepi clock
-    "Prob047_dff8ar__if_negate__L10",              # reset asinkron
-    "Prob104_mt2015_muxdff__initial_value__L10",   # nilai initial (salah dengan -set-init-zero)
+    "Prob012_xnorgate__logic_invert__L8",          # combinational
+    "Prob038_count15__posedge_to_negedge__L8",     # different clock edge
+    "Prob047_dff8ar__if_negate__L10",              # asynchronous reset
+    "Prob104_mt2015_muxdff__initial_value__L10",   # initial value (wrong with -set-init-zero)
     "Prob120_fsm3s__if_negate__L23",               # FSM
-    "Prob095_review2015_fsmshift__if_negate__L23", # always_comb dengan latch (dulu ERROR)
-    "Prob113_2012_q1g__case_value__L11",           # case -> ROM (dulu "No SAT model")
+    "Prob095_review2015_fsmshift__if_negate__L23", # always_comb with a latch (used to be ERROR)
+    "Prob113_2012_q1g__case_value__L11",           # case -> ROM (used to be "No SAT model")
 ])
 def test_formal_judge_separates_fixed_from_buggy(name):
     d, ref = pair(name)
@@ -37,7 +37,7 @@ def test_formal_judge_separates_fixed_from_buggy(name):
     assert formal_equiv(ref, d["buggy"]).verdict == "BEDA"
 
 
-@pytest.mark.skipif(not HAS_YOSYS, reason="yosys tidak ada")
+@pytest.mark.skipif(not HAS_YOSYS, reason="yosys is not available")
 def test_rewritten_but_equivalent_code_is_setara():
     _, ref = pair("Prob012_xnorgate__logic_invert__L8")
     cand = "module TopModule(input a, input b, output out);\n  assign out = (a == b);\nendmodule\n"
@@ -49,7 +49,7 @@ def test_fresh_stimulus_and_judge(tmp_path):
     assert fresh_stimulus(ref, d["fixed"], tmp_path / "a")["ok"]
     assert not fresh_stimulus(ref, d["buggy"], tmp_path / "b")["ok"]
     j = judge(ref, d["buggy"], lolos=True, work=tmp_path / "c", formal=HAS_YOSYS)
-    assert j["benar"] is False  # "lolos" palsu tertangkap stimulus baru
+    assert j["benar"] is False  # a fake "pass" is caught by fresh stimulus
 
 
 def test_evidence_table_shows_first_divergence(tmp_path):

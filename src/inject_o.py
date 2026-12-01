@@ -1,27 +1,27 @@
-"""Operator mutasi Tier O (Blueprint v3 §5.3; F5, ditulis 26 Nov 2026).
+"""Tier O mutation operators (Blueprint v3 §5.3; F5, written 26 Nov 2026).
 
-Ditulis SETELAH Agent A v3 dibekukan (`50072b9`) dan Agent B + orchestrator dibekukan
-(`2034914`), oleh sesi yang tidak mengubah keduanya. Operator ini ditulis sebelum ada
-angka apa pun tentang Tier O (Top-1 Agent A, lolos/gagal model): tidak disetel ulang
-setelah melihat hasil.
+Written AFTER Agent A v3 was frozen (`50072b9`) and Agent B + orchestrator were
+frozen (`2034914`), by a session that changed neither. These operators were written
+before there was any number about Tier O (Agent A Top-1, model pass/fail): they were
+not re-tuned after seeing results.
 
-Registri ini TERPISAH dari `src/inject.py::OPERATORS`, supaya dataset 737 pasangan
-lama tidak berubah. Sama seperti operator lama: satu mutasi = satu baris diubah,
-jumlah baris tetap, dan pasangan hanya disimpan kalau kode rusak dikompilasi tapi
-GAGAL di testbench (`tools/build_tier_o.py`).
+This registry is SEPARATE from `src/inject.py::OPERATORS`, so the old 737-pair
+dataset does not change. Same as the old operators: one mutation = one line changed,
+the line count stays the same, and a pair is kept only if the broken code compiles
+but FAILS on the testbench (`tools/build_tier_o.py`).
 
-Enam operator (keputusan user 26 Nov; `assign_drop` tidak dipakai karena mengubah
-jumlah baris sehingga fragmen K4 dan "menyentuh baris bug" ambigu):
+Six operators (user decision 26 Nov; `assign_drop` is not used because it changes
+the line count, which makes the K4 fragment and "touching the bug line" ambiguous):
 
-  var_swap           sinyal di ruas kanan diganti sinyal lain yang lebarnya sama
-  const_off_by_one   satu konstanta numerik +1 (atau -1 kalau tidak muat)
-  branch_swap        cabang ternary tertukar: `c ? a : b` -> `c ? b : a`
-  reset_value        nilai yang di-assign saat reset diubah
-  bit_index_shift    indeks bit konstan bergeser satu: `x[3]` -> `x[4]`
-  state_target_swap  tujuan transisi FSM diganti state lain
+  var_swap           a signal on the right-hand side is replaced by another signal of the same width
+  const_off_by_one   one numeric constant +1 (or -1 if it does not fit)
+  branch_swap        ternary branches swapped: `c ? a : b` -> `c ? b : a`
+  reset_value        the value assigned during reset is changed
+  bit_index_shift    constant bit index shifted by one: `x[3]` -> `x[4]`
+  state_target_swap  FSM transition target replaced by another state
 
-Setiap operator deterministik: per baris paling banyak satu mutasi, pilihan pertama
-dari kiri, pengganti dipilih menurut urutan tetap (alfabet / urutan deklarasi).
+Every operator is deterministic: at most one mutation per line, the first choice
+from the left, the replacement picked by a fixed order (alphabetical / declaration order).
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ _DECL = re.compile(r"^\s*(?:\(\s*)?(input|output|inout|wire|reg|logic|integer)\b
 
 
 # --------------------------------------------------------------------------
-# Analisis ringan modul
+# Lightweight module analysis
 # --------------------------------------------------------------------------
 
 def _strip_comment(line: str) -> str:
@@ -52,7 +52,7 @@ def _strip_comment(line: str) -> str:
 
 
 def declarations(lines: List[str]) -> Dict[str, Tuple[int, int]]:
-    """nama -> (msb, lsb) untuk port dan sinyal dengan rentang konstan (lebar 1 = (0, 0))."""
+    """name -> (msb, lsb) for ports and signals with a constant range (width 1 = (0, 0))."""
     out: Dict[str, Tuple[int, int]] = {}
     for raw in lines:
         m = _DECL.match(_strip_comment(raw))
@@ -66,7 +66,7 @@ def declarations(lines: List[str]) -> Dict[str, Tuple[int, int]]:
             msb, lsb = int(rng.group(1)), int(rng.group(2))
             rest = rest[rng.end():]
         elif rest.startswith("["):
-            continue  # rentang tidak konstan
+            continue  # non-constant range
         else:
             msb = lsb = 0
             if kind == "integer":
@@ -79,7 +79,7 @@ def declarations(lines: List[str]) -> Dict[str, Tuple[int, int]]:
 
 
 def parameter_groups(text: str) -> List[List[str]]:
-    """Nama parameter/localparam per pernyataan, urut deklarasi."""
+    """Parameter/localparam names per statement, in declaration order."""
     groups = []
     for m in re.finditer(r"\b(?:parameter|localparam)\b([^;]*);", re.sub(r"//[^\n]*", "", text)):
         names = re.findall(r"([A-Za-z_]\w*)\s*=", m.group(1))
@@ -93,9 +93,9 @@ def _width(d: Tuple[int, int]) -> int:
 
 
 def _assign_split(line: str) -> Optional[Tuple[int, int]]:
-    """(awal RHS, akhir RHS) untuk baris berisi assignment, atau None.
+    """(RHS start, RHS end) for a line containing an assignment, or None.
 
-    Operator `=` / `<=` dicari di kedalaman kurung 0 (di dalam kurung = perbandingan).
+    The `=` / `<=` operator is looked for at parenthesis depth 0 (inside parentheses = comparison).
     """
     code = _strip_comment(line)
     s = code.strip()
@@ -136,7 +136,7 @@ def _rhs_end(code: str, start: int) -> int:
 
 
 def _is_reset_line(lines: List[str], i: int) -> bool:
-    """Assignment di cabang reset: `if (reset) q <= ..;` atau baris sesudah `if (reset)`."""
+    """Assignment in a reset branch: `if (reset) q <= ..;` or the line after `if (reset)`."""
     pat = re.compile(r"\bif\s*\(\s*!?\s*(%s)\s*\)" % "|".join(RESET_SIGNALS))
     cur = _strip_comment(lines[i])
     if pat.search(cur):
@@ -153,7 +153,7 @@ def _is_reset_line(lines: List[str], i: int) -> bool:
 
 
 def _mask_brackets(s: str) -> str:
-    """Ganti isi [...] dengan spasi (indeks/rentang bukan sasaran konstanta)."""
+    """Replace the contents of [...] with spaces (indices/ranges are not constant targets)."""
     out, depth = [], 0
     for ch in s:
         if ch == "[":
@@ -168,7 +168,7 @@ def _mask_brackets(s: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Operator
+# Operators
 # --------------------------------------------------------------------------
 
 def op_var_swap(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
@@ -186,7 +186,7 @@ def op_var_swap(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
         if name in _KW or name in banned or name not in decl:
             continue
         w = _width(decl[name])
-        # pengganti: bukan clk/reset/parameter/LHS baris ini, lebar sama, urut alfabet
+        # replacement: not clk/reset/parameter/this line's LHS, same width, alphabetical order
         others = sorted(n for n, d in decl.items() if n != name and n not in banned and _width(d) == w)
         if not others:
             continue
@@ -234,12 +234,12 @@ def op_const_off_by_one(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
     start = 0
     lab = re.match(r"^\s*([\w']+(?:\s*,\s*[\w']+)*)\s*:(?!:)", code)
     if lab and "?" not in code[:lab.end()]:
-        start = lab.end()  # label case bukan sasaran (itu operator lama case_value)
+        start = lab.end()  # a case label is not a target (that is the old case_value operator)
     masked = _mask_brackets(code)
     for m in _NUM.finditer(masked, start):
         nxt = masked[m.end():].lstrip()
         if nxt.startswith("{"):
-            continue  # jumlah replikasi
+            continue  # replication count
         new_tok = _bump_literal(m)
         if new_tok is None:
             continue
@@ -249,7 +249,7 @@ def op_const_off_by_one(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
 
 
 def _ternary_parts(code: str, q: int) -> Optional[Tuple[int, int, int]]:
-    """Untuk `?` di posisi q: (posisi `:`, awal else, akhir else)."""
+    """For the `?` at position q: (position of `:`, start of else, end of else)."""
     depth, nest, colon = 0, 0, None
     for k in range(q + 1, len(code)):
         ch = code[k]
@@ -365,7 +365,7 @@ def op_bit_index_shift(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
 
 def op_state_target_swap(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
     if _is_reset_line(lines, i):
-        return None  # cabang reset = operator reset_value
+        return None  # reset branch = reset_value operator
     line = lines[i]
     sp = _assign_split(line)
     if not sp:
@@ -382,7 +382,7 @@ def op_state_target_swap(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
             continue
         before, after = code[:m.start()].rstrip(), code[m.end():].lstrip()
         if before.endswith(("==", "!=")) or after.startswith(("==", "!=")):
-            continue  # perbandingan state, bukan tujuan transisi
+            continue  # state comparison, not a transition target
         new_name = g[(g.index(name) + 1) % len(g)]
         return line[:m.start()] + new_name + line[m.end():], f"tujuan state `{name}` -> `{new_name}`"
     return None
@@ -401,7 +401,7 @@ OPERATORS_O: Dict[str, Tuple[str, Operator]] = {
 
 
 def mutate_o(text: str, only: Optional[List[str]] = None) -> List[Mutation]:
-    """Semua kandidat mutasi Tier O untuk satu sumber (satu per baris per operator)."""
+    """All Tier O mutation candidates for one source (one per line per operator)."""
     lines = text.split("\n")
     out: List[Mutation] = []
     for name in only or list(OPERATORS_O):

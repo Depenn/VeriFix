@@ -66,7 +66,14 @@ must stay in Indonesian:
 
 Everything else (active docs, READMEs, non-frozen code comments) should be English.
 
-## 5. Checks
+## 5. Line endings
+
+`data/injected/*.json` and `Dataset/patched/*.sv` are checked out with CRLF because
+the hashes in `eval/f6_benchmark_sha256.json` and `results/tb_hashes.json` were
+recorded on a Windows checkout. Git stores LF; `.gitattributes` applies CRLF on
+checkout. `data/injected_o/`, `data/stitched/`, and `data/tier_r/` stay LF.
+
+## 6. Checks
 
 ```bash
 python -m pytest tests -q

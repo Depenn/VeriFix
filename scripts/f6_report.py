@@ -1,16 +1,16 @@
-"""Laporan F6 (Documentation/F6/Rencana.md, bagian Metrik dan Perbandingan).
+"""F6 report (Documentation/F6/Rencana.md, Metrics and Comparison sections).
 
-Tidak menambah metrik atau perbandingan utama di luar Rencana:
-- sel kondisi x tier: lolos, benar (+ Wilson 95%), lolos-palsu, PASS jawaban ke-1,
-  menyentuh bug, jawaban, token, detik; K3: anak tangga PASS dan "fragmen peringkat 1
-  memuat bug di jawaban pertama";
-- UTAMA: K3 vs K1 dan K4 vs K1 per tier, metrik benar: McNemar eksak + selisih dengan
-  bootstrap klaster per soal (10.000 ulangan, seed 6000);
-- eksploratif: K3 vs K4, dan K0 vs K1 (Tier S);
-- kurva dilusi: benar per tier, satu baris per kondisi.
+Does not add primary metrics or comparisons beyond the plan:
+- condition x tier cells: passes, correct (+ 95% Wilson), false passes, PASS on the first answer,
+  touches the bug, answers, tokens, seconds; K3: PASS stage and "rank-1 fragment
+  contains the bug in the first answer";
+- PRIMARY: K3 vs K1 and K4 vs K1 per tier, metric correct: exact McNemar + difference with
+  cluster bootstrap per problem (10,000 repetitions, seed 6000);
+- exploratory: K3 vs K4, and K0 vs K1 (Tier S);
+- dilution curve: correct per tier, one row per condition.
 
   python scripts/f6_report.py --out results/v3/f6_inti
-Hasil: <out>/f6_report.json dan <out>/f6_report.md
+Output: <out>/f6_report.json and <out>/f6_report.md
 """
 
 from __future__ import annotations
@@ -40,7 +40,7 @@ def problem_of(pair: str) -> str:
 
 
 def boot_diff(pairs, a_ok, b_ok):
-    """Selisih (a - b) dalam poin persen, bootstrap klaster per soal."""
+    """Difference (a - b) in percentage points, cluster bootstrap per problem."""
     by_prob = {}
     for p in pairs:
         by_prob.setdefault(problem_of(p), []).append(p)
@@ -119,18 +119,18 @@ def main() -> None:
                     "only_a": only_a, "only_b": only_b, "mcnemar_p": mcnemar_exact(len(only_a), len(only_b)),
                 })
 
-    md = ["| Tier | Kondisi | N | Lolos | Benar | Benar 95% | Lolos-palsu | PASS ke-1 | Menyentuh bug | Jawaban | Token masuk (median) | Detik (median) | K3: top-1 memuat bug | K3: anak tangga PASS | LIMIT |",
+    md = ["| Tier | Condition | N | Pass | Correct | Correct 95% | False pass | PASS 1 | Touches bug | Replies | Input tokens (median) | Seconds (median) | K3: top-1 contains bug | K3: ladder step of PASS | LIMIT |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for x in report["cells"]:
         md.append(f"| {x['tier']} | {x['condition']} | {x['n']} | {x['lolos']} | {x['benar']} | {x['benar_ci'][0]:.2f}–{x['benar_ci'][1]:.2f} | "
                   f"{x['lolos_palsu']} | {x['first']} | {x['touched_bug']} | {x['calls']} | {x['prompt_tokens_median']:.0f} | {x['seconds_median']:.1f} | "
                   f"{x.get('top1_contains_bug', '')} | {x.get('pass_stage', '')} | {x['limit']} |")
-    for kind, title in (("primary", "Perbandingan utama (benar)"), ("exploratory", "Eksploratif (benar)")):
-        md += ["", f"**{title}**", "", "| Tier | Uji | Benar | Selisih (poin) | Selang bootstrap klaster 95% | Hanya kiri | Hanya kanan | McNemar p |", "|---|---|---|---|---|---|---|---|"]
+    for kind, title in (("primary", "Primary comparisons (correct)"), ("exploratory", "Exploratory (correct)")):
+        md += ["", f"**{title}**", "", "| Tier | Test | Correct | Difference (points) | Cluster-bootstrap 95% | Left only | Right only | McNemar p |", "|---|---|---|---|---|---|---|---|"]
         for x in report[kind]:
             md.append(f"| {x['tier']} | {x['a']} vs {x['b']} | {x['benar_a']} vs {x['benar_b']} / {x['n']} | {x['diff_points']} | "
-                      f"{x['diff_ci_cluster'][0]} s.d. {x['diff_ci_cluster'][1]} | {len(x['only_a'])} | {len(x['only_b'])} | {x['mcnemar_p']} |")
-    md += ["", "**Kurva dilusi (% benar)**", "", "| Kondisi | " + " | ".join(tiers) + " |", "|---|" + "---|" * len(tiers)]
+                      f"{x['diff_ci_cluster'][0]} to {x['diff_ci_cluster'][1]} | {len(x['only_a'])} | {len(x['only_b'])} | {x['mcnemar_p']} |")
+    md += ["", "**Dilution curve (% correct)**", "", "| Condition | " + " | ".join(tiers) + " |", "|---|" + "---|" * len(tiers)]
     for c, v in report["curve"].items():
         md.append(f"| {c} | " + " | ".join(str(v.get(t, "—")) for t in tiers) + " |")
     (out / "f6_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

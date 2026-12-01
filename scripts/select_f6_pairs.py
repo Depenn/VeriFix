@@ -1,15 +1,15 @@
-"""Pilih sampel F6 menurut `Documentation/F5/Rencana.md` §3. Deterministik.
+"""Select the F6 sample according to `Documentation/F5/Rencana.md` §3. Deterministic.
 
-Inti (S, X150, X400 heldout): irisan pasangan heldout yang sah di ketiga tier, diurutkan
-menurut nama, diacak dengan seed 5150, diambil berurutan maksimal 2 per soal sampai 40.
-Tanpa pelapisan apa pun.
+Core (S, X150, X400 heldout): intersection of heldout pairs that are valid in all three tiers,
+sorted by name, shuffled with seed 5150, taken in order with at most 2 per problem up to 40.
+No stratification of any kind.
 
-Tier O (S, X400): per operator (urutan registri), pasangan diurutkan menurut nama, diacak
-dengan seed 5151, dicoba berurutan: diambil kalau batas 2 per soal belum penuh DAN rakitan
-X400-nya (seed 42, sama dengan tier X lain) lolos 4 pemeriksaan. Berhenti di 5.
-Rakitan OX400 ditulis ke `data/stitched/OX400/` + `manifest.json` (semua yang dicoba).
+Tier O (S, X400): per operator (registry order), pairs sorted by name, shuffled
+with seed 5151, tried in order: taken if the limit of 2 per problem is not full AND its
+X400 build (seed 42, same as the other X tiers) passes 4 checks. Stops at 5.
+OX400 builds are written to `data/stitched/OX400/` + `manifest.json` (everything tried).
 
-Keluaran: eval/f6_inti_pairs.txt, eval/f6_o_pairs.txt, eval/f6_benchmark_sha256.json.
+Output: eval/f6_inti_pairs.txt, eval/f6_o_pairs.txt, eval/f6_benchmark_sha256.json.
 
   python scripts/select_f6_pairs.py
 """
@@ -91,7 +91,7 @@ def select_o():
                 continue
             try:
                 rec = btx.build_one(p, 400, 42, out_root, work, v)
-            except Exception as e:  # satu pasangan tidak boleh menghentikan pemilihan
+            except Exception as e:  # one pair must not stop the selection
                 rec = {"pair": p, "ok": False, "reason": f"error: {type(e).__name__}: {e}"[:200]}
             tried.append(rec)
             print(f"[{op}] {p}: {'OK' if rec['ok'] else 'DROP ' + rec.get('reason', '')}", flush=True)
@@ -121,7 +121,7 @@ def main() -> None:
     (ROOT / "eval" / "f6_o_pairs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines[:2]))
 
-    # Berkas rakitan di disk harus sama dengan yang tercatat di manifest (folder di-gitignore).
+    # Build files on disk must match the ones recorded in the manifest (the folder is gitignored).
     for tier, man in (("X150_heldout", x150), ("X400_heldout", x400), ("OX400", ox400)):
         for p in (inti if tier != "OX400" else [p for _o, p in o]):
             for name, h in man[p]["sha256"].items():

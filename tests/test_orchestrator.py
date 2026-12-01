@@ -1,13 +1,13 @@
-"""Regresi Orchestrator (tanpa API: Fixer/Validator di-stub atau API dipalsukan).
+"""Orchestrator regression (no API: Fixer/Validator stubbed or the API faked).
 
-Dipindah dari `scripts/test_orchestrator.py` (5 Nov 2026) supaya ikut
-`python -m pytest tests -q`, ditambah regresi untuk bug yang ditemukan
-saat audit sebelum GATE 2:
+Moved from `scripts/test_orchestrator.py` (5 Nov 2026) so it also runs under
+`python -m pytest tests -q`, plus regressions for the bugs found
+during the audit before GATE 2:
 
-  - replay cache membuat iterasi 2..N mengulang jawaban yang sama persis
-    (prompt identik -> kunci cache identik -> 0 panggilan baru)
-  - ref_path=None dikirim sebagai string "None" ke Agent C
-  - PASS keluar tanpa verifikasi testbench akhir
+  - the replay cache made iterations 2..N repeat the exact same answer
+    (identical prompt -> identical cache key -> 0 new calls)
+  - ref_path=None was sent as the string "None" to Agent C
+  - PASS exited without a final testbench verification
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ BUGGY = "module m;\n  assign y = a & b;\nendmodule\n"
 
 
 class StubFixer:
-    """Mengembalikan FixResult sesuai skrip per panggilan; mencatat argumen."""
+    """Returns a FixResult following the per-call script; records the arguments."""
 
     def __init__(self, script):
         self.script = list(script)
@@ -43,7 +43,7 @@ class StubFixer:
 
 
 class StubValidator:
-    """Panggilan ke-1 = baseline (validasi kode buggy)."""
+    """Call 1 = baseline (validation of the buggy code)."""
 
     def __init__(self, script):
         self.script = list(script)
@@ -83,7 +83,7 @@ def mk_orch(tmp_path, fixer=None, validator=None, **kw):
     if validator is not None:
         kw.setdefault("validator", validator)
     kw.setdefault("tb_checker", lambda: [])
-    kw.setdefault("escalate", False)  # test batas & rollback memakai satu ronde
+    kw.setdefault("escalate", False)  # limit & rollback tests use one round
     return Orchestrator(**kw)
 
 
@@ -92,7 +92,7 @@ def cand(expr):
 
 
 # ---------------------------------------------------------------------------
-# Skor & rollback
+# Score & rollback
 # ---------------------------------------------------------------------------
 
 
@@ -102,7 +102,7 @@ def test_score_ordering():
 
     assert score_result(v("PASS")) < score_result(v("FAIL", mismatches=3))
     assert score_result(v("FAIL", mismatches=3)) < score_result(v("FAIL", mismatches=10))
-    assert score_result(v("FAIL", mismatches=10)) < score_result(v("FAIL"))  # compile error = terburuk
+    assert score_result(v("FAIL", mismatches=10)) < score_result(v("FAIL"))  # compile error = worst
     assert score_result(v("FAIL", mismatches=5, div=100)) < score_result(v("FAIL", mismatches=5, div=40))
 
 
@@ -124,7 +124,7 @@ def test_baseline_pass(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Batas keras
+# Hard limits
 # ---------------------------------------------------------------------------
 
 
@@ -143,20 +143,20 @@ def test_hard_limit_api(tmp_path):
 
 
 def test_hard_limit_time(tmp_path):
-    # -1, bukan 0: jam Windows beresolusi kasar, jadi selisih waktu bisa tepat 0.
+    # -1, not 0: the Windows clock has coarse resolution, so the elapsed time can be exactly 0.
     rec = mk_orch(tmp_path, StubFixer([cand("a")]), StubValidator([fail(3)]), max_iters=5, max_seconds=-1).run(BUGGY, "tb.sv", key="t_time")
     assert rec["status"] == "LIMIT" and rec["reason"] == "max_seconds"
 
 
 def test_limit_keeps_best_candidate(tmp_path):
-    # iter1 lebih baik (diterima), lalu kuota habis -> LIMIT tetap mencatat kandidat terbaik
+    # iter1 is better (accepted), then the quota runs out -> LIMIT still records the best candidate
     rec = mk_orch(tmp_path, StubFixer([cand("a | b")]), StubValidator([fail(9), fail(4)]), max_iters=5, max_api_calls=1).run(BUGGY, "tb.sv", key="t_lb")
     assert rec["status"] == "LIMIT"
     assert rec["best_candidate_path"].endswith("iter01.v")
 
 
 # ---------------------------------------------------------------------------
-# Anti-curang
+# Anti-cheating
 # ---------------------------------------------------------------------------
 
 
@@ -167,14 +167,14 @@ def test_tampered_before_pipeline(tmp_path):
 
 
 def test_pass_still_runs_final_tb_check(tmp_path):
-    # cek ke-1 (awal) & ke-2 (setelah B) bersih, cek akhir mendeteksi perubahan
+    # the 1st check (start) & 2nd check (after B) are clean, the final check detects the change
     chk = SeqCheck([[], [], ["Prob001_zero_test.sv (modified)"]])
     rec = mk_orch(tmp_path, StubFixer([cand("a")]), StubValidator([fail(3), PASS]), tb_checker=chk).run(BUGGY, "tb.sv", key="t_fin")
     assert rec["status"] == "TAMPERED"
 
 
 # ---------------------------------------------------------------------------
-# Regresi audit 5 Nov 2026
+# 5 Nov 2026 audit regressions
 # ---------------------------------------------------------------------------
 
 
@@ -195,9 +195,9 @@ def test_rejected_attempt_is_reported_to_next_iteration(tmp_path):
 
 
 def test_rejected_attempt_is_not_replayed_from_cache(tmp_path):
-    """Bug sebelum 5 Nov: setelah rollback, prompt iterasi berikutnya identik,
-    sehingga replay cache mengembalikan jawaban gagal yang sama tanpa
-    memanggil model lagi. Iterasi 2..N jadi sia-sia."""
+    """Bug before 5 Nov: after a rollback the next iteration's prompt was identical,
+    so the replay cache returned the same failed answer without
+    calling the model again. Iterations 2..N were wasted."""
     calls = []
 
     def fake_api(self, messages):
@@ -220,7 +220,7 @@ def test_suspects_are_recorded_per_iteration(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Fase 7: eskalasi, hitungan panggilan, gangguan layanan
+# Phase 7: escalation, call counting, service disruptions
 # ---------------------------------------------------------------------------
 
 
@@ -260,7 +260,7 @@ def test_retries_are_counted_as_api_calls(tmp_path):
 
 
 def test_real_call_count_never_exceeds_hard_limit(tmp_path):
-    """Sebelum fase 7, retry di dalam fix() tidak terhitung sama sekali."""
+    """Before phase 7, retries inside fix() were not counted at all."""
     calls = []
 
     def always_unparseable(self, messages):
@@ -290,8 +290,8 @@ def test_service_outage_is_not_recorded_as_model_failure(tmp_path):
 
 
 def test_repeated_timeouts_do_not_stop_the_batch_as_outage(tmp_path):
-    """Run stres GATE 2: 3 timeout pada soal sulit menghentikan batch sebagai
-    `api_unavailable`, padahal layanan masih menjawab pasangan lain."""
+    """GATE 2 stress run: 3 timeouts on a hard problem stopped the batch as
+    `api_unavailable`, even though the service was still answering other pairs."""
     slow = {"candidate": None, "error": "opencode run timed out (300s)", "infra_error": True, "timed_out": True, "attempts": 1}
     fixer = StubFixer([slow, slow, slow, slow, cand("a")])
     rec = mk_orch(tmp_path, fixer, StubValidator([fail(5), PASS]), max_iters=5, max_api_calls=15).run(BUGGY, "tb.sv", key="t_slow")

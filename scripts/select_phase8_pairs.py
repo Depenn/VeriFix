@@ -1,10 +1,10 @@
-"""Pilih sampel fase 8 secara deterministik (aturan: Documentation/Week 8/Rencana.md §3).
+"""Select the phase 8 sample deterministically (rule: the removed v1 phase-8 plan (see Documentation/ARCHIVE.md) §3).
 
-Menulis eval/phase8_pairs.txt: 40 pasangan heldout, maks 2 per soal, berstrata per
-operator, seed 42. Fase 9 wajib memakai berkas yang sama.
+Writes eval/phase8_pairs.txt: 40 heldout pairs, at most 2 per problem, stratified per
+operator, seed 42. Phase 9 must use the same file.
 
-Pemilihan hanya melihat nama soal dan operator. Peringkat Agent A dan hasil run
-tidak boleh dipakai di sini, karena akan membuat sampel menguntungkan salah satu kelompok.
+Selection only looks at problem names and operators. Agent A ranks and run results
+must not be used here, because that would bias the sample in favour of one group.
 
   python scripts/select_phase8_pairs.py
 """
@@ -21,13 +21,13 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "injected"
 MANIFEST = ROOT / "eval" / "phase8_pairs.txt"
 
-HELDOUT_MIN = 128  # batas split heldout resmi (Prob128-156)
+HELDOUT_MIN = 128  # official heldout split boundary (Prob128-156)
 N_PAIRS = 40
 SEED = 42
 MAX_PER_PROBLEM = 2
-# Pasangan heldout yang sudah pernah dijalankan dengan AI sebelum sampel ini dikunci.
-# Yang dibuang pasangannya, bukan seluruh soalnya: membuang 6 soal itu menghilangkan
-# 19 dari 25 pasangan op_swap dan 31 dari 59 cmp_flip, dua operator terlemah Agent A.
+# Heldout pairs that had already been run with the AI before this sample was locked.
+# Only the pairs are dropped, not the whole problems: dropping those 6 problems would remove
+# 19 of the 25 op_swap pairs and 31 of the 59 cmp_flip pairs, the two weakest operators for Agent A.
 USED_PAIRS = {
     "Prob141_count_clock__if_negate__L38",
     "Prob142_lemmings2__cmp_flip__L33",
@@ -52,22 +52,22 @@ def load_pool() -> list:
 
 
 def allocate_proportional(counts: dict, n: int) -> dict:
-    """Tiap operator minimal 1 kursi, sisanya proporsional (sisa pembagian terbesar).
+    """Every operator gets at least 1 seat, the rest is proportional (largest remainder).
 
-    Sengaja tidak memakai `allocate` milik GATE 2: aturan "operator kecil dapat tepat
-    1 kursi" di sana bisa mengurangi jatah operator yang lemah bagi Agent A.
+    Deliberately does not use GATE 2's `allocate`: the "small operator gets exactly
+    1 seat" rule there could reduce the share of the operators that are weak for Agent A.
     """
     if n < len(counts):
         raise ValueError(f"{n} kursi tidak cukup untuk {len(counts)} operator")
     total = sum(counts.values())
     quota = {op: c * n / total for op, c in counts.items()}
     seats = {op: max(1, int(q)) for op, q in quota.items()}
-    # Operator yang kursinya sudah melebihi kuota (kena jatah minimum) tidak ikut sisa.
+    # Operators whose seat count already exceeds the quota (hit the minimum share) do not share the remainder.
     below_quota = [op for op in counts if seats[op] < quota[op]]
     by_remainder = sorted(below_quota, key=lambda op: (-(quota[op] - seats[op]), op))
     for op in by_remainder[: max(0, n - sum(seats.values()))]:
         seats[op] += 1
-    # Jatah minimum 1 bisa membuat total lewat dari n: kurangi dari yang paling kelebihan.
+    # The minimum of 1 seat can push the total above n: take seats back from the most over-quota operator.
     while sum(seats.values()) > n:
         op = max((o for o in seats if seats[o] > 1), key=lambda o: (seats[o] - quota[o], o))
         seats[op] -= 1
@@ -82,12 +82,12 @@ def select(rows: list, n: int = N_PAIRS, seed: int = SEED, cap: int = MAX_PER_PR
     rng = random.Random(seed)
     used = Counter()
     chosen = []
-    # Operator tersedikit dulu supaya soalnya tidak keburu terpakai operator besar.
+    # Smallest operators first, so big operators do not take all their problems early.
     for op in sorted(seats, key=lambda o: (len(by_op[o]), o)):
         pool = sorted(by_op[op], key=lambda r: r["name"])
         rng.shuffle(pool)
         for _ in range(seats[op]):
-            # Soal yang paling jarang terpakai didahulukan, supaya soal sebanyak mungkin terwakili.
+            # Problems used least often go first, so that as many problems as possible are represented.
             options = [r for r in pool if used[r["problem"]] < cap and r not in chosen]
             if not options:
                 raise RuntimeError(f"operator {op}: pasangan habis sebelum {seats[op]} kursi terisi")

@@ -1,12 +1,12 @@
-"""Laporan fase 8: cek validitas run + metrik utama.
+"""Phase 8 report: run validity checks + primary metrics.
 
-Aturan dan metrik: Documentation/Week 8/Rencana.md. Hanya membaca rekaman run dan
-kunci jawaban untuk analisis; tidak memanggil AI.
+Rules and metrics: the removed v1 phase-8 plan (see Documentation/ARCHIVE.md). Only reads run records and
+the answer key for analysis; does not call the AI.
 
   python eval/phase8_report.py --out results/phase8 --manifest eval/phase8_pairs.txt --replay results/phase8_replay
 
-Menulis <out>/phase8_report.txt dan <out>/phase8_detail.csv. Berkas CSV dipakai untuk
-perbandingan berpasangan di fase 9. Exit code 1 kalau ada cek validitas yang gagal.
+Writes <out>/phase8_report.txt and <out>/phase8_detail.csv. The CSV file is used for
+paired comparison in phase 9. Exit code 1 if any validity check fails.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from eval.statements import statement_pointed  # noqa: E402
 
 BOOTSTRAP_REPS = 10000
 BOOTSTRAP_SEED = 42
-GUARD_TOLERANCE = 1  # sama dengan default guard_check di src/agent_b_fixer.py
+GUARD_TOLERANCE = 1  # same as the default guard_check in src/agent_b_fixer.py
 
 DETAIL_FIELDS = [
     "pair", "problem", "operator", "bug_line", "bug_rank_A", "in_guard_reach", "statement_pointed", "status", "reason",
@@ -38,9 +38,9 @@ DETAIL_FIELDS = [
 
 
 def cluster_bootstrap(flags_by_problem: dict, reps: int = BOOTSTRAP_REPS, seed: int = BOOTSTRAP_SEED) -> tuple:
-    """Selang 95% dengan mengambil ulang SOAL, bukan pasangan.
+    """95% interval by resampling PROBLEMS, not pairs.
 
-    Dua pasangan dari soal yang sama tidak independen, jadi selang Wilson terlalu sempit.
+    Two pairs from the same problem are not independent, so the Wilson interval is too narrow.
     """
     problems = sorted(flags_by_problem)
     if not problems:
@@ -72,7 +72,7 @@ def first_suspects(rec: dict) -> list:
 
 
 def in_guard_reach(rec: dict, bug_line: int) -> bool:
-    """Baris bug bisa diubah di ronde 1: ada baris curiga dalam jarak toleransi guard."""
+    """The bug line can be changed in round 1: a suspect line is within the guard tolerance."""
     return any(abs(bug_line - s) <= GUARD_TOLERANCE for s in first_suspects(rec))
 
 
@@ -126,7 +126,7 @@ def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8
     for cid, ok, note in checks:
         L.append(f"[{'LULUS' if ok else 'GAGAL'}] V{cid[1:]}: {note}")
     valid = all(c[1] for c in checks)
-    L.append(f"KEPUTUSAN: {'RUN VALID' if valid else 'RUN BELUM VALID, angka di bawah belum boleh dikutip'}")
+    L.append(f"KEPUTUSAN: {'RUN VALID' if valid else 'RUN NOT VALID; the numbers below must not be quoted yet'}")
 
     def by_problem(field):
         g = defaultdict(list)
@@ -139,7 +139,7 @@ def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8
     L.append(_metric_line("M2 PASS ronde 1 + baris bug  ", [d["pass_round1_touching"] for d in details], by_problem("pass_round1_touching")))
 
     passed = [d for d in details if d["status"] == "PASS"]
-    L += ["", "Metrik sekunder (tidak digabung dengan metrik utama):"]
+    L += ["", "Secondary metrics (not merged with the primary metric):"]
     L.append(f"  PASS di ronde 2 (eskalasi)   : {sum(1 for d in passed if d['pass_round'] == 2)}/{len(details)}")
     L.append(f"  PASS total                   : {len(passed)}/{len(details)}")
     if passed:
@@ -161,7 +161,7 @@ def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8
 
     table("Per operator", lambda d: d["operator"])
     table("Per peringkat baris bug di Agent A", lambda d: g2.rank_bucket(d["bug_rank_A"]),
-          ["1", "2-3", "4-10", "tidak ada di top-10"])
+          ["1", "2-3", "4-10", "not in top-10"])
     table("Per jangkauan guard ronde 1", lambda d: "terjangkau" if d["in_guard_reach"] else "di luar jangkauan")
     table("Statement bug ditunjuk Agent A (analisis sekunder K4)", lambda d: "ditunjuk" if d["statement_pointed"] else "tidak ditunjuk")
 

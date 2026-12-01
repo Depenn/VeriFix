@@ -1,21 +1,21 @@
-"""Mesin suntik bug (mutation engine) untuk VeriFix.
+"""Bug injection engine (mutation engine) for VeriFix.
 
-Tugasnya: dari satu `_ref.sv` yang benar, membuat versi rusak yang
-dibuktikan benar-benar rusak oleh testbench.
+Its job: from one correct `_ref.sv`, produce a broken version that the
+testbench proves is genuinely broken.
 
-Setiap mutasi harus menghasilkan **ground truth**: nomor baris tempat
-bug disisipkan. Angka itulah yang dipakai untuk mengukur Agent A.
+Every mutation must yield **ground truth**: the line number where the
+bug is inserted. That number is what is used to score Agent A.
 
-Aturan keras:
-  - Mutasi hanya boleh menyentuh 1 baris.
-  - Kalau baris tidak bisa diubah tanpa merusak sintaks, operator
-    considered gagal pada baris itu (coba operator lain).
-  - Hasil akhir harus di-validate: bisa dikompilasi DAN testbench
-    harus GAGAL. Kalau LOLOS, mutasi tidak dipakai (bukan bug nyata).
+Hard rules:
+  - A mutation may touch only 1 line.
+  - If a line cannot be changed without breaking syntax, the operator
+    is considered to fail on that line (try another operator).
+  - The final result must be validated: it compiles AND the testbench
+    must FAIL. If it PASSES, the mutation is not used (not a real bug).
 
-Gaya kode yang harus ditangani ada dua:
-  - kontinu   : `assign out = ...;`
-  - sekuensial: `always @(posedge clk)` / `always @(*)`
+Two code styles must be handled:
+  - continuous: `assign out = ...;`
+  - sequential: `always @(posedge clk)` / `always @(*)`
 """
 
 from __future__ import annotations
@@ -25,18 +25,18 @@ from dataclasses import dataclass, field
 from typing import Callable
 
 # --------------------------------------------------------------------------
-# Struktur data
+# Data structures
 # --------------------------------------------------------------------------
 
 
 @dataclass
 class Mutation:
-    """Satu kandidat bug."""
+    """A single bug candidate."""
 
     name: str
     description: str
     text: str
-    line: int  # 1-based, ground truth lokalisasi
+    line: int  # 1-based, localization ground truth
     detail: str
     extra: dict = field(default_factory=dict)
 
@@ -46,17 +46,17 @@ class Mutation:
 
 
 # --------------------------------------------------------------------------
-# Operator mutasi
+# Mutation operators
 #
-# Setiap operator: (lines, index) -> (baris_baru, detail) atau None
-# `index` adalah 0-based. Baris hasil tetap 1-based saat disimpan.
+# Each operator: (lines, index) -> (new_line, detail) or None
+# `index` is 0-based. The resulting line stays 1-based when stored.
 # --------------------------------------------------------------------------
 
 Operator = Callable[[list[str], int], "tuple[str, str] | None"]
 
 
 def _keep(line: str, n: int) -> bool:
-    """Abaikan baris kosong, komentar, dan pernyataan struct."""
+    """Skip blank lines, comments, and struct statements."""
     s = line.strip()
     if not s or s.startswith("//"):
         return False
@@ -66,10 +66,10 @@ def _keep(line: str, n: int) -> bool:
 
 
 def op_logic_invert(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`assign {..}/out[..]/X = RHS;` -> `~(...)`  (logika dibalik).
+    """`assign {..}/out[..]/X = RHS;` -> `~(...)`  (logic inverted).
 
-    LHS boleh nama tunggal, bit-select (`out[3:0]`), atau konkat
-    (`{out_hi, out_lo}`).
+    The LHS may be a single name, a bit-select (`out[3:0]`), or a
+    concatenation (`{out_hi, out_lo}`).
     """
     m = re.match(r"^(\s*assign\s+[\w{}\[\]:,.\s]*?=\s*)(.+?);(\s*(?://.*)?)$", lines[i])
     if not m:
@@ -86,7 +86,7 @@ _OP_MAP = {"^": "&", "&": "|", "|": "^", "+": "-", "-": "+", "*": "/",
 
 
 def op_op_swap(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`a ^ b` -> `a & b`, `a << b` -> `a >> b`  (operator tertukar)"""
+    """`a ^ b` -> `a & b`, `a << b` -> `a >> b`  (operators swapped)"""
     m = re.search(
         r"[A-Za-z0-9_\]\)]\s*(<<|>>|[\^&*+\-])\s*[A-Za-z0-9_\(\[]",
         lines[i],
@@ -102,7 +102,7 @@ def op_op_swap(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_paren_drop(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`~(a ^ b)` -> `~a ^ b`  (precedence salah, bug klasik)"""
+    """`~(a ^ b)` -> `~a ^ b`  (wrong precedence, classic bug)"""
     m = re.search(r"~\s*\(([^()]+)\)", lines[i])
     if not m:
         return None
@@ -118,17 +118,17 @@ _LHS_ONLY = re.compile(r"\s*(?:[\w$]+\s*(?:\[[^\]]*\]\s*)?|\{[^{}]*\}\s*)(?:,.*)
 
 
 def op_cmp_flip(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`a == b` -> `a != b`  (perbandingan dibalik)
+    """`a == b` -> `a != b`  (comparison flipped)
 
-    Hati-hati: `<=`/`>=` juga dipakai assignment (blocking/nonblocking).
-    `q <= d;` itu assignment, BUKAN perbandingan - jangan di-flip.
+    Careful: `<=`/`>=` are also used for assignment (blocking/nonblocking).
+    `q <= d;` is an assignment, NOT a comparison - do not flip it.
     """
     for old, new in _CMP_MAP.items():
         m = re.search(rf"(?<![<>=!]){re.escape(old)}(?![=])", lines[i])
         if not m:
             continue
-        # Kalau `<=`/`>=` di posisi LHS assignment (ident tunggal/konkat di
-        # awal baris), anggap assignment, bukan perbandingan.
+        # If `<=`/`>=` sits in the assignment LHS position (single ident/concat
+        # at the start of the line), treat it as an assignment, not a comparison.
         if old in ("<=", ">="):
             pre = lines[i][: m.start()]
             if re.fullmatch(_LHS_ONLY, pre):
@@ -139,7 +139,7 @@ def op_cmp_flip(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_width_truncate(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`8'b10101010` -> `8'b1010101`  (literal lebih sempit)"""
+    """`8'b10101010` -> `8'b1010101`  (narrower literal)"""
     m = re.search(r"(\d+)'([bBdDhH])([01xXzZ_]+)", lines[i])
     if not m:
         return None
@@ -151,7 +151,7 @@ def op_width_truncate(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_blocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
-    """Di dalam `always @(posedge ...)`: `=` -> `<=`  (blocking di clk)"""
+    """Inside `always @(posedge ...)`: `=` -> `<=`  (blocking in a clocked block)"""
     if not _in_posedge(lines, i):
         return None
     m = re.match(r"^(\s*\w+\s*)=(?!=)(.*)$", lines[i])
@@ -161,11 +161,11 @@ def op_blocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_nonblocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
-    """Di dalam always kombinasional atau posedge: `<=` -> `=`.
+    """Inside a combinational or posedge always: `<=` -> `=`.
 
-    Dua-duanya bug klasik: `<=` dipakai di logika kombinasional, atau
-    `<=` diganti `=` di sequential (mis. update berganda jadi memakai
-    nilai lama vs baru, racing).
+    Both are classic bugs: `<=` used in combinational logic, or
+    `<=` replaced by `=` in sequential logic (e.g. a double update
+    then uses the old vs new value, a race).
     """
     if not (_in_combinational(lines, i) or _in_posedge(lines, i)):
         return None
@@ -176,7 +176,7 @@ def op_nonblocking_swap(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_posedge_to_negedge(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`always @(posedge clk)` -> `always @(negedge clk)` (edge salah)"""
+    """`always @(posedge clk)` -> `always @(negedge clk)` (wrong edge)"""
     m = re.search(r"\bposedge\b", lines[i])
     if not m:
         return None
@@ -188,7 +188,7 @@ _HEX_DIGIT = "0123456789abcdef"
 
 
 def _label_toggle(tok: str) -> str | None:
-    """Flip 1 bit label case: `4'h3` -> `4'h2`, `0:` -> `1:`. None kalau x/z."""
+    """Flip 1 bit of a case label: `4'h3` -> `4'h2`, `0:` -> `1:`. None for x/z."""
     if "'" in tok:
         left, right = tok.split("'", 1)
         base = right[0].lower()
@@ -213,7 +213,7 @@ def _label_toggle(tok: str) -> str | None:
 
 
 def op_case_value(lines: list[str], i: int) -> tuple[str, str] | None:
-    """Ubah nilai label item case: `4'h3:` -> `4'h2:`, `0:` -> `1:`."""
+    """Change the value of a case item label: `4'h3:` -> `4'h2:`, `0:` -> `1:`."""
     m = re.match(r"^(\s*)(\d+'[hHdDbB][0-9a-fA-FxXzZ_]+|\d+)\s*:", lines[i])
     if not m:
         return None
@@ -227,7 +227,7 @@ def op_case_value(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def _split_if_cond(line: str):
-    """`if (A) ...` -> (prefix_sampai_kurung_buka, kondisi, sisa_baris)"""
+    """`if (A) ...` -> (prefix up to the opening paren, condition, rest of line)"""
     m = re.match(r"^(\s*(?:else\s+)?if\s*\()", line)
     if not m:
         return None
@@ -244,7 +244,7 @@ def _split_if_cond(line: str):
 
 
 def op_if_negate(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`if (x)` -> `if (!(x))`  (kondisi dibalik - guard salah)"""
+    """`if (x)` -> `if (!(x))`  (condition inverted - wrong guard)"""
     sp = _split_if_cond(lines[i])
     if not sp:
         return None
@@ -259,11 +259,11 @@ _SENSIBLE_IDENT = re.compile(r"\b([A-Za-z_]\w*)\b")
 
 
 def op_initial_value(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`initial out = 0;` -> `initial out = 1;`  (nilai reset awal salah).
+    """`initial out = 0;` -> `initial out = 1;`  (wrong initial reset value).
 
-    Juga menangani pola dua baris: baris `initial` di atas, nilai di baris
-    sendiri. Beberapa testbench (mis. Prob053) cuma bisa menangkap mutasi
-    lewat nilai awal register karena state diamati pre-NBA.
+    Also handles the two-line pattern: the `initial` line above, the value on
+    its own line. Some testbenches (e.g. Prob053) can only catch the mutation
+    through the register's initial value because the state is observed pre-NBA.
     """
     m = re.match(r"^(\s*initial\s+[\w{}\[\]:,.\s]*?=\s*)([^;]+?)(;.*)$", lines[i])
     if m:
@@ -273,7 +273,7 @@ def op_initial_value(lines: list[str], i: int) -> tuple[str, str] | None:
             return f"{m.group(1)}{nv}{m.group(3)}", f"nilai initial {val} -> {nv}"
         return None
 
-    # pola dua baris: `initial` (baris di atas) + `q = nilai;`
+    # two-line pattern: `initial` (line above) + `q = value;`
     m = re.match(r"^(\s*[\w{}\[\]:,.\s]*?=\s*)([^;]+?)(;.*)$", lines[i])
     if not m:
         return None
@@ -290,14 +290,14 @@ def op_initial_value(lines: list[str], i: int) -> tuple[str, str] | None:
 
 
 def op_sens_drop(lines: list[str], i: int) -> tuple[str, str] | None:
-    """`always @(*)` -> `always @(hanya 1 sinyal)` (sensitivity list kurang).
+    """`always @(*)` -> `always @(only 1 signal)` (incomplete sensitivity list).
 
-    Block tidak lagi mengevaluasi ulang pada perubahan sinyal lain -> output
-    basi, kebarusan oleh testbench. Khusus `always @(*)`/`@*` biasa.
+    The block no longer re-evaluates on changes of the other signals -> stale
+    output, exposed by the testbench. Only for plain `always @(*)`/`@*`.
 
-    Catatan: `@(*)` harus **diganti**, bukan disambung. Versi lama append
-    `@(sig)` sehingga menghasilkan `always @(*) begin@(out)` - bukan
-    sensitivity drop, melainkan event control liar.
+    Note: `@(*)` must be **replaced**, not appended to. The old version appended
+    `@(sig)`, producing `always @(*) begin@(out)` - not a sensitivity drop but
+    a wild event control.
     """
     m = re.match(
         r"^(\s*)always\s*@\s*(?:\(\s*\*\s*\)|\*)\s*(begin\b\s*)?",
@@ -308,8 +308,8 @@ def op_sens_drop(lines: list[str], i: int) -> tuple[str, str] | None:
     indent = m.group(1)
     begin = m.group(2) or ""
     rest = lines[i][m.end():]
-    # ambil identifier pertama di baris berikutnya sebagai sinyal "yang
-    # masih dipantau" -> sisanya hilang.
+    # take the first identifier on the next line as the signal "still watched"
+    # -> the rest are dropped.
     j = i + 1
     while j < len(lines) and not lines[j].strip():
         j += 1
@@ -329,11 +329,11 @@ _ALWAYS_HDR = re.compile(r"\b(?:always|always_ff|always_latch|always_comb)\b")
 
 
 def _block_kind(lines: list[str], i: int) -> str | None:
-    """Macam blok always yang memuat baris i: 'posedge' | 'comb' | 'seq' | None.
+    """Kind of always block containing line i: 'posedge' | 'comb' | 'seq' | None.
 
-    Dipakai deteksi konteks berbasis stack begin/end - robust terhadap
-    blok if/case bersarang di dalam always (solusi lama berhenti di `end`
-    pertama, salah buat blok bertingkat).
+    Used for stack-based begin/end context detection - robust to if/case
+    blocks nested inside always (the old solution stopped at the first `end`,
+    which is wrong for nested blocks).
     """
     stack: list[str] = []
     cur: str | None = None
@@ -389,20 +389,20 @@ OPERATORS: dict[str, tuple[str, Operator]] = {
 
 
 # --------------------------------------------------------------------------
-# Mesin
+# Engine
 # --------------------------------------------------------------------------
 
 
 def to_candidate(ref_text: str) -> str:
-    """`_ref.sv` berisi module RefModule; kandidat harus bernama TopModule."""
+    """`_ref.sv` contains module RefModule; the candidate must be named TopModule."""
     return re.sub(r"\bmodule\s+RefModule\b", "module TopModule", ref_text)
 
 
 def mutate(text: str, only: list[str] | None = None) -> list[Mutation]:
-    """Khasilkan semua kandidat mutasi untuk satu teks sumber.
+    """Produce all mutation candidates for one source text.
 
-    Setiap operator dicoba pada semua baris, jadi 1 sumber bisa
-    menghasilkan banyak pasangan bug.
+    Every operator is tried on every line, so one source can produce
+    many bug pairs.
     """
     lines = text.split("\n")
     names = only or list(OPERATORS)
@@ -439,7 +439,7 @@ def mutate(text: str, only: list[str] | None = None) -> list[Mutation]:
 
 
 def diff_line(original: str, mutated: str) -> int | None:
-    """Nomor baris yang berbeda antara dua teks (1-based), atau None."""
+    """1-based number of the line that differs between two texts, or None."""
     a, b = original.split("\n"), mutated.split("\n")
     if len(a) != len(b):
         return None

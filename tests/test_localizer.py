@@ -1,4 +1,4 @@
-"""Regresi untuk Agent A (`src/agent_a_localizer.py`)."""
+"""Regression for Agent A (`src/agent_a_localizer.py`)."""
 
 from pathlib import Path
 
@@ -21,7 +21,7 @@ def test_duplicate_case_label_is_top_suspect():
             "    case (s)",
             "      2'b00: y = 0;",
             "      2'b01: y = 1;",
-            "      2'b01: y = 0;",  # duplikat -> bug
+            "      2'b01: y = 0;",  # duplicate -> bug
             "      2'b10: y = 1;",
             "    endcase",
             "  end",
@@ -30,7 +30,7 @@ def test_duplicate_case_label_is_top_suspect():
     )
     top = Localizer(topk=5).localize_text(code)
     dup_lines = {s.line for s in top if s.rule == "A5dup"}
-    # kedua label yang berduplikasi ditandai (localizer tak tahu mana yang asli)
+    # both duplicated labels are flagged (the localizer cannot tell which one is original)
     assert dup_lines == {5, 6}
     assert top[0].rule == "A5dup"
 
@@ -88,14 +88,14 @@ def test_negated_rhs_in_assign_flagged():
 
 
 def test_each_line_appears_once():
-    """Regresi 5 Nov 2026: baris yang cocok banyak aturan (NEG_RHS + ASSIGN)
-    dulu memakan beberapa slot top-k."""
+    """Regression 5 Nov 2026: a line matching many rules (NEG_RHS + ASSIGN)
+    used to take several top-k slots."""
     code = "module m(input a, b, output y, z);\n  assign y = ~(a);\n  assign z = a & b;\nendmodule\n"
     top = Localizer().localize_text(code)
     lines = [s.line for s in top]
     assert len(lines) == len(set(lines))
     assert top[0].line == 2 and top[0].rule == "NEG_RHS"
-    assert "ASSIGN" in top[0].reason  # aturan lain tetap tercatat
+    assert "ASSIGN" in top[0].reason  # other rules are still recorded
     raw = Localizer().localize_text(code, unique_lines=False)
     assert len([s for s in raw if s.line == 2]) >= 2
 
@@ -107,9 +107,9 @@ def test_sorted_by_confidence_desc():
     assert confs == sorted(confs, reverse=True)
 
 
-@pytest.mark.skipif(not DATA.exists() or not any(DATA.glob("*.json")), reason="dataset tidak ada")
+@pytest.mark.skipif(not DATA.exists() or not any(DATA.glob("*.json")), reason="dataset is missing")
 def test_dataset_localization_regression():
-    """Ambang regresi di seluruh dataset pasangan bug tervalidasi."""
+    """Regression thresholds over the whole validated bug-pair dataset."""
     import json
 
     loc = Localizer(topk=10)
@@ -126,7 +126,7 @@ def test_dataset_localization_regression():
     assert top1 / n >= 0.60, f"top-1 drop: {top1}/{n}"
 
 
-# --- Fase 7: daftar lebar untuk eskalasi -----------------------------------
+# --- Phase 7: wide list for escalation -------------------------------------
 
 ALL_PAIRS = sorted(DATA.glob("*.json"))
 
@@ -144,7 +144,7 @@ def test_wide_list_starts_with_the_frozen_top10_and_has_unique_lines():
 
 
 def test_wide_list_reaches_every_bug_line():
-    """Kalau ada baris bug di luar daftar lebar, eskalasi percuma untuk pasangan itu."""
+    """If a bug line falls outside the wide list, escalation is useless for that pair."""
     import json
 
     loc = Localizer()

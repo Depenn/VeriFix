@@ -1,4 +1,4 @@
-"""Regresi untuk operator mesin suntik bug (`src/inject.py`)."""
+"""Regression for the bug-injection engine operators (`src/inject.py`)."""
 
 from inject import (
     OPERATORS,
@@ -17,7 +17,7 @@ from inject import (
 
 
 def test_sens_drop_replaces_sensitivity_not_appends():
-    """`always @(*) begin` harus jadi `always @(out) begin`, bukan disambung."""
+    """`always @(*) begin` must become `always @(out) begin`, not be appended."""
     new, detail = op_sens_drop(["  always @(*) begin", "    out = '1;"], 0)
     assert new == "  always @(out) begin"
     assert "@(*)" not in new
@@ -60,7 +60,7 @@ def test_paren_drop():
 
 
 def test_cmp_flip_avoids_assignment():
-    # `<=` di posisi LHS itu assignment, tidak boleh di-flip.
+    # `<=` in LHS position is an assignment and must not be flipped.
     assert op_cmp_flip(["  q <= d;"], 0) is None
     new, _ = op_cmp_flip(["  if (a == b) y = 1;"], 0)
     assert "!=" in new

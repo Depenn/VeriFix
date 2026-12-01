@@ -1,12 +1,12 @@
-"""Memeriksa apakah oracle (testbench) benar-benar bisa membedakan
-kode yang benar vs kode yang disuntik bug.
+"""Check whether the oracle (testbench) can really distinguish
+correct code from bug-injected code.
 
-Untuk tiap soal:
-  1. bangun DUT dari _ref.sv  -> harus LOLOS
-  2. suntik mutasi 'balik logika' -> harus GAGAL
+For each problem:
+  1. build the DUT from _ref.sv  -> must PASS
+  2. inject an 'invert logic' mutation -> must FAIL
 
-Mutasi yang dipakai: membungkus sisi kanan `assign` pertama dengan `~()`.
-Hanya berlaku untuk soal kombinational, jadi daftar soal di bawah dipilih manual.
+Mutation used: wrap the right-hand side of the first `assign` in `~()`.
+It only works for combinational problems, so the problem list below is chosen by hand.
 """
 
 import re
@@ -19,7 +19,7 @@ ICARUS = Path(r"C:\msys64\ucrt64\bin")
 DATA = ROOT / "Dataset" / "patched"
 WORK = ROOT / "work" / "oracle"
 
-# Soal kombinational (gates, adder, mux, reduction) - aman untuk mutasi inversi.
+# Combinational problems (gates, adder, mux, reduction) - safe for the inversion mutation.
 PROBLEMS = [
     "Prob005_notgate",
     "Prob011_norgate",

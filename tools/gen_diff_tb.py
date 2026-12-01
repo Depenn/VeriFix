@@ -1,15 +1,15 @@
-"""Testbench diferensial untuk modul rakitan Tier X (Blueprint v3 §5.2 butir 4).
+"""Differential testbench for stitched Tier X modules (Blueprint v3 §5.2 item 4).
 
-`RefModule` vs `TopModule` dengan stimulus acak ber-seed. Format keluaran sama
-dengan VerilogEval (`Hint: Output '...' has N mismatches. First mismatch occurred
-at time T.` dan `Mismatches: N in M samples`), jadi Agent C tidak perlu diubah.
+`RefModule` vs `TopModule` with seeded random stimulus. The output format is the
+same as VerilogEval (`Hint: Output '...' has N mismatches. First mismatch occurred
+at time T.` and `Mismatches: N in M samples`), so Agent C needs no changes.
 
 Stimulus:
-- input data diacak di setiap posedge `clk` (atau setiap 10 ps kalau tidak ada clk);
-- reset aktif di 2 siklus pertama, lalu aktif dengan peluang 1/16 per siklus,
-  supaya FSM tidak tertahan di reset tetapi tetap sesekali di-reset;
-- perbandingan di posedge dan negedge, seperti VerilogEval. Nilai X di referensi
-  cocok dengan apa pun; X di DUT hanya cocok dengan X.
+- data inputs are randomised on every posedge of `clk` (or every 10 ps when there is no clk);
+- reset is active for the first 2 cycles, then active with probability 1/16 per cycle,
+  so an FSM is not held in reset but still gets reset once in a while;
+- comparison on posedge and negedge, like VerilogEval. An X in the reference
+  matches anything; an X in the DUT only matches X.
 """
 
 from __future__ import annotations
@@ -79,7 +79,7 @@ def gen_tb(st: Stitched, seed: int, cycles: int = DEFAULT_CYCLES) -> str:
     L.append("  end")
     L.append("")
 
-    # Perbandingan
+    # Comparison
     L.append("  integer clocks = 0, errors = 0, errortime = 0;")
     for p in outs:
         L.append(f"  integer err_{p.name} = 0, et_{p.name} = 0;")
@@ -100,8 +100,8 @@ def gen_tb(st: Stitched, seed: int, cycles: int = DEFAULT_CYCLES) -> str:
     L.append("    end")
     L.append("  end")
     L.append("")
-    # Hanya output yang salah yang dicetak: Agent C meneruskan maks 10 baris
-    # petunjuk, dan modul rakitan punya puluhan output.
+    # Only wrong outputs are printed: Agent C forwards at most 10 hint lines,
+    # and a stitched module has dozens of outputs.
     L.append("  final begin")
     for p in outs:
         L.append(f"    if (err_{p.name}) $display(\"Hint: Output '%s' has %0d mismatches. First mismatch occurred at time %0d.\", \"{p.name}\", err_{p.name}, et_{p.name});")

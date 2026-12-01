@@ -126,8 +126,9 @@ python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1   # 
 ## Corrections from the smoke test, before the official run (25 Nov evening)
 
 A smoke test on 1 reserve pair
-(`Prob082_lfsr32__posedge_to_negedge__L17`, not part of the 20 F1 pairs, in
-the removed `f1_smoke` folder (see `Documentation/ARCHIVE.md`), not `results/v3/`) found two tool bugs, not model bugs:
+(`Prob082_lfsr32__posedge_to_negedge__L17`, not part of the 20 F1 pairs, in the
+removed `f1_smoke` folder; see `Documentation/ARCHIVE.md`) found two tool bugs, not
+model bugs:
 
 1. **Guard v2 counted block length, not changed lines.** The model copied the whole
    fragment 17–22 into OLD/NEW but changed only `negedge` → `posedge`. The guard

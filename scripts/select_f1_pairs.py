@@ -1,18 +1,18 @@
-"""Pilih pasangan dev untuk F1 "eksperimen nol" (Blueprint v3 §7, F1).
+"""Select dev pairs for the F1 "null experiment" (Blueprint v3 §7, F1).
 
-Aturan (ditulis sebelum run):
-- Pool: split dev (Prob001-127), spec berformat standar (soal "debug" Prob062 dan
-  Prob123 dibuang karena spec-nya berisi kode). Soal GATE 2, soal perbandingan
-  model (10 Nov dan 25 Nov), dan Prob012 (uji coba jalur) dibuang, supaya pemilihan
-  model dan run lama tidak ikut menentukan F1.
-- Berstrata per operator (sisa pembagian terbesar), maks 1 pasangan per soal, seed 42.
-  Hanya nama soal dan operator yang dilihat; peringkat Agent A dan hasil run tidak.
-- `eval/f1_pairs.txt`: 20 pasangan utama.
-- `eval/f1_reserve.txt`: 28 pasangan cadangan (soal lain), urutan acak ber-seed.
-  Kalau pasangan utama gagal salah satu pemeriksaan Tier X (§5.2), ia diganti
-  cadangan pertama yang lolos dengan operator sama, kalau tidak ada, cadangan
-  pertama yang lolos. Penggantian dicatat.
-- Ke-48 pasangan dibangun di X400; syarat selesai F1 = minimal 40 lolos.
+Rules (written before the run):
+- Pool: dev split (Prob001-127), specs in the standard format (the "debug" problems Prob062 and
+  Prob123 are dropped because their spec contains code). GATE 2 problems, model comparison
+  problems (10 Nov and 25 Nov), and Prob012 (path smoke test) are dropped, so that model
+  selection and old runs do not help determine F1.
+- Stratified per operator (largest remainder), at most 1 pair per problem, seed 42.
+  Only problem names and operators are looked at; Agent A ranks and run results are not.
+- `eval/f1_pairs.txt`: 20 main pairs.
+- `eval/f1_reserve.txt`: 28 reserve pairs (other problems), seeded random order.
+  If a main pair fails one of the Tier X checks (§5.2), it is replaced by the
+  first reserve pair that passes with the same operator, or if there is none, the
+  first reserve pair that passes. Replacements are recorded.
+- All 48 pairs are built at X400; F1 completion criterion = at least 40 pass.
 
   python scripts/select_f1_pairs.py
 """

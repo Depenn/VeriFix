@@ -1,21 +1,21 @@
-"""Driver batch: jalankan Orchestrator (A->B->C + rollback + batas keras).
+"""Batch driver: run the Orchestrator (A->B->C + rollback + hard limits).
 
-Dipakai untuk uji Minggu 6 dan persiapan GATE 2 (Minggu 7, 30 soal).
+Used for the Week 6 test and the GATE 2 preparation (Week 7, 30 problems).
 
-Contoh:
+Example:
   python scripts/run_pipeline.py --pairs 3 --seed 42
   python scripts/run_pipeline.py --pair Prob012_xnorgate__logic_invert__L8
   ORCH_MAX_ITERS=5 ORCH_MAX_API_CALLS=15 python scripts/run_pipeline.py --pairs 5
 
-Ringkasan CSV ditulis ke <out>/batch_summary.csv (diperbarui setiap pasangan
-selesai); tiap pasangan juga direkam ke `<out>/orch_<name>.json`.
+The CSV summary is written to <out>/batch_summary.csv (updated after each pair
+finishes); each pair is also recorded in `<out>/orch_<name>.json`.
 
-Untuk run resmi (GATE 2, fase 8-9) pakai `--out` folder baru dan sampel dari
-berkas, supaya replay cache dan rekaman tidak tercampur dengan run lama:
+For official runs (GATE 2, phase 8-9) use a new `--out` folder and a sample from
+a file, so that the replay cache and records do not get mixed with older runs:
   python scripts/run_pipeline.py --pairs-file eval/gate2_pairs.txt --out results/gate2 --work work/gate2
 
-Kalau layanan AI mati di tengah batch, batch berhenti dengan exit code 3.
-Lanjutkan dengan perintah yang sama ditambah `--resume`.
+If the AI service goes down in the middle of a batch, the batch stops with exit code 3.
+Continue with the same command plus `--resume`.
 """
 
 from __future__ import annotations
@@ -58,7 +58,7 @@ def run_pair(orch: Orchestrator, name: str) -> dict:
         buggy=d["buggy"],
         tb_path=str(tb),
         ref_path=str(ref) if ref.exists() else None,
-        # Spec asli soal, BUKAN d["description"] (itu deskripsi bug = kunci jawaban).
+        # Real problem spec, NOT d["description"] (that is the bug description = answer key).
         spec=load_spec(d["problem"]),
         problem_id=d.get("problem", name),
         operator=d.get("operator", ""),
@@ -68,7 +68,7 @@ def run_pair(orch: Orchestrator, name: str) -> dict:
 
 
 def read_manifest(path: Path) -> list:
-    """Nama pasangan per baris; baris kosong dan komentar `#` dilewati."""
+    """Pair names, one per line; blank lines and `#` comments are skipped."""
     out = []
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.split("#", 1)[0].strip()
@@ -78,9 +78,9 @@ def read_manifest(path: Path) -> list:
 
 
 def load_done_rows(csv_path: Path) -> list:
-    """Baris CSV yang sudah final, untuk --resume.
+    """CSV rows that are already final, for --resume.
 
-    ERROR dan `api_unavailable` tidak dianggap selesai, jadi diulang.
+    ERROR and `api_unavailable` are not considered done, so they are retried.
     """
     if not csv_path.exists():
         return []
@@ -97,7 +97,7 @@ def main() -> None:
     ap.add_argument("--pair", action="append", default=[], help="nama pasangan spesifik (bisa diulang)")
     ap.add_argument("--pairs", type=int, default=0, help="jumlah pasangan acak (ber-seed)")
     ap.add_argument("--pairs-file", default="", help="berkas daftar pasangan (satu nama per baris)")
-    ap.add_argument("--resume", action="store_true", help="lewati pasangan yang sudah final di batch_summary.csv")
+    ap.add_argument("--resume", action="store_true", help="skip pairs already final in batch_summary.csv")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=str(ROOT / "results"))
     ap.add_argument("--work", default=str(ROOT / "work" / "orch"))
@@ -134,15 +134,15 @@ def main() -> None:
         row = {"pair": name, "operator": d.get("operator", ""), "bug_line": d.get("bug_line")}
         try:
             rec = run_pair(orch, name)
-        except Exception as e:  # satu pasangan error tidak boleh menghentikan batch
+        except Exception as e:  # one failing pair must not stop the batch
             traceback.print_exc()
             row.update({"status": "ERROR", "reason": f"{type(e).__name__}: {e}"[:200], "passed": False})
             rows.append(row)
             _write_csv(csv_path, rows)
             print(f"-> {name}: ERROR {row['reason']}", flush=True)
             continue
-        # Peringkat baris bug asli di daftar curiga Agent A iterasi 1. Hanya
-        # untuk analisis sesudahnya; tidak pernah dikirim ke pipeline.
+        # Rank of the real bug line in the Agent A suspect list of iteration 1. Only
+        # for later analysis; never sent to the pipeline.
         sus = next((it.get("suspects") or [] for it in rec["iterations"] if it["iter"] == 1), [])
         bl = d.get("bug_line")
         row.update({
@@ -150,10 +150,10 @@ def main() -> None:
             "reason": rec["reason"],
             "passed": rec["passed"],
             "api_calls": rec["api_calls"],
-            "iterations": len(rec["iterations"]) - 1,  # tanpa baseline
+            "iterations": len(rec["iterations"]) - 1,  # without baseline
             "rollbacks": rec["rollbacks"],
             "elapsed": rec["elapsed_seconds"],
-            # Tanpa Agent A daftarnya urut nomor baris, jadi "peringkat" tidak bermakna.
+            # Without Agent A the list is ordered by line number, so "rank" is meaningless.
             "bug_rank_A": "" if args.no_agent_a else ((sus.index(bl) + 1) if bl in sus else 0),
             "changed_lines": " ".join(str(x) for x in rec.get("best_changed_lines") or []),
             "escalated": rec.get("escalated", False),
@@ -164,7 +164,7 @@ def main() -> None:
         _write_csv(csv_path, rows)
         print(f"-> {name}: {rec['status']} ({rec['reason']}) api={rec['api_calls']} iters={row['iterations']} rollback={rec['rollbacks']} {rec['elapsed_seconds']}s", flush=True)
         if rec["reason"] == "api_unavailable":
-            print("\nLayanan AI tidak tersedia, batch dihentikan. Lanjutkan nanti dengan --resume.", flush=True)
+            print("\nAI service unavailable; batch stopped. Resume later with --resume.", flush=True)
             sys.exit(3)
 
     n_pass = sum(1 for r in rows if r.get("passed"))
@@ -177,7 +177,7 @@ FIELDS = ["pair", "operator", "bug_line", "status", "reason", "passed", "api_cal
 
 
 def _write_csv(path: Path, rows: list) -> None:
-    """Ditulis ulang setiap pasangan selesai, supaya batch yang terputus tetap punya hasil."""
+    """Rewritten after each pair finishes, so an interrupted batch still has results."""
     with path.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()

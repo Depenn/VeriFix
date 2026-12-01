@@ -1,4 +1,4 @@
-"""Run resmi v3 (`results/v3/`) hanya boleh lewat backend `http`."""
+"""Official v3 runs (`results/v3/`) may only go through the `http` backend."""
 
 import subprocess
 import sys

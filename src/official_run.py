@@ -1,9 +1,9 @@
-"""Pengaman run resmi v3 (Blueprint v3 §4.3 dan F0).
+"""Safety guard for official v3 runs (Blueprint v3 §4.3 and F0).
 
-Semua hasil v3 ditulis di bawah `results/v3/`. Di sana hanya backend `http`
-(tanpa tool) yang boleh dipakai: jalur `cli`/`cli_sandbox` pernah membiarkan
-model membaca kunci jawaban (FACTS §6d), jadi angka resmi tidak boleh berasal
-dari jalur itu. Hasil v1 di folder `results/` lain adalah arsip.
+All v3 results are written under `results/v3/`. There only the `http` backend
+(no tools) may be used: the `cli`/`cli_sandbox` paths once let the model read
+the answer key (FACTS §6d), so official numbers must not come from that path.
+v1 results in the other `results/` folders are archive.
 """
 
 from __future__ import annotations
@@ -27,12 +27,12 @@ def is_official(out_dir: str | Path) -> bool:
 
 
 def check_official_backend(out_dir: str | Path, env: Optional[Mapping[str, str]] = None) -> None:
-    """Hentikan run kalau `out_dir` ada di `results/v3/` tapi backend bukan `http`."""
+    """Abort the run if `out_dir` is inside `results/v3/` but the backend is not `http`."""
     env = os.environ if env is None else env
     if not is_official(out_dir):
         return
     backend = (env.get("FIXER_BACKEND") or "").strip().lower()
     if backend != "http":
         raise SystemExit(
-            f"run resmi v3 ({out_dir}) wajib FIXER_BACKEND=http, sekarang {backend or '(kosong = bawaan cli_sandbox)'}"
+            f"official v3 run ({out_dir}) requires FIXER_BACKEND=http, got {backend or '(empty = default cli_sandbox)'}"
         )

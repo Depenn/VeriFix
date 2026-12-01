@@ -1,8 +1,8 @@
-"""Regresi Agent C: PASS hanya kalau ringkasan testbench `Mismatches: 0 in N`.
+"""Agent C regression: PASS only if the testbench summary is `Mismatches: 0 in N`.
 
-Sampai 2 Nov 2026 Agent C menganggap PASS bila log memuat "no mismatches".
-Pada modul multi-output, testbench mencetak "Output 'x' has no mismatches"
-untuk output yang sehat, sehingga kode yang masih salah dinilai PASS.
+Until 2 Nov 2026 Agent C treated a log containing "no mismatches" as PASS.
+On multi-output modules the testbench printed "Output 'x' has no mismatches"
+for healthy outputs, so code that was still wrong was graded PASS.
 """
 
 import json
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.agent_c_validator import Validator  # noqa: E402
 
-pytestmark = pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog tidak ada di PATH")
+pytestmark = pytest.mark.skipif(shutil.which("iverilog") is None, reason="iverilog is not on PATH")
 
 PAIR = ROOT / "data" / "injected" / "Prob058_alwaysblock2__logic_invert__L11.json"
 TB = ROOT / "Dataset" / "patched" / "Prob058_alwaysblock2_test.sv"
@@ -44,14 +44,14 @@ def test_correct_module_is_pass(tmp_path):
     assert r.mismatches == 0
 
 
-# --- regresi audit 5 Nov 2026 ----------------------------------------------
+# --- 5 Nov 2026 audit regressions -------------------------------------------
 
 MULTI = ROOT / "data" / "injected" / "Prob155_lemmings4__cmp_flip__L33.json"
 
 
 def test_fail_feedback_names_the_wrong_outputs(tmp_path):
-    """Feedback ke Agent B memuat petunjuk per-output dari testbench,
-    bukan hanya 'mismatch detected at time #T'."""
+    """The feedback to Agent B contains per-output hints from the testbench,
+    not just 'mismatch detected at time #T'."""
     d = json.loads(MULTI.read_text(encoding="utf-8"))
     src = tmp_path / "dut.v"
     src.write_text(d["buggy"], encoding="utf-8")
@@ -91,7 +91,7 @@ def test_simulation_timeout_is_fail_not_crash(tmp_path, monkeypatch):
 
 
 def test_stale_artifacts_are_not_reused(tmp_path):
-    """Run kedua yang gagal compile tidak boleh membaca log/VCD run pertama."""
+    """A second run that fails to compile must not read the first run's log/VCD."""
     d = json.loads(PAIR.read_text(encoding="utf-8"))
     v = Validator(workdir=tmp_path / "sim")
     good = tmp_path / "good.v"

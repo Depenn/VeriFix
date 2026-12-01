@@ -26,7 +26,7 @@ def test_concat_index_and_comparison_after_assignment():
     code = mod("  always @(posedge clk) {q[1], q[0]} <= {a[0], b};\n  assign y = a <= q;")
     (w1, r1), (w2, r2) = rw(code)
     assert w1 == ["q"] and set(r1) == {"a", "b", "clk"}
-    assert w2 == ["y"] and set(r2) == {"a", "q"}  # `<=` kedua = perbandingan
+    assert w2 == ["y"] and set(r2) == {"a", "q"}  # the second `<=` is a comparison
 
 
 def test_index_expression_is_read_not_written():
@@ -70,7 +70,7 @@ def test_api_takes_only_code_and_log():
     params = list(inspect.signature(localize_v3).parameters)
     assert params == ["code", "sim_log", "weights", "use_intersection"]
     src = inspect.getsource(a3)
-    # akses data kunci jawaban (bukan kata di komentar)
+    # answer-key data access (not words inside comments)
     for forbidden in ("injected", "meta.json", "bug_line", "_ref.sv", '"fixed"', '"operator"', "stitched", "open("):
         assert forbidden not in src.split('"""', 2)[-1], forbidden
 
@@ -81,7 +81,7 @@ def test_agent_a_v3_is_unchanged_since_freeze():
     if not freeze.exists():
         pytest.skip("belum dibekukan")
     commit = json.loads(freeze.read_text(encoding="utf-8"))["commit"]
-    # tools/stitch.py ikut: parser fragmen Agent A ada di sana.
+    # tools/stitch.py is included: Agent A's fragment parser lives there.
     r = subprocess.run(["git", "diff", "--quiet", "--ignore-cr-at-eol", commit, "--", "src/agent_a_v3.py", "tools/stitch.py"], cwd=ROOT)
     assert r.returncode == 0, "Agent A v3 berubah setelah dibekukan; angka heldout tidak berlaku lagi"
 

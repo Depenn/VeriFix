@@ -1,13 +1,13 @@
-"""Laporan F1 dari berkas hasil (Documentation/F1/Rencana.md, bagian Metrik).
+"""F1 report from the result files (Documentation/F1/Rencana.md, Metrics section).
 
-- PASS (lolos) per kondisi x tier + selang Wilson 95%;
-- PASS di jawaban pertama, PASS yang menyentuh baris bug;
-- jawaban ditolak format/guard, LIMIT, token, detik;
-- McNemar eksak (binomial pada pasangan sumbang) K4 vs K1 per tier;
-- hakim akhir F2 untuk tiap kandidat yang lolos: benar = lolos + stimulus baru + bukan BEDA.
+- PASS per condition x tier + 95% Wilson interval;
+- PASS on the first answer, PASS that touches the bug line;
+- answers rejected by format/guard, LIMIT, tokens, seconds;
+- exact McNemar (binomial on discordant pairs) K4 vs K1 per tier;
+- final F2 judge for each passing candidate: correct = passes + fresh stimulus + not BEDA.
 
   python scripts/f1_report.py --out results/v3/f1 [--no-judge]
-Hasil: <out>/report.json dan <out>/report.md
+Output: <out>/report.json and <out>/report.md
 """
 
 from __future__ import annotations
@@ -30,10 +30,10 @@ sys.path.insert(0, str(ROOT))
 from src.final_judge import judge, single_module_ports  # noqa: E402
 from tools.stitch import RESET_NAMES  # noqa: E402
 
-# Jadwal reset dibaca dari tb.sv umpan balik (gen_diff_tb), supaya stimulus baru hakim akhir
-# memakai jadwal reset yang sama. Tier X: nama netral `n###`; Tier R (F5): nama asli
-# (`reset`, `rst_n`, ...). Sebelum 26 Nov malam hanya `n\d+`, sehingga di Tier R reset
-# diperlakukan sebagai data acak (ditemukan sebelum run F6).
+# Reset schedule is read from the feedback tb.sv (gen_diff_tb), so the fresh stimulus of the
+# final judge uses the same reset schedule. Tier X: neutral names `n###`; Tier R (F5): real names
+# (`reset`, `rst_n`, ...). Before the evening of 26 Nov only `n\d+` was matched, so in Tier R reset
+# was treated as random data (found before the F6 run).
 RESET_LINE = re.compile(r"^\s*([A-Za-z_]\w*) <= \(\(\$random\(sd\) & 15\) == 0\) \? 1'b([01])", re.M)
 
 
@@ -57,7 +57,7 @@ def mcnemar_exact(b: int, c: int) -> float:
 
 
 def x_ports(pdir: Path):
-    """Port Tier X + reset dari tb.sv (nama reset asli sudah dinetralkan)."""
+    """Tier X ports + reset from tb.sv (original reset names have been neutralized)."""
     ns = single_module_ports((pdir / "ref.sv").read_text(encoding="utf-8"))
     resets = {m.group(1): int(m.group(2)) for m in RESET_LINE.finditer((pdir / "tb.sv").read_text(encoding="utf-8"))}
     return SimpleNamespace(top_inputs=ns.top_inputs, top_outputs=ns.top_outputs, has_clk=ns.has_clk, resets=resets)
@@ -143,14 +143,14 @@ def main() -> None:
     report = {"table": table, "k4_vs_k1": tests, "judged": {f"{k[0]}_{k[1]}_{k[2]}": v for k, v in judged.items() if v}}
     (out / "report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
-    md = ["| Tier | Kondisi | N | Lolos | Selang 95% | Benar | PASS jawaban ke-1 | PASS menyentuh bug | LIMIT | Jawaban ditolak / total | Token masuk/jawaban (median) | Detik (median) |",
+    md = ["| Tier | Condition | N | Pass | 95% CI | Correct | PASS reply 1 | PASS touches bug | LIMIT | Rejected replies / total | Input tokens/reply (median) | Seconds (median) |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for t in table:
         md.append(f"| {t['tier']} | {t['condition']} | {t['n']} | {t['lolos']} | {t['lolos_ci'][0]:.2f}–{t['lolos_ci'][1]:.2f} | "
                   f"{t['benar'] if t['benar'] is not None else '-'} | {t['pass_first_call']} | {t['pass_touched_bug']} | {t['limit']} | "
                   f"{t['rejected_replies']}/{t['replies']} | {t['median_prompt_tokens_per_reply']:.0f} | {t['median_seconds']:.1f} |")
     md.append("")
-    md.append("| Uji | K4 | K1 | Selisih (poin) | Hanya K4 | Hanya K1 | McNemar p |")
+    md.append("| Test | K4 | K1 | Difference (points) | K4 only | K1 only | McNemar p |")
     md.append("|---|---|---|---|---|---|---|")
     for k, v in tests.items():
         md.append(f"| {k} | {v['K4']} | {v['K1']} | {v['diff_points']} | {v['K4_only']} | {v['K1_only']} | {v['mcnemar_p']} |")

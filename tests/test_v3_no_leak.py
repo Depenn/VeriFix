@@ -1,6 +1,6 @@
-"""Kunci jawaban tidak boleh mencapai prompt v3 (Blueprint v3 §8 aturan 3).
+"""The answer key must not reach the v3 prompt (Blueprint v3 §8 rule 3).
 
-Pengecualian tunggal: rentang potongan yang memuat bug di kondisi K4.
+The only exception: the fragment range containing the bug in condition K4.
 """
 
 import json
@@ -26,7 +26,7 @@ def prompts(tier, pair):
 
 
 def answer_lines(tier, pair, c):
-    """Teks baris bug versi BENAR yang tidak muncul di kode rusak."""
+    """The text of the CORRECT bug line that does not appear in the broken code."""
     if tier == "S":
         fixed = json.loads((ROOT / "data" / "injected" / f"{pair}.json").read_text(encoding="utf-8"))["fixed"].split("\n")
     else:
@@ -54,7 +54,7 @@ def test_only_k4_gets_a_location(tier, pair):
     lo, hi = c["fragment"]
     assert f"inside lines {lo}-{hi}" in ps["K4"]
     assert "inside lines" not in ps["K1"]
-    # K1 dan K4 hanya beda di kalimat lokasi
+    # K1 and K4 differ only in the location sentence
     assert ps["K1"].split("\n", 1)[1] == ps["K4"].split("\n", 1)[1] or len(ps["K1"]) - len(ps["K4"]) < 80
 
 

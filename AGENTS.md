@@ -9,7 +9,7 @@
    before citation.
 3. Do not quote numbers from old reports without checking them against
    `VERIFIX-FACTS.md` §5. If new numbers are needed, run the command in the
-   “Cara cek” column, then update `VERIFIX-FACTS.md`.
+   “How to check” column, then update `VERIFIX-FACTS.md`.
 4. If your work changes facts (numbers, phase status, scope decisions), **update
    `VERIFIX-FACTS.md` at the end of the work** and write the date.
 5. Active v3 phases are in `Documentation/F1/` … `Documentation/F7/`:
@@ -66,7 +66,10 @@ added to this table.
 - Yosys 0.66 is used only by the final judge (formal equivalence).
 - v3 results must be written only under `results/v3/` and require
   `FIXER_BACKEND=http`. Other `results/` folders are historical.
+- `data/injected/*.json` and `Dataset/patched/*.sv` are checked out with CRLF to
+  match the hashes recorded on Windows; Git stores LF (see `.gitattributes`).
 - Tests: `python -m pytest tests -q`
+- Documentation check: `python scripts/check_docs.py`
 - Run v3 (K0–K4): `python scripts/run_f1.py --pairs-file <eval/...txt> --out results/v3/<name>`.
   Environment variables are in the `scripts/run_f1.py` docstring. The DGX tunnel
   is opened by the user.

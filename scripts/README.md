@@ -11,6 +11,7 @@ Runners, report generators, and sample selectors.
 | `f4_report.py` | F4 report per stratum |
 | `f6_report.py` | F6 cells, McNemar, cluster bootstrap, dilution curve |
 | `f6_robust_judge.py` | Re-judge every PASS without a Yosys wall-clock limit |
+| `check_docs.py` | Check required READMEs, relative links, forbidden README locations, and data counts |
 
 ## Report and figures
 

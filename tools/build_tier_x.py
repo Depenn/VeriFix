@@ -1,24 +1,24 @@
-"""Bangun pasangan Tier X dan jalankan 4 pemeriksaan wajib (Blueprint v3 §5.2).
+"""Build Tier X pairs and run the 4 mandatory checks (Blueprint v3 §5.2).
 
-Untuk tiap pasangan target:
-  1. pilih filler (modul referensi soal lain) sampai jumlah baris kode mendekati target;
-  2. rakit `TopModule` (rusak) dan `RefModule` (benar) dengan `tools/stitch.py`;
-  3. buat testbench diferensial (`tools/gen_diff_tb.py`) dan spec gabungan;
-  4. pemeriksaan:
-     (i)   benar vs benar 0 mismatch pada 3 seed;
-     (ii)  rusak vs benar gagal;
-     (iii) baris bug diganti versi benar -> 0 mismatch;
-     (iv)  output yang mismatch hanya output target atau yang bergantung padanya.
-  Pasangan yang gagal salah satu pemeriksaan dibuang dan dicatat (tidak ditambal).
+For each target pair:
+  1. pick fillers (reference modules of other problems) until the code line count approaches the target;
+  2. stitch `TopModule` (buggy) and `RefModule` (correct) with `tools/stitch.py`;
+  3. generate a differential testbench (`tools/gen_diff_tb.py`) and a combined spec;
+  4. checks:
+     (i)   correct vs correct 0 mismatches over 3 seeds;
+     (ii)  buggy vs correct fails;
+     (iii) bug line replaced with the correct version -> 0 mismatches;
+     (iv)  mismatching outputs are only the target output or outputs that depend on it.
+  A pair that fails any check is dropped and recorded (not patched).
 
-Keluaran per pasangan di `data/stitched/X<len>/<pair>/`:
-  buggy.sv, spec.txt     -> boleh masuk prompt
-  ref.sv, meta.json      -> KUNCI JAWABAN, tidak boleh masuk prompt (kecuali
-                            `fragment` untuk kondisi K4 `orakel`)
-  tb.sv                  -> testbench (umpan balik Agent C)
-Ringkasan: `data/stitched/X<len>/manifest.json` (termasuk SHA-256 tiap berkas).
+Output per pair under `data/stitched/X<len>/<pair>/`:
+  buggy.sv, spec.txt     -> may be put in the prompt
+  ref.sv, meta.json      -> ANSWER KEY, must not be put in the prompt (except
+                            `fragment` for the K4 `oracle` condition)
+  tb.sv                  -> testbench (Agent C feedback)
+Summary: `data/stitched/X<len>/manifest.json` (including the SHA-256 of each file).
 
-Contoh:
+Example:
   python tools/build_tier_x.py --lines 400 --pairs-file eval/f1_pairs.txt --seed 42
 """
 
@@ -42,13 +42,13 @@ from tools.stitch import _INTRO, StitchError, build_spec, parse_module, stitch  
 
 DEV_MAX = 127  # Prob001-127 = split dev (FACTS §5)
 CHECK_SEEDS = (1001, 1002, 1003)
-TB_SEED = 42  # seed testbench umpan balik; hakim akhir (F2) memakai seed lain
+TB_SEED = 42  # feedback testbench seed; the final judge (F2) uses a different seed
 INJECTED = ROOT / "data" / "injected"  # Tier O: --injected data/injected_o
 
 
 def module_lines(m) -> int:
-    """Perkiraan baris kode tidak kosong yang disumbang satu sub-modul ke TopModule:
-    isi badan + satu baris header per port (clk dipakai bersama)."""
+    """Estimated number of non-blank code lines that one sub-module contributes to TopModule:
+    body contents + one header line per port (clk is shared)."""
     body = sum(1 for c in m.chunks for l in m.chunk_text(c) if l.strip())
     return body + sum(1 for p in m.ports if p.name != "clk")
 
@@ -58,7 +58,7 @@ def problem_no(problem: str) -> int:
 
 
 def eligible_fillers(exclude: set) -> list:
-    """Referensi dev yang bisa dirakit dan spec-nya berformat standar."""
+    """Dev references that can be stitched and whose spec is in the standard format."""
     out = []
     for p in sorted((ROOT / "Dataset" / "patched").glob("Prob*_ref.sv")):
         prob = p.name[:-len("_ref.sv")]
@@ -69,7 +69,7 @@ def eligible_fillers(exclude: set) -> list:
         except FileNotFoundError:
             continue
         if not _INTRO.search(spec):
-            continue  # soal "debug" yang spec-nya berisi kode
+            continue  # "debug" problems whose spec contains code
         text = p.read_text(encoding="utf-8")
         try:
             m = parse_module(text)
@@ -107,7 +107,7 @@ def build_one(pair: str, target_lines: int, seed: int, out_root: Path, work: Pat
     rng = random.Random(f"{seed}:{pair}")
     pool = eligible_fillers({prob})
     rng.shuffle(pool)
-    total = module_lines(parse_module(d["buggy"])) + 5  # + baris module/);/endmodule
+    total = module_lines(parse_module(d["buggy"])) + 5  # + lines for module/);/endmodule
     fillers = []
     for fp, ft, n in pool:
         if total >= target_lines:
@@ -193,7 +193,7 @@ def main() -> None:
     for p in pairs:
         try:
             rec = build_one(p, args.lines, args.seed, out_root, work, v)
-        except Exception as e:  # satu pasangan tidak boleh menghentikan batch
+        except Exception as e:  # one pair must not abort the batch
             rec = {"pair": p, "ok": False, "reason": f"error: {type(e).__name__}: {e}"[:200]}
         recs.append(rec)
         print(f"{p}: {'OK' if rec['ok'] else 'DROP ' + rec.get('reason', '')} lines={rec.get('code_lines')} chains={rec.get('chains')} fail_out={rec.get('failing_outputs')}", flush=True)

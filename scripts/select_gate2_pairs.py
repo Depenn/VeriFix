@@ -1,10 +1,10 @@
-"""Pilih sampel GATE 2 secara deterministik (aturan: Documentation/Week 7/Rencana.md §3).
+"""Select the GATE 2 sample deterministically (rule: the removed v1 GATE 2 plan (see Documentation/ARCHIVE.md) §3).
 
-Menulis dua berkas:
-  eval/gate2_pairs.txt         30 pasangan dev, 30 soal berbeda, berstrata per operator
-  eval/gate2_stress_pairs.txt  semua pasangan dev yang baris bug-nya di luar jangkauan guard
+Writes two files:
+  eval/gate2_pairs.txt         30 dev pairs, 30 different problems, stratified per operator
+  eval/gate2_stress_pairs.txt  all dev pairs whose bug line is out of the guard's reach
 
-`bug_line` hanya dipakai di sini dan saat analisis, tidak dikirim ke pipeline.
+`bug_line` is used only here and during analysis, never sent to the pipeline.
 
   python scripts/select_gate2_pairs.py
 """
@@ -24,10 +24,10 @@ sys.path.insert(0, str(ROOT))
 from src.agent_a_localizer import Localizer  # noqa: E402
 
 DATA = ROOT / "data" / "injected"
-DEV_MAX = 127  # sama dengan eval/localizer_eval.py
+DEV_MAX = 127  # same as eval/localizer_eval.py
 N_MAIN = 30
 SEED = 42
-SMALL_OPERATOR_MAX = 20  # operator dengan pasangan <= ini dapat tepat 1 kursi
+SMALL_OPERATOR_MAX = 20  # operators with <= this many pairs get exactly 1 seat
 
 
 def load_dev() -> list:
@@ -41,7 +41,7 @@ def load_dev() -> list:
 
 
 def allocate(counts: dict, n: int) -> dict:
-    """Operator kecil dapat 1 kursi, sisanya dibagi proporsional (sisa pembagian terbesar)."""
+    """Small operators get 1 seat, the rest is split proportionally (largest remainder)."""
     seats = {op: 1 for op, c in counts.items() if c <= SMALL_OPERATOR_MAX}
     big = {op: c for op, c in counts.items() if c > SMALL_OPERATOR_MAX}
     left = n - len(seats)
@@ -62,7 +62,7 @@ def select_main(rows: list, n: int = N_MAIN, seed: int = SEED) -> list:
     seats = allocate({op: len(v) for op, v in by_op.items()}, n)
     rng = random.Random(seed)
     used, chosen = set(), []
-    # Operator tersedikit dulu supaya soalnya tidak keburu terpakai operator besar.
+    # Smallest operators first, so big operators do not take all their problems early.
     for op in sorted(seats, key=lambda o: (len(by_op[o]), o)):
         pool = sorted(by_op[op], key=lambda r: r["name"])
         rng.shuffle(pool)
@@ -101,12 +101,12 @@ def main() -> None:
     write_manifest(
         ROOT / "eval" / "gate2_pairs.txt",
         [f"Sampel utama GATE 2. Dibuat scripts/select_gate2_pairs.py, seed {SEED}.",
-         "Split dev. Tingkat PASS di sini optimistis, jangan dikutip sebagai akurasi."],
+         "Dev split. The PASS rate here is optimistic; do not quote it as accuracy."],
         main_set,
     )
     write_manifest(
         ROOT / "eval" / "gate2_stress_pairs.txt",
-        ["Sampel stres GATE 2: baris bug di luar jangkauan guard pada ronde 1.",
+        ["GATE 2 stress sample: bug line outside guard reach in round 1.",
          "Menguji rollback + riwayat + eskalasi. Jangan digabung dengan sampel utama."],
         stress,
     )

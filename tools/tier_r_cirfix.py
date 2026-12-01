@@ -1,23 +1,23 @@
-"""Uji kelayakan Tier R dari CirFix (F5, `Documentation/F5/Rencana.md` §6). Batas 4 jam.
+"""Feasibility test of Tier R from CirFix (F5, `Documentation/F5/Rencana.md` §6). 4-hour limit.
 
-CirFix (Ahmad et al., ASPLOS 2022; github.com/hammad-a/verilog_repair, lisensi MIT):
-bug ditanam oleh tiga ahli hardware (berkas `*_wadden_*`, `*_kgoliya_*`, `*_ssscrazy_*`).
-Hanya proyek SATU modul yang dipakai (pipeline VeriFix = satu `TopModule`).
+CirFix (Ahmad et al., ASPLOS 2022; github.com/hammad-a/verilog_repair, MIT licence):
+bugs were planted by three hardware experts (files `*_wadden_*`, `*_kgoliya_*`, `*_ssscrazy_*`).
+Only SINGLE-module projects are used (the VeriFix pipeline works on one `TopModule`).
 
-Per skenario (benar = `<proyek>.v`, rusak = berkas ahli):
-  (i)   ref vs ref lolos testbench diferensial (`tools/gen_diff_tb.py`) di 3 seed;
-  (ii)  kode rusak GAGAL di testbench diferensial seed 42 (yang dipakai sebagai umpan balik);
-  (iii) Agent A v3 bisa mengurai modul (graf kerucut terbentuk);
-  (iv)  informasi saja: testbench ASLI CirFix di Icarus memberi keluaran berbeda untuk
-        kode benar vs rusak (berkas output.txt atau stdout).
-Lolos (i)-(iii) -> disimpan di `data/tier_r/<skenario>/` (buggy.sv, ref.sv, tb.sv,
-spec.txt, meta.json) + manifest dengan SHA-256.
+Per scenario (correct = `<project>.v`, buggy = expert file):
+  (i)   ref vs ref passes the differential testbench (`tools/gen_diff_tb.py`) over 3 seeds;
+  (ii)  buggy code FAILS the differential testbench with seed 42 (the one used as feedback);
+  (iii) Agent A v3 can parse the module (the cone graph is formed);
+  (iv)  information only: CirFix's ORIGINAL testbench under Icarus gives different output for
+        correct vs buggy code (output.txt files or stdout).
+Passing (i)-(iii) -> stored in `data/tier_r/<scenario>/` (buggy.sv, ref.sv, tb.sv,
+spec.txt, meta.json) + a manifest with SHA-256.
 
-Spec: CirFix tidak punya spec bahasa alami. Supaya tidak ada informasi dari penulis
-VeriFix (yang sudah melihat perbaikannya), spec = kalimat netral tetap + daftar port
-dari kode rusak; komentar asli di kode rusak tetap ada di listing kode.
+Spec: CirFix has no natural-language spec. To avoid leaking information from the VeriFix
+authors (who have already seen the fix), the spec = a fixed neutral sentence + the port
+list from the buggy code; the original comments in the buggy code stay in the code listing.
 
-  python tools/tier_r_cirfix.py --src <folder berisi <proyek>/*.v hasil ekstraksi>
+  python tools/tier_r_cirfix.py --src <folder containing <project>/*.v from the extraction>
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from tools.gen_diff_tb import gen_tb  # noqa: E402
 from tools.stitch import RESET_NAMES  # noqa: E402
 
 ICARUS = Path(r"C:\msys64\ucrt64\bin")
-PROJECTS = {  # proyek satu-modul: berkas benar, testbench asli
+PROJECTS = {  # single-module projects: correct file, original testbench
     "decoder_3_to_8": ("decoder_3_to_8.v", "decoder_3_to_8_tb.v"),
     "first_counter_overflow": ("first_counter_overflow.v", "first_counter_tb_t3.v"),
     "flip_flop": ("tff.v", "tff_tb.v"),
@@ -67,12 +67,12 @@ class Unsupported(ValueError):
 
 
 def strip_planter_notes(good: str, buggy: str) -> str:
-    """Buang komentar yang HANYA ada di kode rusak (catatan penanam bug, mis.
-    "This change is category 1..." atau "Hammad: This does not compile").
+    """Remove comments that exist ONLY in the buggy code (the bug planter's notes, e.g.
+    "This change is category 1..." or "Hammad: This does not compile").
 
-    Mekanis: baris komentar-saja yang tidak ada di kode benar dihapus; pada baris kode
-    yang tidak ada di kode benar, komentar `//` di ujungnya dihapus. Komentar yang juga
-    ada di kode benar tetap (bukan petunjuk).
+    Mechanical: comment-only lines that are not in the correct code are dropped; on code
+    lines that are not in the correct code, a trailing `//` comment is dropped. Comments
+    that also appear in the correct code are kept (they are not a hint).
     """
     good_lines = {l.strip() for l in good.split("\n")}
     out = []
@@ -90,18 +90,19 @@ def strip_planter_notes(good: str, buggy: str) -> str:
 
 
 def to_ansi(text: str) -> str:
-    """Header non-ANSI (`module m(a, b); input a; output reg b;`) -> ANSI, mekanis.
+    """Non-ANSI header (`module m(a, b); input a; output reg b;`) -> ANSI, mechanically.
 
-    Diterapkan sama persis ke kode benar dan rusak. Deklarasi I/O di badan dihapus,
-    `reg`/`wire` untuk port dilebur ke header. `clock` -> `clk` (testbench diferensial
-    mengenali clock dari namanya). Lebar berparameter dan `inout` tidak didukung.
+    Applied identically to the correct and the buggy code. I/O declarations in the body
+    are removed; `reg`/`wire` for ports are merged into the header. `clock` -> `clk` (the
+    differential testbench recognises the clock by its name). Parameterised widths and
+    `inout` are not supported.
     """
     m = re.search(r"\bmodule\s+(\w+)\s*\((.*?)\)\s*;", text, re.S)
     if not m:
         raise Unsupported("no module header")
     header_ports = re.sub(r"//[^\n]*|/\*.*?\*/", "", m.group(2), flags=re.S)
     if re.search(r"\b(input|output|inout)\b", header_ports):
-        out = text  # sudah ANSI
+        out = text  # already ANSI
     else:
         order = [p.strip() for p in header_ports.split(",") if p.strip()]
         info = {}
@@ -147,7 +148,7 @@ def to_ansi(text: str) -> str:
 
 def ports_obj(ref_text: str):
     ns = single_module_ports(ref_text)
-    # `rstn` (aktif rendah, tff dan lshift_reg) tidak ada di RESET_NAMES tier X; ditambah di sini saja
+    # `rstn` (active low, tff and lshift_reg) is not in the Tier X RESET_NAMES; added here only
     names = {**RESET_NAMES, "rstn": 0}
     resets = {p.name: names[p.name] for p in ns.top_inputs if p.name in names}
     from types import SimpleNamespace
@@ -245,7 +246,8 @@ def main() -> None:
                         (pdir / n).write_text(t, encoding="utf-8", newline="\n")
                     import difflib
                     ga, ba = rename(good, "TopModule").split("\n"), buggy.split("\n")
-                    # baris di kode RUSAK yang berbeda dari kode benar (atau tempat baris dihapus)
+                    # lines in the BUGGY code that differ from the correct one
+                    # (or where a line was deleted)
                     bug_lines = sorted({j + 1 for t, _i1, _i2, j1, j2 in difflib.SequenceMatcher(a=ga, b=ba, autojunk=False).get_opcodes()
                                         if t != "equal" for j in (range(j1, j2) if j2 > j1 else [max(0, j1 - 1)])})
                     meta = {"scenario": scen, "source": "CirFix (MIT), github.com/hammad-a/verilog_repair branch iverilog",

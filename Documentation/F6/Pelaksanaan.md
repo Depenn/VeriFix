@@ -111,10 +111,12 @@ Hakim akhir dijalankan ulang (27 Nov) pada PASS di sel-sel itu. Yang muncul lagi
 
 Dua sisanya (S K3, X150 K4) **tidak muncul lagi**: pada penilaian ulang semua PASS di dua sel itu dinilai benar.
 
+> **Koreksi 6 Des:** lolos-palsu X400 K4 di laporan resmi adalah `Prob155_lemmings4__cmp_flip__L55` (dari `only_b` di `f6_report.json`), bukan `Prob150…L22`. Kegagalan stimulus baru `Prob150…L22` pada penilaian ulang 27 Nov juga tidak muncul lagi. Hanya 2 dari 5 lolos-palsu resmi yang bisa direproduksi. Rincian ada di bagian "Hasil uji ketahanan".
+
 ### Temuan: hakim akhir tidak sepenuhnya deterministik (batas waktu dinding Yosys)
 
 - `src/final_judge.py` (beku) memberi **TAK-TAHU** kalau Yosys melewati `FORMAL_TIMEOUT = 300` detik **waktu dinding**. Sesuai definisi yang direncanakan, TAK-TAHU dihitung "bukan BEDA", jadi kandidat dinilai benar.
-- Kandidat yang butuh sekitar 300 detik bisa berganti putusan antara BEDA dan TAK-TAHU, tergantung beban laptop. Contoh: kandidat K3 `Prob153_gshare__nonblocking_to_blocking__L41` (S) pada penilaian ulang dengan 2 worker berhenti di 327 detik karena batas waktu, lalu dinilai benar. Laporan F6 (4 worker, sambil Tier O/R berjalan) mencatat satu lolos-palsu di S K3, kemungkinan besar kandidat ini.
+- Kandidat yang butuh sekitar 300 detik bisa berganti putusan antara BEDA dan TAK-TAHU, tergantung beban laptop. Contoh: kandidat K3 `Prob153_gshare__nonblocking_to_blocking__L41` (S) pada penilaian ulang dengan 2 worker berhenti di 327 detik karena batas waktu, lalu dinilai benar. Laporan F6 (4 worker, sambil Tier O/R berjalan) mencatat satu lolos-palsu di S K3, kemungkinan besar kandidat ini. *(Koreksi 6 Des: dugaan ini salah. Lolos-palsu S K3 adalah `Prob135_m2014_q6b__case_value__L16`, yang SETARA terbukti. Lihat "Hasil uji ketahanan".)*
 - **Skala masalah** (penilaian ulang S K3 + X150 K4, 74 PASS): S 26 SETARA / 11 TAK-TAHU; X150 3 SETARA / **34 TAK-TAHU**, 21 di antaranya karena batas 300 detik (dihitung ulang dari `formal_detail`, 27 Nov). Di X150, "benar" hampir seluruhnya bertumpu pada stimulus baru (sama dengan catatan FACTS §9 no. 11 untuk X400).
 - **Dampak ke angka:** sel yang terkena bisa bergeser ±1 benar. Di dua sel yang dinilai ulang, S K3 36→37 dan X150 K4 36→37. Arah semua perbandingan utama tidak berubah. Angka di atas tetap angka laporan F6 apa adanya. Keputusan penanganannya ada di bagian berikut.
 
@@ -131,3 +133,41 @@ Dua sisanya (S K3, X150 K4) **tidak muncul lagi**: pada penilaian ulang semua PA
 - **Angka resmi F6 tetap angka laporan di atas.** `src/final_judge.py` tidak diubah.
 - **Uji ketahanan (belum dijalankan):** semua PASS F6 dinilai ulang dengan formal tanpa batas waktu dinding. Batas langkah `MAX_STEPS = 24` tetap. Penilaian dijalankan di DGX setelah offload siap, dengan skrip terpisah di luar daftar beku.
 - Selisih per sel dan per uji utama dilaporkan **terpisah** sebagai analisis ketahanan, tidak menggantikan angka resmi.
+
+## Hasil uji ketahanan (selesai 6 Des 2026)
+
+- **Cara:** `scripts/f6_robust_judge.py` di DGX. Hakim yang sama, batas waktu dinding Yosys dicabut, `MAX_STEPS = 24` tetap. Ada batas memori 16 GB per proses (`ulimit -v`), 3 worker, nice 19. Jalan 27 Nov sampai 6 Des, termasuk dua reboot DGX oleh pihak lain; hasil disimpan di cache per kandidat.
+- **Hasil:** `results/v3/f6_{inti,o,r}/judge_robust.json` dan `f6_robust.md`. Tabel English: `Documentation/F7/tables/t9_judge_robustness.md`, dibuat oleh `scripts/f7_tables.py`.
+- **Lama:** 118 dari 321 PASS Inti butuh lebih dari 300 detik. Yang terlama 28,5 jam.
+
+### Angka
+
+- Tier O dan Tier R **identik** dengan angka resmi.
+- Inti: 7 dari 10 sel identik. Tiga sel naik +1: **S K3 36→37, X150 K4 36→37, X400 K4 32→33**.
+- **Tidak ada BEDA baru.** BEDA yang tersisa hanya 2 lolos-palsu yang memang tercatat resmi: `Prob153_gshare__nonblocking_to_blocking__L41` (S K1) dan `Prob070_ece241_2013_q2__var_swap__L13` (OX400 K3).
+- **Rincian TAK-TAHU Inti** (214 kandidat): 121 berhenti di batas 24 langkah tanpa contoh beda; **93 berakhir karena Yosys berhenti tanpa putusan**. Satu sampel (`OX400 K3 Prob129…L20`) dicek: `Minisat::OutOfMemoryException` di langkah induksi 15, artinya batas memori 16 GB. Di X400, 65 dari 88 TAK-TAHU masuk jenis kedua. Jadi uji ini **mengganti batas waktu dengan batas memori**, bukan "Yosys dibiarkan sampai selesai".
+
+### Kenapa tiga sel naik (bukan karena batas waktu Yosys)
+
+- Mencabut batas waktu Yosys hanya bisa mengubah TAK-TAHU menjadi BEDA, sehingga jumlah benar hanya bisa turun. Ketiga sel justru naik, jadi penyebabnya bukan batas waktu formal.
+- Tiga lolos-palsu resmi itu (dari `only_b` di `f6_report.json`) dinilai ulang di laptop dengan hakim resmi (batas 300 detik), dalam keadaan laptop tidak sibuk. **Ketiganya benar:**
+  - S K3 `Prob135_m2014_q6b__case_value__L16`: SETARA dalam 1,2 detik.
+  - X150 K4 `Prob142_lemmings2__logic_invert__L32`: TAK-TAHU di batas 24 langkah, 93 detik.
+  - X400 K4 `Prob155_lemmings4__cmp_flip__L55`: TAK-TAHU karena batas 300 detik.
+  - Stimulus baru lolos di ketiganya, di laptop maupun di DGX.
+- Penyebab yang paling mungkin: **stimulus baru gagal karena batas waktu simulator** di `src/agent_c_validator.py` (beku): kompilasi 90 detik, simulasi 180 detik. Laporan resmi dijalankan dengan 4 worker sambil Tier O/R berjalan. Putusan per kandidat dari run resmi **tidak disimpan**, jadi penyebab ini tidak bisa dipastikan.
+- Artinya ada **dua** sumber ketidakpastian yang bergantung waktu dinding: Yosys (300 detik) dan Icarus (90/180 detik).
+
+### Uji utama dengan hakim ulang (ketahanan, bukan angka resmi)
+
+| Uji | Resmi | Hakim ulang |
+|---|---|---|
+| K3 vs K1 S | +0,0 (2:2, p 1,0) | +2,5 (2:1, p 1,0) |
+| K3 vs K1 X150 | +5,0 (p 0,625) | +5,0 (p 0,625) |
+| K3 vs K1 X400 | +2,5 (p 1,0) | +2,5 (p 1,0) |
+| K4 vs K1 S | +7,5 (p 0,25) | +7,5 (p 0,25) |
+| K4 vs K1 X150 | +20,0 (9:1, p 0,0215) | +22,5 (9:0, p 0,0039; selang 9,8–36,8) |
+| K4 vs K1 X400 | +12,5 (7:2, p 0,18) | +15,0 (7:1, p 0,0703; selang 5,0–25,7) |
+
+- **Arah keenam uji tidak berubah.** K3 vs K1 tetap tidak terdeteksi di ketiga tier.
+- Dengan hakim ulang, K4 vs K1 di X150 lolos koreksi Bonferroni untuk 6 uji (p 0,0039 < 0,0083). Hasil ini **tidak menggantikan** angka resmi, karena hakim ulang kebetulan lebih menguntungkan dan dipilih setelah hasil terlihat.

@@ -91,7 +91,29 @@ def main():
         h, n = sum(c["top1_contains_bug"] for c in k3), sum(c["n"] for c in k3)
         inloop.append(f"| {name} | {n} ({n // len(k3)} × {len(k3)}) | {h}/{n} ({pct(h, n)}%) |")
     write("t8_localization_in_loop", inloop)
+    write("t9_judge_robustness", robustness())
     (OUT / "stats.json").write_text(json.dumps({"module_lengths": lens}, indent=2), encoding="utf-8")
+
+
+def robustness():
+    """Official F6 judge vs. re-judge without the Yosys wall-clock limit (scripts/f6_robust_judge.py, DGX, 16 GB cap)."""
+    import csv
+    rows = ["| Tier | Condition | Pass TB | Correct, official | Correct, re-judge | Proven equivalent | Different | Unknown: 24-step bound | Unknown: Yosys aborted |",
+            "|---|---|---|---|---|---|---|---|---|"]
+    for pkg in ("f6_inti", "f6_o", "f6_r"):
+        rep = load(f"results/v3/{pkg}/f6_report.json")
+        rj = load(f"results/v3/{pkg}/judge_robust.json")
+        summ = list(csv.DictReader((ROOT / f"results/v3/{pkg}/summary.csv").open(encoding="utf-8")))
+        for c in rep["cells"]:
+            js = [rj[f"{c['tier']}|{c['condition']}|{r['pair']}"] for r in summ
+                  if r["tier"] == c["tier"] and r["condition"] == c["condition"] and r["passed"] == "True"]
+            det = [j.get("formal_detail") or "" for j in js if j["formal"] == "TAK-TAHU"]
+            rows.append(f"| {TIER[c['tier']]} | {c['condition']} | {c['lolos']} | {c['benar']} | {sum(bool(j['benar']) for j in js)} | "
+                        f"{sum(j['formal'] == 'SETARA' for j in js)} | {sum(j['formal'] == 'BEDA' for j in js)} | "
+                        f"{sum(d.startswith('no counterexample') for d in det)} | {sum(not d.startswith('no counterexample') for d in det)} |")
+    rows.append("\nRe-judge: same judge, Yosys wall-clock limit removed, 24-step bound kept, 16 GB memory cap per process. "
+                "\"Yosys aborted\" = no verdict printed (out of memory in the sampled case).")
+    return rows
 
 
 if __name__ == "__main__":

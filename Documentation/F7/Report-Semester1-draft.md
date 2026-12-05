@@ -326,16 +326,29 @@ Source: `tables/t5_tier_o_r_cells.md`, `tables/t6_tier_o_r_comparisons.md`.
 - Tier R tests bug *type* (human-planted), not length.
 - These numbers are **not comparable** to CirFix's 16/32. The subset (16 of 21 single-module scenarios), the oracle (our differential testbench + fresh stimulus + formal vs. their VCS testbenches) and the method all differ.
 
-### 6.7 Judge robustness check (pending)
+### 6.7 Judge robustness check
 
-After F6 we found that the final judge is not fully deterministic. When Yosys exceeds its 300-second wall-clock limit, the verdict becomes UNKNOWN, which counts as "not different". A candidate near that limit can therefore flip between DIFFERENT and UNKNOWN depending on machine load. Re-judging moved two cells by +1 (S K3 and X150 K4: 36 → 37).
+After F6 we found that the final judge is not fully deterministic. When Yosys exceeds its 300-second wall-clock limit, the verdict becomes UNKNOWN, which counts as "not different". We therefore re-judged every passing repair (402) on the DGX with the same judge, with three changes to the conditions:
+- no Yosys wall-clock limit;
+- the same 24-step bound;
+- a 16 GB memory cap per process.
 
-The official F6 numbers above are unchanged (decision of 27 Nov). A re-judge of every passing repair is running on the DGX:
-- no wall-clock limit;
-- same 24-step bound;
-- a fixed per-process memory cap.
+The official F6 numbers above are unchanged (decision of 27 Nov). Source: `tables/t9_judge_robustness.md`.
 
-Its results will be reported separately.
+**Results**
+- **No new DIFFERENT verdicts.** The only DIFFERENT verdicts are the two false passes already in the official results (S K1, OX400 K3).
+- Tier O, Tier R and 7 of 10 core cells are identical to the official numbers.
+- Three core cells each gained one correct repair: S K3 36 → 37, X150 K4 36 → 37, X400 K4 32 → 33.
+- **Removing the Yosys limit cannot raise a count,** so these three changes have another cause.
+  - Re-judged on an idle laptop with the official judge, all three candidates are correct.
+  - The most likely cause is the simulator's own wall-clock limits (90 s compile, 180 s simulation) in the fresh-stimulus step, hit while the official report ran under heavy load.
+  - Per-candidate official verdicts were not saved, so we cannot confirm this.
+- **All six planned comparisons keep their direction.** K3 vs K1 stays undetected in every tier. K4 vs K1 becomes +7.5 / +22.5 / +15.0 points (p = 0.25 / 0.0039 / 0.070).
+  - We report this only as a robustness check.
+  - It does not replace the planned result, because it was chosen after the data were seen.
+- **The memory cap replaced the time limit for the hardest cases.** Of 214 core UNKNOWN verdicts, 121 reached the 24-step bound, and 93 ended with Yosys aborting without a verdict (out of memory in the case we checked). At X400 this was 65 of 88.
+  - The longest candidate ran 28.5 hours.
+  - So for long modules, "correct" still rests on the testbench and fresh stimulus, not on a formal proof.
 
 ## 7. Threats to validity
 
@@ -346,7 +359,7 @@ Its results will be reported separately.
 - **Weak formal verdicts on long modules.**
   - At X150, 34 of 37 passing K4 repairs ended in formal UNKNOWN (21 by the time limit).
   - "Correct" there relies mostly on fresh random stimulus from the same generator as the feedback testbench.
-- **Judge timing** can shift a cell by ±1 (Section 6.7).
+- **Judge timing.** Both the Yosys limit and the simulator limits are wall-clock, so machine load can shift a cell by ±1. The re-judge moved three cells by +1 and changed no conclusion (Section 6.7).
 - **Sample size.** N = 40 pairs from 22 problems detects effects of about ±20 points, not ±5.
 - **The tiers share the same 40 bugs,** so they are not independent samples.
 - **One model and one seed.** Temperature 0 makes runs deterministic, so model variance is not measured.

@@ -1,0 +1,215 @@
+{
+  "key": "Prob070_ece241_2013_q2__op_swap__L14",
+  "condition": "K3v2",
+  "status": "FAIL",
+  "reason": "max_calls",
+  "passed": false,
+  "calls": 5,
+  "iterations": 5,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": null,
+  "pass_stage": null,
+  "pass_first_call": false,
+  "changed_lines": [
+    411
+  ],
+  "touched_bug": false,
+  "baseline_mismatches": 441,
+  "tokens": {
+    "prompt": 86830,
+    "completion": 285
+  },
+  "seconds": 2.1,
+  "fragment": [
+    399,
+    399
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 21.1,
+      "usage": {
+        "prompt_tokens": 17403,
+        "completion_tokens": 61
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 2,
+      "accepted": true,
+      "changed_lines": [
+        411
+      ],
+      "reply_key": "v3_2eb2944a1d2a790f",
+      "stage": 1,
+      "ranges": [
+        [
+          411,
+          411
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 2,
+      "cached": true,
+      "seconds": 21.7,
+      "usage": {
+        "prompt_tokens": 17256,
+        "completion_tokens": 78
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 2,
+      "accepted": false,
+      "changed_lines": [
+        159,
+        411
+      ],
+      "reply_key": "v3_807c353ffcc862fc",
+      "stage": 1,
+      "ranges": [
+        [
+          155,
+          174
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 3,
+      "cached": true,
+      "seconds": 20.6,
+      "usage": {
+        "prompt_tokens": 17338,
+        "completion_tokens": 50
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 2,
+      "accepted": false,
+      "changed_lines": [
+        161,
+        411
+      ],
+      "reply_key": "v3_3813fe729e179b4e",
+      "stage": 2,
+      "ranges": [
+        [
+          155,
+          174
+        ],
+        [
+          284,
+          284
+        ],
+        [
+          341,
+          341
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 4,
+      "cached": true,
+      "seconds": 20.7,
+      "usage": {
+        "prompt_tokens": 17431,
+        "completion_tokens": 48
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 2,
+      "accepted": false,
+      "changed_lines": [
+        163,
+        411
+      ],
+      "reply_key": "v3_f6478e3da8e84a32",
+      "stage": 3,
+      "ranges": [
+        [
+          132,
+          132
+        ],
+        [
+          155,
+          174
+        ],
+        [
+          210,
+          210
+        ],
+        [
+          277,
+          280
+        ],
+        [
+          284,
+          284
+        ],
+        [
+          341,
+          341
+        ],
+        [
+          375,
+          375
+        ],
+        [
+          411,
+          411
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    },
+    {
+      "iter": 5,
+      "cached": true,
+      "seconds": 20.8,
+      "usage": {
+        "prompt_tokens": 17402,
+        "completion_tokens": 48
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "FAIL",
+      "mismatches": 104,
+      "accepted": false,
+      "changed_lines": [
+        165,
+        411
+      ],
+      "reply_key": "v3_538dd362f0470ac5",
+      "stage": 4,
+      "ranges": null,
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

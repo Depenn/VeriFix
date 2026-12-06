@@ -1,0 +1,60 @@
+{
+  "key": "Prob115_shift18__case_value__L18",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    297
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 44,
+  "tokens": {
+    "prompt": 17970,
+    "completion": 154
+  },
+  "seconds": 0.7,
+  "fragment": [
+    290,
+    300
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 186.0,
+      "usage": {
+        "prompt_tokens": 17970,
+        "completion_tokens": 154
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        297
+      ],
+      "reply_key": "v3_401d73e7ca40ba54",
+      "stage": 1,
+      "ranges": [
+        [
+          290,
+          300
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

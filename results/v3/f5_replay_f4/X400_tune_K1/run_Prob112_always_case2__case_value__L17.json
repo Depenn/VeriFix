@@ -1,0 +1,55 @@
+{
+  "key": "Prob112_always_case2__case_value__L17",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    169
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 98,
+  "tokens": {
+    "prompt": 17090,
+    "completion": 86
+  },
+  "seconds": 0.4,
+  "fragment": [
+    159,
+    179
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 21.6,
+      "usage": {
+        "prompt_tokens": 17090,
+        "completion_tokens": 86
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        169
+      ],
+      "reply_key": "v3_1f6e88c6ff833fb1",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

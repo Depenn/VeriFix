@@ -1,0 +1,55 @@
+{
+  "key": "Prob060_m2014_q4k__if_negate__L11",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    222
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 208,
+  "tokens": {
+    "prompt": 17184,
+    "completion": 131
+  },
+  "seconds": 0.4,
+  "fragment": [
+    221,
+    226
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 4.8,
+      "usage": {
+        "prompt_tokens": 17184,
+        "completion_tokens": 131
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        222
+      ],
+      "reply_key": "v3_b16301eafd9f4fb9",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

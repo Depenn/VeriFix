@@ -1,0 +1,55 @@
+{
+  "key": "Prob055_conditional__if_negate__L14",
+  "condition": "K1",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": null,
+  "pass_first_call": true,
+  "changed_lines": [
+    161
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 551,
+  "tokens": {
+    "prompt": 17286,
+    "completion": 202
+  },
+  "seconds": 0.7,
+  "fragment": [
+    157,
+    162
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 24.4,
+      "usage": {
+        "prompt_tokens": 17286,
+        "completion_tokens": 202
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        161
+      ],
+      "reply_key": "v3_ba9af2269b50304d",
+      "stage": null,
+      "ranges": null,
+      "top1_ties": null,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

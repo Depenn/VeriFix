@@ -177,3 +177,47 @@ soal heldout, lalu penulisan laporan.
 Uji Agent A pada bug yang tidak dibuat oleh mesin suntik. Perkaya feedback
 Agent C, misalnya nilai sinyal di titik mismatch pertama. Bandingkan beberapa
 model gratis.
+
+---
+
+## G. Ringkasan semua hasil v3 (ditambah 3 Des 2026, berlaku untuk v3)
+
+Angka disalin dari `VERIFIX-FACTS.md` §5/§7 dan `Documentation/F7/tables/` (per 27 Nov). Kalau beda, FACTS yang benar.
+
+**Legenda kondisi** (model, format EDIT, anggaran 5 jawaban sama; yang beda hanya info lokasi):
+
+| Kode | Nama | Yang diterima Agent B / wilayah yang boleh diedit |
+|---|---|---|
+| K0 | regen | Spec saja, tanpa kode rusak; tulis ulang dari nol (cek "hafalan"). Hanya Tier S |
+| K1 | tanpa lokasi | Seluruh modul + log; boleh edit di mana saja (garis dasar) |
+| K3 | Agent A v3 + tangga | Fragmen hasil Agent A v3, melebar tiap jawaban gagal: fragmen #1, #1, top-3, kerucut, seluruh modul |
+| K4 | orakel | Fragmen yang pasti memuat bug (kunci jawaban); batas atas manfaat lokalisasi |
+
+**Legenda tier:**
+
+| Tier | Isi | Panjang (baris mentah) |
+|---|---|---|
+| S | Pasangan VerilogEval asli, 12 operator mutasi lama | median 38 |
+| X150 / X400 | Bug Tier S ditanam di modul rakitan (logika benar dari soal lain) | median 171 / 443 |
+| OS / OX400 | 6 operator mutasi baru (dibuat setelah Agent A beku), di S dan X400 | S / ±400 |
+| R | 16 bug buatan manusia dari CirFix | pendek |
+
+**Metrik:** *lolos* = PASS testbench umpan balik. *benar* = lolos + stimulus acak baru (seed 7001–7003) PASS + Yosys bukan BEDA. Dev = data penyetelan (bukan akurasi); heldout = angka resmi.
+
+| Fase | Split | Tier | N | Metrik | K0 | K1 | K3 | K4 | Catatan |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 | dev | S | 20 | lolos | 16 | 20 | – | 20 | K0 setelah bug loop diperbaiki |
+| F1 | dev | X400 | 20 | lolos | – | 17 | – | 20 | Gerbang H: selisih 15 poin = ambang → lanjut |
+| F1 perluasan | dev | X400 | 47 | lolos | – | 41 | – | 46 | p = 0,125 |
+| F3 uji K3 | dev | X400 | 47 | lolos | – | 41 | 45 | 46 | K3 45/45 juga benar |
+| F4 tangga | dev | X400_tune, Top-1 meleset | 20 | benar | – | 12 | 15 (K3v2: 13) | – | K3v2 kalah 0:2 → v1 dipakai |
+| F4 tangga | dev | X400_tune, Top-1 kena | 20 | benar | – | 15 | 17 (K3v2: 17) | – | |
+| **F6 Inti** | heldout | S | 40 | benar | 25 (62,5%) | 36 (90,0%) | 36 (90,0%) | 39 (97,5%) | |
+| **F6 Inti** | heldout | X150 | 40 | benar | – | 28 (70,0%) | 30 (75,0%) | 36 (90,0%) | K4 vs K1 p = 0,0215 |
+| **F6 Inti** | heldout | X400 | 40 | benar | – | 27 (67,5%) | 28 (70,0%) | 32 (80,0%) | |
+| F6 Tier O | heldout | OS | 30 | benar | – | 20 | 19 | – | eksploratif |
+| F6 Tier O | heldout | OX400 | 30 | benar | – | 12 | 13 | – | eksploratif |
+| F6 Tier R | – | R | 16 | benar | – | 8 | 8 | – | eksploratif, pasangan identik |
+
+Kesimpulan F6: K3 vs K1 tidak terdeteksi beda (semua p ≥ 0,6). K4 > K1 di ketiga tier (3:0, 9:1, 7:2), signifikan
+hanya X150 dan tidak lolos Bonferroni. Uji ketahanan hakim (Yosys tanpa batas waktu) dilaporkan terpisah, angka di atas tidak berubah.

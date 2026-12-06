@@ -1,0 +1,60 @@
+{
+  "key": "Prob010_mt2015_q4a__logic_invert__L8",
+  "condition": "K3",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    399
+  ],
+  "touched_bug": true,
+  "baseline_mismatches": 803,
+  "tokens": {
+    "prompt": 18384,
+    "completion": 67
+  },
+  "seconds": 0.9,
+  "fragment": [
+    399,
+    399
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 127.2,
+      "usage": {
+        "prompt_tokens": 18384,
+        "completion_tokens": 67
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        399
+      ],
+      "reply_key": "v3_3ed37f21abdb10a8",
+      "stage": 1,
+      "ranges": [
+        [
+          399,
+          399
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

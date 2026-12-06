@@ -1,0 +1,60 @@
+{
+  "key": "Prob033_ece241_2014_q1c__op_swap__L9",
+  "condition": "K3v2",
+  "status": "PASS",
+  "reason": "ok",
+  "passed": true,
+  "calls": 1,
+  "iterations": 1,
+  "infra_errors": 0,
+  "timeouts": 0,
+  "pass_iter": 1,
+  "pass_stage": 1,
+  "pass_first_call": true,
+  "changed_lines": [
+    197
+  ],
+  "touched_bug": false,
+  "baseline_mismatches": 799,
+  "tokens": {
+    "prompt": 18220,
+    "completion": 53
+  },
+  "seconds": 0.8,
+  "fragment": [
+    118,
+    118
+  ],
+  "steps": [
+    {
+      "iter": 1,
+      "cached": true,
+      "seconds": 21.7,
+      "usage": {
+        "prompt_tokens": 18220,
+        "completion_tokens": 53
+      },
+      "error": null,
+      "infra_error": false,
+      "timed_out": false,
+      "edit_error": null,
+      "status": "PASS",
+      "mismatches": 0,
+      "accepted": true,
+      "changed_lines": [
+        197
+      ],
+      "reply_key": "v3_6cef1614996fce28",
+      "stage": 1,
+      "ranges": [
+        [
+          197,
+          197
+        ]
+      ],
+      "top1_ties": 1,
+      "expanded": null,
+      "repeat": false
+    }
+  ]
+}

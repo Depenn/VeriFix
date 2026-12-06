@@ -33,6 +33,7 @@ File baru hanya untuk fase atau eksperimen baru, dan barisnya ditambahkan ke tab
 | Kutipan paper yang boleh dipakai | `Documentation/F7/Kutipan.md` |
 | Laporan semester 1 (English) | `Documentation/F7/Report-Semester1-draft.md`; tabel dan grafik di `Documentation/F7/tables/`, `figures/` dibuat oleh `scripts/f7_tables.py`, `scripts/f7_figures.py` (jangan diedit tangan) |
 | Bahan slide | `Documentation/Presentasi-Poin.md` |
+| Ringkasan presentasi sem-1 (dataset, pipeline, grafik K0–K4, contoh kasus) | `Documentation/README.md`; grafik dari `scripts/readme_k_chart.py` |
 | Bank tanya-jawab sidang | `Documentation/QA-Dospem.md` |
 | DGX (setup, cara pakai, insiden) | `Documentation/DGX/Pelaksanaan.md` |
 | Arti tiap folder hasil | `results/README.md` |

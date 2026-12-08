@@ -1,7 +1,12 @@
-# F6: Main Experiment (English translation)
+# F6 — Main Experiment: Plan
 
-> English translation for reading. The Indonesian original (`Rencana.md`) is the
-> authoritative pre-registration record.
+> The main v3 experiment: Core (S/X150/X400), Tier O, Tier R; 0 LIMIT. Status: completed 27 November 2026. K3 vs K1 is not detected; K4 vs K1 is consistent but significant only at X150 and does not pass Bonferroni.
+
+> This file preserves the pre-registered plan and records the remaining work. The rules were committed before the run; do not rewrite them after the fact.
+
+> "Frozen" in this plan means the experimental freeze at run time; the file freeze was lifted on 2026-12-07.
+
+## F6: Main Experiment
 
 Written 26 November 2026 evening, **before** the first F6 run.
 
@@ -99,3 +104,9 @@ Because K2 was dropped in F5, **only two remain**:
   (cells, final judge) plus F6 scripts for comparisons, bootstrap, and the curve.
 - F6 scripts may be written after the run, because metrics and comparisons were
   fixed here. They must not add metrics or primary comparisons.
+
+## What is next
+
+- F6 is closed and the official numbers stand. Core and Tier R judge robustness are still pending; Tier O robustness is in `results/v3/f6_o/f6_robust.md`.
+- Do not change the recorded configuration and re-use the F6 numbers: a new run is a new experiment.
+- The report and slides are F7; see `F7/Plan.md`.

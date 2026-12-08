@@ -16,7 +16,7 @@ Evaluation scripts, pair manifests, Agent A caches, and frozen samples.
 
 | File | Content |
 |---|---|
-| `agent_a_v3_freeze.json` | Freeze commit, weights, rule |
+| `agent_a_v3_freeze.json` | Historical freeze commit, weights, rule (unfrozen 2026-12-07) |
 | `agent_a_v3_tune.json` | Weight-grid result |
 | `agent_a_v3_tune_eval.json` | Tuning evaluation |
 | `agent_a_v3_heldout_S.json` | Heldout S result |

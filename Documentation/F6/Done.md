@@ -1,6 +1,12 @@
-# F6: Main Experiment (Results)
+# F6 — Main Experiment: Done
 
-Run 26–27 November 2026 according to `Rencana.md` (commit `fae2cf2`, written before
+> The main v3 experiment: Core (S/X150/X400), Tier O, Tier R; 0 LIMIT. Status: completed 27 November 2026. K3 vs K1 is not detected; K4 vs K1 is consistent but significant only at X150 and does not pass Bonferroni.
+
+> `VERIFIX-FACTS.md` is the only number source. This file records the phase; it does not replace FACTS.
+
+## F6: Main Experiment (Results)
+
+Run 26–27 November 2026 according to `Plan.md` (commit `fae2cf2`, written before
 the first run).
 
 - Frozen files unchanged: `git diff 2034914` on the frozen list (FACTS §7 F4) is

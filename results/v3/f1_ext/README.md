@@ -14,4 +14,4 @@ python scripts/run_f1.py --pairs-file eval/f1_ext_pairs.txt --out results/v3/f1_
 ```
 
 Combined with F1 (47 pairs): K1 41 vs K4 46, +10.6 points, McNemar p = 0.125.
-Details: `Documentation/F1/Perluasan-Pelaksanaan.md`.
+Details: `Documentation/F1/Done.md`.

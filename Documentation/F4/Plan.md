@@ -1,7 +1,12 @@
-# F4: Agent B v3 + Escalation Ladder (English translation)
+# F4 — Agent B v3 and the Escalation Ladder: Plan
 
-> English translation for reading. The Indonesian original (`Rencana.md`) is the
-> authoritative pre-registration record.
+> Edit format, guard v2, and the K3 ladder test (v1 vs v2 vs K1). Status: completed 26 November 2026. The v2 ladder is a negative result; v1 is kept.
+
+> This file preserves the pre-registered plan and records the remaining work. The rules were committed before the run; do not rewrite them after the fact.
+
+> "Frozen" in this plan means the experimental freeze at run time; the file freeze was lifted on 2026-12-07.
+
+## F4: Agent B v3 + Escalation Ladder
 
 Written 26 November 2026, **before** the run. The main choices (prompt, v2 rules,
 conditions) were approved by the user in this session.
@@ -110,3 +115,9 @@ stratum label.
 This result only shows a direction, not proof (small N, dev). After the decision,
 **Agent B + orchestrator are frozen**, and the commit hash is recorded in FACTS
 before F5/F6.
+
+## What is next
+
+- F4 is closed. The v2 ladder did not beat v1 (K3v2 vs K3 0:2, p = 0.5), so v1 is the final ladder.
+- The local-context/evidence-package prompt was deliberately not used; the full numbered module + simulator log stays. This is recorded as a deviation from Blueprint v3 §4.3 item 2.
+- No further ladder change is planned. Re-open only as a new experiment with a new pre-registration.

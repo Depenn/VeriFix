@@ -15,4 +15,4 @@ python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1_k0fi
 
 This is the K0 number used in the F1 report, because it follows the written rule
 (“after reply 1: its own best module + simulator feedback”). Details:
-`Documentation/F1/Pelaksanaan.md`.
+`Documentation/F1/Done.md`.

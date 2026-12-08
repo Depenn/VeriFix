@@ -15,4 +15,4 @@ python scripts/f4_report.py --out results/v3/f4_ladder
 ```
 
 Decision: v1 kept; v2 reported as a negative result. Details:
-`Documentation/F4/Pelaksanaan.md`.
+`Documentation/F4/Done.md`.

@@ -1,6 +1,12 @@
-# F5: Benchmark Freeze (Results)
+# F5 — Benchmark Freeze: Done
 
-Done 26 November 2026 according to `Rencana.md` (commit `cd05341`, written before the
+> Tier O operators, X150 heldout, Tier R feasibility, and the F6 sample. Status: completed 26 November 2026. The F6 sample was frozen before the run.
+
+> `VERIFIX-FACTS.md` is the only number source. This file records the phase; it does not replace FACTS.
+
+## F5: Benchmark Freeze (Results)
+
+Done 26 November 2026 according to `Plan.md` (commit `cd05341`, written before the
 sample and numbers).
 
 - **Agent A** (`50072b9`) and **Agent B + orchestrator** (`2034914`) were not changed.

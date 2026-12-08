@@ -15,4 +15,4 @@ python scripts/f6_report.py --out results/v3/f6_r
 ```
 
 Result: K1 8/16 = K3 8/16, identical pairs. Modules are short (16–102 lines), so this
-tier tests bug type, not length. Details: `Documentation/F6/Pelaksanaan.md`.
+tier tests bug type, not length. Details: `Documentation/F6/Done.md`.

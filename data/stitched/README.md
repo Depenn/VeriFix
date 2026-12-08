@@ -42,6 +42,6 @@ python tools/build_tier_x.py --lines 400 --pairs-file eval/f6_o_pairs.txt --out 
 “X” means **stitched**; the number is the target line count. See
 `Documentation/GLOSSARY.md`.
 
-The four checks in `Documentation/F1/Rencana.md` §5.2 must pass before a pair is
+The four checks in `Documentation/F1/Plan.md` §5.2 must pass before a pair is
 kept: correct vs correct 0 mismatch on 3 seeds, buggy vs correct fails, replacing the
 target fragment gives 0 mismatch, and only the target outputs mismatch.

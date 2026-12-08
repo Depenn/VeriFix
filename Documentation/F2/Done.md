@@ -1,4 +1,10 @@
-# F2: Agent C v3 (25 November 2026)
+# F2 — Agent C v3: Done
+
+> Built the evidence package, graded score, fresh stimulus, and the Yosys final judge. Status: completed 25 November 2026. F2 had no full pre-registration file; the plan below is reconstructed from Blueprint v3 §4.1/§7 F2 and FACTS §7.
+
+> `VERIFIX-FACTS.md` is the only number source. This file records the phase; it does not replace FACTS.
+
+## F2: Agent C v3 (25 November 2026)
 
 Done while DGX was unreachable from the laptop (TCP port 22 timeout, ping failed,
 on the same network as the tunnel that worked that morning). No model calls in this

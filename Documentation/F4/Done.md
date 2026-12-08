@@ -1,6 +1,12 @@
-# F4: Ladder Test Results (K3 v1 vs K3v2 vs K1)
+# F4 — Agent B v3 and the Escalation Ladder: Done
 
-Run 26 November 2026 according to `Rencana.md` (rules committed before the run,
+> Edit format, guard v2, and the K3 ladder test (v1 vs v2 vs K1). Status: completed 26 November 2026. The v2 ladder is a negative result; v1 is kept.
+
+> `VERIFIX-FACTS.md` is the only number source. This file records the phase; it does not replace FACTS.
+
+## F4: Ladder Test Results (K3 v1 vs K3v2 vs K1)
+
+Run 26 November 2026 according to `Plan.md` (rules committed before the run,
 commit `f2e438e`). No rule changed during the run.
 
 ## Run

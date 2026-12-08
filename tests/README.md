@@ -6,7 +6,7 @@ the tool is not on `PATH`.
 | File | What it protects |
 |---|---|
 | `conftest.py` | Adds `src/` to the import path |
-| `test_agent_a_v3.py` | Agent A v3 API and the freeze hash of `src/agent_a_v3.py` / `tools/stitch.py` |
+| `test_agent_a_v3.py` | Agent A v3 API and fragment behaviour |
 | `test_cli_sandbox.py` | Denied-tool sandbox and timeout behaviour |
 | `test_edit_format.py` | EDIT parsing and guard v2 |
 | `test_final_judge.py` | Formal judge, fresh stimulus, evidence, graded score |
@@ -25,5 +25,7 @@ the tool is not on `PATH`.
 | `test_v3_no_leak.py` | Reference code, operator, and `bug_line` never enter the prompt |
 | `test_validator_verdict.py` | PASS only on `Mismatches: 0 in N samples` |
 
-The recorded test count is 2,917 on the laptop and 2,918 on DGX. This one-test
-difference is unresolved and is noted in FACTS §5.
+The historical test count was 2,917 on the laptop and 2,918 on DGX. After the
+2026-12-07 restructure the freeze test was removed; the current checkout has 2,869
+passing, 10 skipped, and 0 failures. The archive check is skipped when the archived
+result folders are absent (see `VERIFIX-FACTS.md` §5).

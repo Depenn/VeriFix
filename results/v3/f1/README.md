@@ -17,4 +17,4 @@ python scripts/run_f1.py --pairs-file eval/f1_pairs.txt --out results/v3/f1 \
 correct K0 result is in `results/v3/f1_k0fix/`. Do not rerun K0 here; it would
 overwrite `summary.csv`.
 
-Details: `Documentation/F1/Pelaksanaan.md`. Numbers: `VERIFIX-FACTS.md` §5/§7.
+Details: `Documentation/F1/Done.md`. Numbers: `VERIFIX-FACTS.md` §5/§7.

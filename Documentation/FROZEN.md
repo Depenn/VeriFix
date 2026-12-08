@@ -1,21 +1,29 @@
-# Frozen Files and Translation Exceptions
+# Frozen Files — Historical Record
 
-> Status: active. Read this before editing code or translating documents.
+> **Status: historical.** All files were unfrozen on **2026-12-07**. There are no
+> editing restrictions. This file records what used to be frozen and why, so the
+> old F3/F6 numbers can still be interpreted.
+>
+> The code was translated to English on 2026-12-07. The F3/F6 numbers in
+> `VERIFIX-FACTS.md` were measured on the pre-translation code; they are historical
+> results, not a description of the current source tree.
 
-## 1. Why files are frozen
+## 1. Why files were frozen
 
-The F3 and F6 numbers depend on exact code and exact benchmark artefacts. Changing
-a frozen file invalidates those numbers. `tests/test_agent_a_v3.py` fails if
-`src/agent_a_v3.py` or `tools/stitch.py` differs from the recorded freeze.
+The F3 and F6 numbers depended on exact code and exact benchmark artefacts.
+Changing a frozen file invalidated those numbers. `tests/test_agent_a_v3.py` used
+to fail if `src/agent_a_v3.py` or `tools/stitch.py` differed from the recorded
+freeze.
 
-## 2. Frozen code
+## 2. Formerly frozen code
 
-Do not edit these files, including comments and docstrings:
+These files were frozen by commit until 2026-12-07. The commit column is
+historical; the current files are active and may be edited.
 
 | File | Frozen at |
 |---|---|
 | `src/agent_a_v3.py` | `50072b9` |
-| `eval/agent_a_v3_freeze.json` | `50072b9` |
+| `eval/agent_a_v3_freeze.json` | `50072b9`; SHA-256 re-freeze 2026-12-07, lifted the same day |
 | `src/agent_b_v3.py` | `2034914` |
 | `src/agent_b_fixer.py` | `2034914` |
 | `src/repair_v3.py` | `2034914` |
@@ -27,44 +35,37 @@ Do not edit these files, including comments and docstrings:
 | `tools/stitch.py` | `50072b9` |
 | `eval/f6_benchmark_sha256.json` | `cea96fc` / `10ab8c0` |
 
-Changing any of them invalidates F3/F6. If a change is unavoidable, record it,
-re-run the affected experiments, and update `VERIFIX-FACTS.md`.
+## 3. Formerly frozen pre-registration documents
 
-## 3. Pre-registration documents
+The content of these documents was committed **before** the run and was cited by
+commit hash. They are now consolidated into each phase's `Plan.md`; the old file
+names are kept in git history.
 
-The content of these documents was committed **before** the run and is cited by
-commit hash. Do not edit the Indonesian originals:
+- `Documentation/F1/Rencana.md` and `Perluasan-Rencana.md` → `Documentation/F1/Plan.md`
+- `Documentation/F3/K3-Rencana.md` → `Documentation/F3/Plan.md`
+- `Documentation/F4/Rencana.md` → `Documentation/F4/Plan.md`
+- `Documentation/F5/Rencana.md` → `Documentation/F5/Plan.md`
+- `Documentation/F6/Rencana.md` → `Documentation/F6/Plan.md`
 
-- `Documentation/F1/Rencana.md`
-- `Documentation/F1/Perluasan-Rencana.md`
-- `Documentation/F4/Rencana.md`
-- `Documentation/F5/Rencana.md`
-- `Documentation/F6/Rencana.md`
-- `Documentation/F3/K3-Rencana.md`
+`Documentation/F2` and `Documentation/F3` never had a full `Rencana.md`; their
+plans are reconstructed in `Plan.md` from Blueprint v3 and FACTS.
 
-`Documentation/F2` and `Documentation/F3` have no full `Rencana.md`; this is a
-known documentation gap, not a licence to rewrite history.
+## 4. Data contracts that remain protected
 
-The body of the active Blueprint (`VeriFix-Project-Details(new).md`) is also cited
-by section. Do not edit its body; add notes at the top only if a status label is
-needed.
+Unfreezing the code did **not** change the benchmark data:
 
-## 4. Translation exceptions
-
-The repository is being converted to English for readability, but the following
-must stay in Indonesian:
-
-1. **Frozen code** listed in §2 — comments, docstrings, and user-facing strings.
-2. **Pre-registration documents** listed in §3 — the Indonesian originals are the
-   authoritative record. English translations are provided as `*.en.md` files.
-3. **The Blueprint body** — the Indonesian original is authoritative. An English
-   translation is provided as `VeriFix-Project-Details(new).en.md`.
-4. **Dataset JSON `description` fields** — these are answer keys produced by the
-   injector and are hashed; do not translate them.
-5. **Frozen result files** — `results/v3/**/fix_*.json` and `run_*.json` contain
-   the prompts and replies used in the run; do not rewrite them.
-
-Everything else (active docs, READMEs, non-frozen code comments) should be English.
+1. **Dataset JSON `description` and `detail` fields** — answer keys produced by the
+   injector and hashed in `eval/f6_benchmark_sha256.json`; do not translate or
+   rewrite them.
+2. **Frozen result files** — `results/v3/**/fix_*.json` and `run_*.json` contain
+   the prompts and replies used in the run; do not rewrite them. Old `judge*.json`
+   files use the historical verdict labels `SETARA`/`BEDA`/`TAK-TAHU`; current code
+   normalizes them to `EQUIVALENT`/`DIFFERENT`/`UNKNOWN` on read. The old
+   `results/f2_judge_selfcheck.json` also keeps the keys `setara`/`tak_tahu`; the
+   current script writes `equivalent`/`unknown`. Old report JSONs such as
+   `results/v3/f4_ladder/f4_report.json` keep the historical labels too.
+3. **Testbench and reference hashes** — `results/tb_hashes.json` is checked by
+   `tools/tb_guard.py verify`.
 
 ## 5. Line endings
 
@@ -77,10 +78,9 @@ checkout. `data/injected_o/`, `data/stitched/`, and `data/tier_r/` stay LF.
 
 ```bash
 python -m pytest tests -q
-git diff 2034914 -- src/agent_a_v3.py src/agent_b_v3.py src/agent_b_fixer.py \
-  src/repair_v3.py src/edit_format.py src/agent_c_validator.py src/orchestrator.py \
-  src/spec.py src/final_judge.py tools/stitch.py
 python tools/tb_guard.py verify
 ```
 
-The `git diff` output must be empty. If it is not, F3/F6 numbers no longer apply.
+`tools/tb_guard.py verify` must still report that all testbench hashes match. The
+old SHA-256 freeze check in `tests/test_agent_a_v3.py` was removed when the files
+were unfrozen.

@@ -12,7 +12,7 @@ Dataset builders, generators, and integrity checks.
 | `oracle_check.py` | v1 correct-code vs testbench check | historical |
 | `parse_vcd.py` | VCD parser | v1 |
 | `patch_testbench.py` | Move `$dumpvars` so Icarus can compile upstream VerilogEval testbenches | v1 |
-| `stitch.py` | Module parser and Tier X assembler | **frozen 50072b9** |
+| `stitch.py` | Module parser and Tier X assembler | active; translated 2026-12-07 |
 | `tb_guard.py` | Hash 156 testbenches + 156 references | v1, still used |
 | `tier_r_cirfix.py` | Adapt 16 CirFix scenarios into Tier R | v1; Windows `.exe` paths |
 

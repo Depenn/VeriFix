@@ -16,6 +16,6 @@ python scripts/f6_report.py --out results/v3/f6_inti
 
 Headline (% correct): S K0 62.5 / K1 90.0 / K3 90.0 / K4 97.5; X150 K1 70.0 / K3
 75.0 / K4 90.0; X400 K1 67.5 / K3 70.0 / K4 80.0. Details:
-`Documentation/F6/Pelaksanaan.md`.
+`Documentation/F6/Done.md`.
 
 `*_best.sv` is not committed. Replay offline to recreate it before re-judging.

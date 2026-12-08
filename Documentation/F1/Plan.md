@@ -1,10 +1,15 @@
-# F1: Zero Experiment (English translation)
+# F1 — Zero Experiment: Plan
 
-> English translation for reading. The Indonesian original (`Rencana.md`) is the
-> authoritative pre-registration record. Do not edit the original.
+> Question: does giving the fixer a location help at 400 lines, and can short problems be solved from the specification alone? Status: completed 25 November 2026. Gate H decided to continue to F3.
+
+> This file preserves the pre-registered plan and records the remaining work. The rules were committed before the run; do not rewrite them after the fact.
+
+> "Frozen" in this plan means the experimental freeze at run time; the file freeze was lifted on 2026-12-07.
+
+## F1: Zero Experiment
 
 Written 25 November 2026, **before the first model call**. Reference: Blueprint v3
-§6–§7 (`VeriFix-Project-Details(new).md`).
+§6–§7 (`README.md`).
 
 ## Question
 
@@ -141,3 +146,53 @@ After the correction the smoke test was rerun from scratch: K1 and K4 at S and X
 PASS on the first reply; K0 failed 5 times because its own module did not compile
 (`q` declared as wire). The K0 answer is identical to the first smoke test (seed
 42). No other rule changed.
+
+## F1 Extension: K1 vs K4 on 27 Reserve X400 Pairs
+
+Written 25 November 2026, **after** seeing the F1 results and **before** the
+extension run. Approved by the user.
+
+## Why
+
+At F1, X400 gave K4 20/20 vs K1 17/20: a 15-point difference, exactly at the Gate H
+threshold, coming from 3 pairs (McNemar p = 0.25). Agent A v3 (F3) needs 3–4 work
+days and its value depends on this signal. This extension is **post-result**, so it
+must not change the Gate H decision.
+
+## Rules
+
+- **Sample:** all F1 reserve pairs that pass the X400 checks. `eval/f1_ext_pairs.txt`
+  = `eval/f1_reserve.txt` without `Prob106_always_nolatches__case_value__L13`
+  (dropped at build). 27 pairs, none selected manually.
+- **Conditions:** K1 and K4 at X400 only.
+- **Same as F1:** model (`qwen3.8:latest`, digest `aaee06c39dcf`), thinking off,
+  seed 42, temperature 0, prompt, guard v2 (after smoke-test corrections), 5-reply
+  budget, counting rules.
+- **Results:** `results/v3/f1_ext/`.
+- **Reporting:** the 27 pairs are reported separately, then combined with F1 into 47.
+  Metrics: pass, PASS on the first reply, PASS that touches the bug line, exact
+  McNemar K4 vs K1, and the final judge.
+- **Gate H is not reopened** (still “continue”). This result only sets the next
+  order:
+
+| Combined 47 pairs | Next step |
+|---|---|
+| K4 − K1 ≥ 10 points | F3 (Agent A v3) directly |
+| K4 − K1 < 10 points | X800 and/or a variant where the bug does not directly write the output, before F3 |
+
+The 10-point threshold was chosen before the run: half the distance between the
+Gate H threshold (15) and zero is still considered “there is room”. It only sets
+priority, not a research claim.
+
+## Commands
+
+```
+python scripts/run_f1.py --pairs-file eval/f1_ext_pairs.txt --out results/v3/f1_ext --tiers X400 --conditions K1,K4
+python scripts/f1_report.py --out results/v3/f1_ext
+```
+
+## What is next
+
+- F1 is closed. The 27-pair extension raised the combined X400 result to K4 46 vs K1 41 (10.6 points, McNemar p = 0.125), so Gate H says: continue to F3.
+- No further F1 run is planned. X800 and the weaker-model check were cut from the core plan.
+- The F1 results feed F3 (localization) and F4 (ladder); see `F3/Done.md` and `F4/Done.md`.

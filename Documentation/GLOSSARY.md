@@ -15,8 +15,8 @@ module size in lines.
 - `OX400` = Tier O bug (new mutation operator) placed in a stitched 400-line module.
 
 The exact rules for stitching and the four mandatory checks are in
-`Documentation/F1/Rencana.md` (rules were registered before the run) and
-`Documentation/F5/Rencana.md`. The code is `tools/stitch.py`,
+`Documentation/F1/Plan.md` (rules were registered before the run) and
+`Documentation/F5/Plan.md`. The code is `tools/stitch.py`,
 `tools/build_tier_x.py`, and `tools/gen_diff_tb.py`.
 
 ## 2. Benchmark tiers
@@ -53,11 +53,11 @@ Counts and results: `VERIFIX-FACTS.md` §5 and §7.
 | Term | Meaning |
 |---|---|
 | **pass** | The feedback testbench reports `Mismatches: 0 in N samples` |
-| **correct** | Pass + fresh stimulus (seeds 7001–7003) + Yosys verdict is not `BEDA` |
+| **correct** | Pass + fresh stimulus (seeds 7001–7003) + Yosys verdict is not `DIFFERENT` |
 | **false pass** | Pass but not correct |
-| **SETARA** | Yosys proved equivalence |
-| **BEDA** | Yosys found a counterexample |
-| **TAK-TAHU** | Yosys could not decide within the step/time budget; counted as “not BEDA” |
+| **EQUIVALENT** | Yosys proved equivalence (legacy label `SETARA` in old result files) |
+| **DIFFERENT** | Yosys found a counterexample (legacy label `BEDA`) |
+| **UNKNOWN** | Yosys could not decide within the step/time budget; counted as “not DIFFERENT” (legacy label `TAK-TAHU`) |
 | **cone** | Backward dependency set from the failing outputs to the fragments that can drive them |
 | **fragment** | One `assign`, one `always`/`initial` block, or one declaration |
 | **ladder** | K3 escalation: top-1 → top-3 → whole cone → whole module |

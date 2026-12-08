@@ -1,7 +1,12 @@
-# F5: Benchmark Freeze (English translation)
+# F5 — Benchmark Freeze: Plan
 
-> English translation for reading. The Indonesian original (`Rencana.md`) is the
-> authoritative pre-registration record.
+> Tier O operators, X150 heldout, Tier R feasibility, and the F6 sample. Status: completed 26 November 2026. The F6 sample was frozen before the run.
+
+> This file preserves the pre-registered plan and records the remaining work. The rules were committed before the run; do not rewrite them after the fact.
+
+> "Frozen" in this plan means the experimental freeze at run time; the file freeze was lifted on 2026-12-07.
+
+## F5: Benchmark Freeze
 
 Written 26 November 2026. This plan was written **before** the F6 sample was selected
 and **before** any Tier O numbers existed. User decisions in this session: 6
@@ -107,3 +112,9 @@ key, API calls), `src/repair_v3.py`, `src/edit_format.py`,
 - **RTLLM v2** is used only if it has buggy versions made by another party. If not,
   Tier R is dropped and documented.
 - Start and end times are recorded.
+
+## What is next
+
+- F5 is closed. Tier O has 950 valid pairs; Tier R has 16 feasible CirFix scenarios; X150 heldout has 239/272.
+- Do not rebuild the dataset: the F6 manifests and hashes are the record. Tier R is small and the modules are short; this is a limitation, not a task.
+- The F6 sample is frozen in `eval/f6_inti_pairs.txt`, `eval/f6_o_pairs.txt`, `eval/f6_r_pairs.txt`, and `eval/f6_benchmark_sha256.json`.

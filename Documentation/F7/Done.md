@@ -1,10 +1,16 @@
-# VeriFix: Does Locating the Bug First Help an LLM Repair Verilog?
+# F7 — Report and Demo: Done
+
+> Semester-1 report and slides (F7a) and the semester-2 FPGA demo plan (F7b). Status: active (7 December 2026).
+
+> `VERIFIX-FACTS.md` is the only number source. This file records the phase; it does not replace FACTS.
+
+## VeriFix: Does Locating the Bug First Help an LLM Repair Verilog?
 
 **Semester 1 progress report, DRAFT (27 November 2026; updated 1 December 2026)**
 
 > Numbers in this draft come from the tables in `Documentation/F7/tables/`, which `scripts/f7_tables.py` generates from result files. Figures come from `scripts/f7_figures.py`. Commands are listed in Appendix A.
 >
-> Paper numbers are limited to those checked against the original PDFs (`Documentation/F7/citations.md`).
+> Paper numbers are limited to those checked against the original PDFs (`Documentation/F7/Done.md`).
 >
 > Section 6.7 (judge robustness check) is partially complete: Tier O was re-judged on 1 Dec 2026; Core and Tier R are still pending.
 
@@ -115,7 +121,7 @@ Agent A's top fragment is not always right, so K3 widens the editable region as 
 A testbench pass is necessary but not sufficient. A repair is counted as **correct** only if it meets all three conditions:
 1. it passes the feedback testbench;
 2. it passes fresh random stimulus with three unseen seeds (7001–7003);
-3. Yosys 0.66 formal equivalence does *not* find a difference (verdict not BEDA).
+3. Yosys 0.66 formal equivalence does *not* find a difference (verdict not DIFFERENT).
 
 The formal check is a bounded `sat -tempinduct` with up to 24 steps. It can return EQUIVALENT, DIFFERENT, or UNKNOWN.
 
@@ -366,24 +372,38 @@ Tier O was re-judged on 1 Dec: the cells match the official numbers (OS K1 20 / 
 
 ## Appendix A: Reproducing every number
 
-```
-python scripts/f6_report.py --out results/v3/f6_inti   # core cells, tests, curve
-python scripts/f6_report.py --out results/v3/f6_o      # Tier O
-python scripts/f6_report.py --out results/v3/f6_r      # Tier R
+Exact replay needs **Icarus Verilog 13.0** and **Yosys 0.66**. Icarus 12.0 produces
+different log text (for example a different mismatch count), which can make a cached
+reply miss its cache key.
+
+The F6 judge needs the best candidates, and `work/*_best.sv` is not committed.
+Recreate it with an offline replay before re-judging:
+
+```bash
+cp -r results/v3/f6_inti /tmp/replay_f6_inti
+FIXER_BACKEND=http python scripts/run_f1.py --pairs-file eval/f6_inti_pairs.txt \
+  --out /tmp/replay_f6_inti --tiers S,X150_heldout,X400_heldout \
+  --conditions K0,K1,K3,K4 --offline
+python scripts/f6_report.py --out /tmp/replay_f6_inti   # core cells, tests, curve
+
+# Tier O: same replay with eval/f6_o_pairs.txt, tiers OS,OX400, conditions K1,K3.
+# Tier R: same replay with eval/f6_r_pairs.txt, tier R, conditions K1,K3.
+# Then run f6_report.py on the replay folder.
+
 python scripts/f7_tables.py                            # tables in Documentation/F7/tables/
 python scripts/f7_figures.py                           # figures in Documentation/F7/figures/
 python eval/agent_a_v3_eval.py eval --tier X400_heldout --split heldout   # F3 localization
-python -m pytest tests -q                              # 2918 tests
+python -m pytest tests -q                              # full test suite
 ```
 
-**Frozen artefacts:**
+**Artefacts recorded at the time (the freeze was lifted on 2026-12-07):**
 - Agent A: `50072b9`.
 - Agent B + loop: `2034914`.
 - F6 plan: `fae2cf2`.
 - F6 sample and hashes: `cea96fc` (Tier R updated in `10ab8c0`, before the run).
 - Model digest: `aaee06c39dcf`.
 
-Plans written before each run are in `Documentation/F1`–`F6`; F2 and F3 do not have a full `Rencana.md` (see `Documentation/FROZEN.md`). Results are in `Pelaksanaan.md`.
+Plans written before each run are consolidated in `Documentation/F1`–`F6`/`Plan.md`. F2 and F3 did not have a full pre-registration; their `Plan.md` reconstructs it from Blueprint v3 and FACTS. Results are in `Done.md`.
 
 ## Appendix B: References (checked against PDFs)
 
@@ -391,3 +411,47 @@ Plans written before each run are in `Documentation/F1`–`F6`; F2 and F3 do not
 - B. Yao, N. Wang, X. Liu, et al. *ARSP: Automated Repair of Verilog Designs via Semantic Partitioning.* arXiv:2508.16517.
 - H. Lyu, D. Huang, Y. Zhu, et al. *QiMeng-ChipV-RTL: Exploiting Information Locality for IP-level Verilog Generation.* arXiv:2602.00704.
 - VerilogEval v2: benchmark source of the 156 problems. *(Reference to be checked against its PDF before submission.)*
+
+## F7: Paper Citation Verification (Blueprint §8 rule 7)
+
+- Checked 27 November 2026 against the original PDFs. PDFs are stored in
+  `../papers/` (outside the repo), with a source index in `../papers/SOURCES.md`.
+- **Only numbers in the “Verified” table may be quoted in the report and slides.**
+- The link list came from the user (made with NotebookLM). The title of each PDF was
+  checked after download.
+
+## Verified
+
+| Paper | Claim that may be quoted | Location in the PDF |
+|---|---|---|
+| **ARSP** (arXiv 2508.16517) | 142 of 145 bugs (97.93%) lie entirely inside one semantic fragment. Bugs come from 42 modules: the MEIC benchmark + a private industrial dataset (not all are real bugs). Fragments: median 34 lines, mean 28.3, 90th percentile 51 lines. One fragment is 14.6% of a module on average | bug-study section (near Figure 3) |
+| **ChipV-RTL** (arXiv 2602.00704; called “LocalV” in the summary) | Information locality cuts the context needed by **70.8% (RTL Agent), 54.8% (Merger Agent), 61.6% (Debugger Agent)** on REALBENCH | Figure 8 + text, p. 9 |
+| **CirFix** (ASPLOS 2022, DOI **10.1145/3503222.3507763**) | 32 defect scenarios. *Plausible* repairs 21/32, *correct* 16/32. Defects planted by three hardware experts. Projects: 6 from a VLSI course + 5 from OpenCores (11). Simulator: Synopsys VCS | abstract; Table 2 (projects), Table 3 (defects), evaluation section |
+
+## Corrections to old documents
+
+| Old claim | Fact | Where |
+|---|---|---|
+| “LocalV reports 60–70%” (token reduction) | 54.8–70.8% of context, depending on the agent (Figure 8). The arXiv title is ChipV-RTL | blueprint §3 RQ4. Not changed in the blueprint; the report uses this number |
+| CirFix DOI `10.1145/3503222.3507727` (NotebookLM list) | `10.1145/3503222.3507763` (printed in the PDF, matches DBLP) | user link list |
+| “HDL-FixBench: best 40.3%, 57 bugs” | **Paper not found** (blueprint D7, 24 Nov). Removed from slides, Q&A, FACTS (27 Nov) and replaced with verified CirFix/ARSP | FACTS §2/§3/§8 |
+
+## Not verified (do not quote numbers until a PDF is available)
+
+- HWE-Bench (arXiv 2604.14709), RTL-Repair (ASPLOS 2024), “What Do RTL Repair
+  Benchmarks Actually Measure?” (arXiv 2610.28595). All three are mentioned in the
+  blueprint but are not in the user’s PDF list.
+- The qualitative claim “cheap → strong model ladder (AutoChip, C2HLSC)” (blueprint
+  §4.4). Check before use.
+- Other papers in the list (AutoVeriFix, AutoChip, ChipSeek, DeepRTL, EARL, HiVeGen,
+  VeriPrefer, LLM4SecHW, QiMeng, REvolution, RTLRepoCoder, VFlow, VeriOpt, VeriRAG,
+  VeriReason, C2HLSC, HLS-Eval, SAGE-HLS): PDFs exist and titles match. Numbers from
+  each paper are checked when they are about to be quoted.
+
+## How to check
+
+- Text is extracted with `pdftotext -layout`. In two-column PDFs, sentences can be
+  cut. For example, the ChipV-RTL number was not found by `grep` and only appeared
+  after the page was rendered.
+- **Numbers not found by text search must be checked visually before being declared
+  absent.**

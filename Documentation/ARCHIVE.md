@@ -32,10 +32,12 @@ git ls-tree -r --name-only c0530b4 results/gate2
 | `Documentation/Perbaikan Validitas/` | v1 validity audit (archive) |
 | `Documentation/Audit Pra-GATE 2/` | v1 pre-GATE audit (archive) |
 | `Documentation/DGX/` | DGX setup notes removed by user decision |
+| `Documentation/Plans/` | Repository cleanup/continuation plans removed by user decision (2026-12-07) |
 | `Documentation/Presentasi-Poin.md` | marked obsolete (USANG) |
 | `Documentation/QA-Dospem.md` | marked obsolete (USANG) |
 | `NotebookLMRangkumPaper.md` | AI paper summary; HDL-FixBench claim invalid |
 | `VeriFix-Project-Details(old).md` | v2 blueprint, superseded |
+| `VeriFix-Project-Details(new).md`, `.en.md` | Blueprint v3 merged into `README.md` on 2026-12-07 |
 
 ## Removed v1 results
 

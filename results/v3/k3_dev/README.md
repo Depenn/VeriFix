@@ -13,4 +13,4 @@ python scripts/run_f1.py --pairs-file eval/k3_dev_pairs.txt --out results/v3/k3_
   --tiers X400 --conditions K3
 ```
 
-K3 45/47 vs K1 41 vs K4 46. Details: `Documentation/F3/K3-Pelaksanaan.md`.
+K3 45/47 vs K1 41 vs K4 46. Details: `Documentation/F3/Done.md`.

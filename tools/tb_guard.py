@@ -54,7 +54,7 @@ def main():
     if cmd == "snapshot":
         data = snapshot()
         n_tb = sum(k.endswith("_test.sv") for k in data)
-        print(f"snapshot ok: {len(data)} berkas ({n_tb} testbench + {len(data) - n_tb} referensi) -> {HASH_FILE}")
+        print(f"snapshot ok: {len(data)} files ({n_tb} testbench + {len(data) - n_tb} reference) -> {HASH_FILE}")
     elif cmd == "verify":
         changed = verify()
         if changed:

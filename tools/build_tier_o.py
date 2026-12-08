@@ -73,7 +73,7 @@ def main() -> None:
                 here += 1
             else:
                 stats[f"discard_{st.lower()}"] += 1
-        print(f"[{n}/{len(problems)}] {prob}: {here} pasangan", flush=True)
+        print(f"[{n}/{len(problems)}] {prob}: {here} pairs", flush=True)
     manifest = {"operators": list(OPERATORS_O), "kept": sum(kept.values()), "per_operator": dict(kept),
                 "discarded": dict(stats), "sha256": dict(sorted(files.items()))}
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")

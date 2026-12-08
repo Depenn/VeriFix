@@ -1,4 +1,4 @@
-"""F6 report (Documentation/F6/Rencana.md, Metrics and Comparison sections).
+"""F6 report (Documentation/F6/Plan.md, Metrics and Comparison sections).
 
 Does not add primary metrics or comparisons beyond the plan:
 - condition x tier cells: passes, correct (+ 95% Wilson), false passes, PASS on the first answer,

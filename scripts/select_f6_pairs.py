@@ -1,4 +1,4 @@
-"""Select the F6 sample according to `Documentation/F5/Rencana.md` §3. Deterministic.
+"""Select the F6 sample according to `Documentation/F5/Plan.md` §3. Deterministic.
 
 Core (S, X150, X400 heldout): intersection of heldout pairs that are valid in all three tiers,
 sorted by name, shuffled with seed 5150, taken in order with at most 2 per problem up to 40.
@@ -100,7 +100,7 @@ def select_o():
                 chosen.append((op, p))
                 k += 1
         if k < N_PER_OP:
-            print(f"[{op}] hanya {k} pasangan sah (kurang {N_PER_OP - k})", flush=True)
+            print(f"[{op}] only {k} valid pairs ({N_PER_OP - k} short)", flush=True)
     manifest = {"lines": 400, "seed": 42, "tb_seed": btx.TB_SEED, "injected": "data/injected_o", "pairs": tried,
                 "kept": sum(r["ok"] for r in tried), "dropped": sum(not r["ok"] for r in tried)}
     (out_root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
@@ -109,14 +109,14 @@ def select_o():
 
 def main() -> None:
     inti, stats, x150, x400 = select_inti()
-    lines = [f"# F6 Inti: {len(inti)} pasangan heldout (S, X150_heldout, X400_heldout), seed {SEED_INTI}, maks {PER_PROBLEM}/soal",
+    lines = [f"# F6 Core: {len(inti)} heldout pairs (S, X150_heldout, X400_heldout), seed {SEED_INTI}, max {PER_PROBLEM}/problem",
              f"# {json.dumps(stats)}"] + inti
     (ROOT / "eval" / "f6_inti_pairs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines[:2]))
 
     o, ox400 = select_o()
     per_op = Counter(op for op, _ in o)
-    lines = [f"# F6 Tier O: {len(o)} pasangan (OS, OX400), seed {SEED_O}, {N_PER_OP}/operator, maks {PER_PROBLEM}/soal",
+    lines = [f"# F6 Tier O: {len(o)} pairs (OS, OX400), seed {SEED_O}, {N_PER_OP}/operator, max {PER_PROBLEM}/problem",
              f"# per operator: {json.dumps(dict(per_op))}"] + [f"{p}  # {op}" for op, p in o]
     (ROOT / "eval" / "f6_o_pairs.txt").write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(lines[:2]))

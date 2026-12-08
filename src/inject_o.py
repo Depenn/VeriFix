@@ -390,6 +390,8 @@ def op_state_target_swap(lines: List[str], i: int) -> Optional[Tuple[str, str]]:
 
 Operator = Callable[[List[str], int], Optional[Tuple[str, str]]]
 
+# These descriptions/details are answer-key text stored in the hashed dataset;
+# keep them unchanged (see Documentation/FROZEN.md §4; the code freeze was lifted 2026-12-07).
 OPERATORS_O: Dict[str, Tuple[str, Operator]] = {
     "var_swap": ("sinyal di ruas kanan diganti sinyal lain yang lebarnya sama", op_var_swap),
     "const_off_by_one": ("konstanta numerik meleset satu", op_const_off_by_one),

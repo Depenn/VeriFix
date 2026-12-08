@@ -1,29 +1,30 @@
-"""Agent A v3: lokalisasi berbasis bukti simulasi (Blueprint v3 §4.2).
+"""Agent A v3: localization based on simulation evidence (Blueprint v3 §4.2).
 
-Masukan HANYA dua hal: kode modul dan log simulasi testbench (sama dengan yang
-dilihat Agent C). Tidak ada kunci jawaban, operator, atau meta Tier X
-(dijaga `tests/test_agent_a_v3.py`).
+Input is ONLY two things: the module code and the testbench simulation log (the
+same one Agent C sees). There is no answer key, operator, or Tier X metadata
+(enforced by `tests/test_agent_a_v3.py`).
 
-Langkah:
-1. Potong modul jadi fragmen (satu `assign`, satu blok `always`/`initial`, atau satu
-   deklarasi) dengan parser `tools/stitch.py`.
-2. Graf ketergantungan: fragmen F bergantung pada G kalau F membaca sinyal yang
-   ditulis G. Tulisan = identifier di kiri operator assignment PERTAMA di tiap
-   statement (`<=` berikutnya di statement yang sama adalah perbandingan).
-3. Kerucut mundur tiap output; output gagal/lolos dibaca dari baris `Hint:` log.
-4. Kandidat = irisan kerucut semua output yang gagal (dengan satu bug, fragmen bug
-   pasti ada di semua kerucut itu). Irisan kosong -> gabungan.
-5. Skor tetap, bobot disetel hanya di split dev:
-   A1 Ochiai (output = "tes"), A2 jarak ke output gagal, A4 lint.
-   Lapis A3 (waktu, butuh sinyal internal) tidak dibangun.
+Steps:
+1. Split the module into fragments (one `assign`, one `always`/`initial` block, or
+   one declaration) with the `tools/stitch.py` parser.
+2. Dependency graph: fragment F depends on G if F reads a signal written by G.
+   Writes = identifiers on the left of the FIRST assignment operator in each
+   statement (a later `<=` in the same statement is a comparison).
+3. Backward cone for each output; failing/passing outputs are read from the
+   `Hint:` lines in the log.
+4. Candidates = intersection of the cones of all failing outputs (with one bug,
+   the bug fragment must be in all those cones). Empty intersection -> union.
+5. Fixed score, weights tuned only on the dev split:
+   A1 Ochiai (output = "test"), A2 distance to the failing output, A4 lint.
+   Layer A3 (time, requires internal signals) was not built.
 
-Aturan lint A4 ditetapkan 25 Nov SEBELUM melihat hasil per operator:
-  L1 assignment blocking `=` di blok ber-clock;
-  L2 nonblocking `<=` di blok kombinasional;
-  L3 sensitivity list eksplisit tanpa edge yang tidak memuat semua sinyal yang dibaca;
-  L4 label `case` ganda di satu blok.
-Tiga di antaranya mirip sidik jari operator v1 (`nonblocking_to_blocking`,
-`sens_drop`, `case_value`), jadi hasil selalu dilaporkan juga TANPA A4.
+The A4 lint rules were fixed on 25 Nov BEFORE looking at the per-operator results:
+  L1 blocking assignment `=` in a clocked block;
+  L2 nonblocking `<=` in a combinational block;
+  L3 explicit sensitivity list without an edge that does not list every signal read;
+  L4 duplicate `case` label in one block.
+Three of them resemble v1 operator fingerprints (`nonblocking_to_blocking`,
+`sens_drop`, `case_value`), so results are always also reported WITHOUT A4.
 """
 
 from __future__ import annotations
@@ -64,12 +65,12 @@ class Fragment:
 
 
 # ---------------------------------------------------------------------------
-# Baca/tulis per fragmen
+# Reads/writes per fragment
 # ---------------------------------------------------------------------------
 
 
 def _rw_stmt(toks) -> Tuple[Set[str], Set[str]]:
-    """Tulisan dan bacaan satu fragmen statement."""
+    """Writes and reads of one statement fragment."""
     writes, lhs_pos = set(), set()
     depth = 0
     seen_op = False
@@ -84,8 +85,8 @@ def _rw_stmt(toks) -> Tuple[Set[str], Set[str]]:
             seen_op = False
         elif t in ASSIGN_OPS and depth == 0 and not seen_op:
             seen_op = True
-            # Mundur dari operator. Identifier di dalam [..] adalah indeks (dibaca);
-            # di luar [..] (termasuk di dalam {..} concat) adalah yang ditulis.
+            # Walk back from the operator. Identifiers inside [..] are indices
+            # (read); outside [..] (including inside a {..} concat) are written.
             j, bdepth, cdepth = k - 1, 0, 0
             while j >= 0:
                 kj, tj, _ = toks[j]
@@ -112,12 +113,13 @@ def _rw_stmt(toks) -> Tuple[Set[str], Set[str]]:
 
 
 def _rw_decl(toks) -> Tuple[Set[str], Set[str]]:
-    """Deklarasi: nama yang dideklarasikan ditulis; inisialisasi dibaca.
+    """Declaration: declared names are written; the initializer is read.
 
-    `wire [3:0] enable = {q[11:0]==..., ...};` adalah assignment kontinu: `enable`
-    bergantung pada `q` (Prob068, Prob156: tanpa ini fragmen bug hilang dari kerucut).
-    Item dipisah koma di kedalaman 0 (`parameter A=0, B=1;`). Identifier di [..]
-    pada sisi nama (lebar) dihitung dibaca.
+    `wire [3:0] enable = {q[11:0]==..., ...};` is a continuous assignment:
+    `enable` depends on `q` (Prob068, Prob156: without this the bug fragment
+    disappears from the cone). Items are comma-separated at depth 0
+    (`parameter A=0, B=1;`). Identifiers in [..] on the name side (width) count
+    as reads.
     """
     items, cur, depth = [], [], 0
     for tk in toks:
@@ -208,21 +210,22 @@ def fragments(code: str) -> Tuple[Module, List[Fragment]]:
 
 
 # ---------------------------------------------------------------------------
-# Bukti dari log
+# Evidence from the log
 # ---------------------------------------------------------------------------
 
 
 def outputs_from_log(sim_log: str, output_ports: Sequence[str]) -> Tuple[List[str], List[str]]:
-    """(output gagal, output lolos). Gagal = baris `Hint: Output 'x' has N mismatches`
-    di log LENGKAP (bukan `trace_lines[:10]` yang terpotong). Lolos = port output
-    lain, karena testbench Tier X hanya mencetak output yang gagal."""
+    """(failing outputs, passing outputs). Failing = a
+    `Hint: Output 'x' has N mismatches` line in the FULL log (not the truncated
+    `trace_lines[:10]`). Passing = the other output ports, because the Tier X
+    testbench only prints failing outputs."""
     failing = list(dict.fromkeys(name for name, _n in HINT_FAIL.findall(sim_log)))
     passing = [o for o in output_ports if o not in failing]
     return failing, passing
 
 
 # ---------------------------------------------------------------------------
-# Kerucut dan skor
+# Cones and score
 # ---------------------------------------------------------------------------
 
 
@@ -235,7 +238,7 @@ def _writers(frs: List[Fragment]) -> Dict[str, List[int]]:
 
 
 def cone(frs: List[Fragment], output: str, writers=None) -> Dict[int, int]:
-    """{indeks fragmen: jarak} di kerucut mundur `output` (penulis langsung = 0)."""
+    """{fragment index: distance} in the backward cone of `output` (direct writer = 0)."""
     writers = writers or _writers(frs)
     dist: Dict[int, int] = {}
     q = deque((i, 0) for i in writers.get(output, []))
@@ -253,7 +256,7 @@ def cone(frs: List[Fragment], output: str, writers=None) -> Dict[int, int]:
 
 def localize_v3(code: str, sim_log: str, weights: Optional[Dict[str, float]] = None,
                 use_intersection: bool = True) -> List[Fragment]:
-    """Fragmen diurutkan dari paling dicurigai. Kandidat dulu, lalu sisanya."""
+    """Fragments sorted from most suspicious. Candidates first, then the rest."""
     weights = {**DEFAULT_WEIGHTS, **(weights or {})}
     m, frs = fragments(code)
     outs = [p.name for p in m.ports if p.direction == "output"]
@@ -283,14 +286,15 @@ def localize_v3(code: str, sim_log: str, weights: Optional[Dict[str, float]] = N
 
 
 # ---------------------------------------------------------------------------
-# Peringkat dengan seri (dipakai evaluasi)
+# Ranking with ties (used by evaluation)
 # ---------------------------------------------------------------------------
 
 
 def expected_rank(ranked: List[Fragment], target_index: int) -> Tuple[float, int, int]:
-    """(peringkat harapan, jumlah di atasnya, jumlah seri termasuk target).
+    """(expected rank, number above it, number of ties including the target).
 
-    Fragmen dengan (kandidat, skor) sama dianggap seri; urutan di antara seri acak.
+    Fragments with the same (candidate, score) are tied; the order within a tie
+    is random.
     """
     tgt = next(f for f in ranked if f.index == target_index)
     key = lambda f: (f.candidate, round(f.score, 9))  # noqa: E731
@@ -301,7 +305,7 @@ def expected_rank(ranked: List[Fragment], target_index: int) -> Tuple[float, int
 
 
 def p_topk(above: int, ties: int, k: int) -> float:
-    """Peluang target masuk top-k kalau urutan seri acak."""
+    """Probability the target is in the top-k if tied order is random."""
     if above >= k:
         return 0.0
     slots = k - above

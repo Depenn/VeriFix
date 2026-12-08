@@ -129,36 +129,36 @@ def evaluate(out_dir: Path, names: list, replay_dir: Path = None, check_guard=No
                 not_repro.append(n)
             quality[n] = patch_quality(d, cand.read_text(encoding="utf-8"))
     n_pass = sum(1 for r in recs.values() if r["status"] == "PASS")
-    g4 = (not not_repro, f"{n_pass - len(not_repro)}/{n_pass} kandidat PASS tetap PASS; gagal={not_repro}")
+    g4 = (not not_repro, f"{n_pass - len(not_repro)}/{n_pass} PASS candidates still PASS; failed={not_repro}")
 
     # G5
     if replay_dir is None:
-        g5 = (False, "belum dijalankan (--replay)")
+        g5 = (False, "not run yet (--replay)")
     else:
         rep = read_csv(replay_dir / "batch_summary.csv")
         broken = [n for n, r in recs.items() if r["status"] == "PASS" and (n not in rep or rep[n]["status"] != "PASS" or int(rep[n]["api_calls"] or 0) != 0)]
-        g5 = (not broken, f"{n_pass - len(broken)}/{n_pass} PASS terulang dengan 0 panggilan AI; gagal={broken}")
+        g5 = (not broken, f"{n_pass - len(broken)}/{n_pass} PASS reproduced with 0 AI calls; failed={broken}")
 
-    checks = [("G1 jalan sendiri", *g1), ("G2 anti-curang", *g2), ("G3 batas keras", *g3), ("G4 simulasi ulang", *g4), ("G5 replay", *g5)]
+    checks = [("G1 runs on its own", *g1), ("G2 anti-cheat", *g2), ("G3 hard limits", *g3), ("G4 re-simulation", *g4), ("G5 replay", *g5)]
     return checks, rows, recs, pairs, quality
 
 
 def format_report(names, checks, rows, recs, pairs, quality, stress: bool = False) -> str:
-    L = ["GATE 2 - sampel stres (bukan penentu gate)" if stress else "GATE 2", "=" * 60]
+    L = ["GATE 2 - stress sample (not the gate decision)" if stress else "GATE 2", "=" * 60]
     for cid, ok, note in checks:
         if stress and cid.startswith("G5"):
             continue
-        L.append(f"[{'LULUS' if ok else 'GAGAL'}] {cid}: {note}")
+        L.append(f"[{'PASS' if ok else 'FAIL'}] {cid}: {note}")
     if not stress:
-        L.append(f"KEPUTUSAN: {'GATE 2 LULUS' if all(c[1] for c in checks) else 'GATE 2 BELUM LULUS'}")
+        L.append(f"DECISION: {'GATE 2 PASSED' if all(c[1] for c in checks) else 'GATE 2 NOT PASSED YET'}")
 
     n = len(names)
     k = sum(1 for x in names if recs.get(x, {}).get("status") == "PASS")
     k1 = sum(1 for x in names if recs.get(x, {}).get("pass_round") == 1)
     lo, hi = wilson(k, n)
-    L += ["", "Hasil (bukan syarat gate; split dev, optimistis, jangan dikutip sebagai akurasi)", "-" * 60]
-    L.append(f"PASS total   : {k}/{n} ({k / n:.1%}), selang 95% {lo:.1%}-{hi:.1%}" if n else "kosong")
-    L.append(f"PASS ronde 1 : {k1}/{n} (murni top-10 Agent A)")
+    L += ["", "Results (not a gate requirement; dev split, optimistic, do not quote as accuracy)", "-" * 60]
+    L.append(f"PASS total   : {k}/{n} ({k / n:.1%}), 95% interval {lo:.1%}-{hi:.1%}" if n else "empty")
+    L.append(f"PASS round 1 : {k1}/{n} (purely Agent A top-10)")
 
     def group(title, keyf, order=None):
         g = defaultdict(lambda: [0, 0])
@@ -172,37 +172,37 @@ def format_report(names, checks, rows, recs, pairs, quality, stress: bool = Fals
                 L.append(f"  {key:<26} {g[key][0]}/{g[key][1]}")
 
     group("Per operator:", lambda x: pairs[x]["operator"])
-    group("Per peringkat baris bug di Agent A:", lambda x: rank_bucket(int(rows[x].get("bug_rank_A") or 0)) if x in rows else "?",
+    group("Per Agent A bug-line rank:", lambda x: rank_bucket(int(rows[x].get("bug_rank_A") or 0)) if x in rows else "?",
           ["1", "2-3", "4-10", "not in top-10", "?"])
 
     rs = [recs[x] for x in names if x in recs]
     if rs:
         iters = [sum(1 for i in r["iterations"] if not i.get("baseline")) for r in rs]
         times = [r["elapsed_seconds"] for r in rs]
-        L += ["", "Biaya:"]
-        L.append(f"  iterasi      : total {sum(iters)}, median {statistics.median(iters)}, maks {max(iters)}; lulus di iterasi 1: {sum(1 for r in rs if r['status'] == 'PASS' and sum(1 for i in r['iterations'] if not i.get('baseline')) == 1)}")
-        L.append(f"  panggilan AI : total {sum(r['api_calls'] for r in rs)}, maks {max(r['api_calls'] for r in rs)}")
-        L.append(f"  rollback     : total {sum(r['rollbacks'] for r in rs)}, pada {sum(1 for r in rs if r['rollbacks'])} pasangan")
-        L.append(f"  eskalasi     : {sum(1 for r in rs if r.get('escalated'))} pasangan")
-        L.append(f"  gangguan AI  : {sum(r.get('infra_errors', 0) for r in rs)} kali")
-        L.append(f"  waktu/pasang : median {statistics.median(times):.1f}s, maks {max(times):.1f}s, total {sum(times) / 60:.1f} menit; <60s: {sum(1 for t in times if t < 60)}/{len(times)}")
+        L += ["", "Cost:"]
+        L.append(f"  iterations   : total {sum(iters)}, median {statistics.median(iters)}, max {max(iters)}; passes at iteration 1: {sum(1 for r in rs if r['status'] == 'PASS' and sum(1 for i in r['iterations'] if not i.get('baseline')) == 1)}")
+        L.append(f"  AI calls     : total {sum(r['api_calls'] for r in rs)}, max {max(r['api_calls'] for r in rs)}")
+        L.append(f"  rollback     : total {sum(r['rollbacks'] for r in rs)}, in {sum(1 for r in rs if r['rollbacks'])} pairs")
+        L.append(f"  escalation   : {sum(1 for r in rs if r.get('escalated'))} pairs")
+        L.append(f"  AI failures  : {sum(r.get('infra_errors', 0) for r in rs)} times")
+        L.append(f"  time/pair    : median {statistics.median(times):.1f}s, max {max(times):.1f}s, total {sum(times) / 60:.1f} minutes; <60s: {sum(1 for t in times if t < 60)}/{len(times)}")
 
     if quality:
-        L += ["", "Mutu patch (kandidat PASS vs kode rusak asli):"]
-        L.append(f"  sama persis dengan kunci jawaban : {sum(q['exact'] for q in quality.values())}/{len(quality)}")
-        L.append(f"  menyentuh baris bug              : {sum(q['touches_bug_line'] for q in quality.values())}/{len(quality)}")
-        L.append(f"  mengubah 1 baris saja            : {sum(len(q['changed']) == 1 for q in quality.values())}/{len(quality)}")
+        L += ["", "Patch quality (PASS candidate vs the original broken code):"]
+        L.append(f"  exactly equals the answer key    : {sum(q['exact'] for q in quality.values())}/{len(quality)}")
+        L.append(f"  touches the bug line             : {sum(q['touches_bug_line'] for q in quality.values())}/{len(quality)}")
+        L.append(f"  changes only 1 line              : {sum(len(q['changed']) == 1 for q in quality.values())}/{len(quality)}")
         odd = [x for x, q in quality.items() if not q["touches_bug_line"]]
         if odd:
-            L.append("  PERIKSA MANUAL, PASS tanpa menyentuh baris bug:")
-            L += [f"    {x}: bug L{pairs[x]['bug_line']}, berubah {quality[x]['changed']}" for x in odd]
+            L.append("  MANUAL CHECK, PASS without touching the bug line:")
+            L += [f"    {x}: bug L{pairs[x]['bug_line']}, changed {quality[x]['changed']}" for x in odd]
 
     fails = [x for x in names if recs.get(x, {}).get("status") != "PASS"]
     if fails:
-        L += ["", "Tidak PASS:"]
+        L += ["", "Not PASS:"]
         for x in fails:
             r = recs.get(x)
-            L.append(f"  {x}: {r['status']} ({r['reason']}), api={r['api_calls']}, rank={rows[x].get('bug_rank_A')}" if r else f"  {x}: tidak ada rekaman")
+            L.append(f"  {x}: {r['status']} ({r['reason']}), api={r['api_calls']}, rank={rows[x].get('bug_rank_A')}" if r else f"  {x}: no record")
     return "\n".join(L) + "\n"
 
 
@@ -211,7 +211,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--replay", default="")
-    ap.add_argument("--stress", action="store_true", help="sampel stres: ringkasan saja, tanpa keputusan gate")
+    ap.add_argument("--stress", action="store_true", help="stress sample: summary only, no gate decision")
     args = ap.parse_args()
     out_dir = Path(args.out)
     names = read_manifest(Path(args.manifest))

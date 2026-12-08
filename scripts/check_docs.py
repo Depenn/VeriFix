@@ -33,31 +33,20 @@ REQUIRED_READMES = [
     "results/README.md",
     "results/v3/README.md",
     "Documentation/README.md",
-    "Documentation/F1/README.md",
-    "Documentation/F2/README.md",
-    "Documentation/F3/README.md",
-    "Documentation/F4/README.md",
-    "Documentation/F5/README.md",
-    "Documentation/F6/README.md",
-    "Documentation/F7/README.md",
     "Documentation/F7/tables/README.md",
     "Documentation/F7/figures/README.md",
-    "Documentation/Plans/README.md",
 ]
 
-# Every run folder under results/v3 and every phase folder under Documentation/F*
-# must have a README. Cell folders are intentionally excluded: they are described
-# by the run README.
+# Every run folder under results/v3 must have a README. Cell folders are
+# intentionally excluded: they are described by the run README.
 REQUIRED_READMES += [str(p.relative_to(ROOT)) + "/README.md" for p in sorted((ROOT / "results" / "v3").iterdir()) if p.is_dir()]
-REQUIRED_READMES += [str(p.relative_to(ROOT)) + "/README.md" for p in sorted((ROOT / "Documentation").glob("F*")) if p.is_dir()]
 
 REQUIRED_DOCS = [
     "Documentation/GLOSSARY.md",
     "Documentation/ARCHIVE.md",
     "Documentation/FROZEN.md",
-    "Documentation/Plans/cleanup-english-plan.md",
-    "Documentation/Plans/continuation-and-readme-plan.md",
 ]
+REQUIRED_DOCS += [f"Documentation/F{n}/{name}.md" for n in range(1, 8) for name in ("Done", "Plan")]
 
 EXPECTED_COUNTS = [
     ("data/injected", "*.json", 737),

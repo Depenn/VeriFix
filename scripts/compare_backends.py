@@ -9,7 +9,7 @@ Runs Agent A -> Agent B -> Agent C and records:
 The HTTP backend uses the `openai` SDK against ZEN_BASE_URL (default Zen) + ZEN_API_KEY.
 The CLI backend calls `opencode run` with a read-only agent (see Fixer).
 
-Run:  python scripts/compare_backends.py [--pair NAMA_JSON] [--out DIR]
+Run:  python scripts/compare_backends.py [--pair PAIR_JSON] [--out DIR]
 """
 
 from __future__ import annotations
@@ -87,7 +87,7 @@ def run_pair(pair: str, backend: str, out_dir: Path) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Bandingkan backend HTTP vs CLI untuk Agent B")
+    ap = argparse.ArgumentParser(description="Compare the HTTP vs CLI backend for Agent B")
     ap.add_argument("--pair", default=DEFAULT_PAIR)
     ap.add_argument("--out", default=str(ROOT / "results"))
     args = ap.parse_args()

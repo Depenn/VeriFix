@@ -198,7 +198,7 @@ def test_guard_rejects_ternary_that_turns_bug_line_into_dead_code(line9):
 @pytest.mark.parametrize("old,new", [
     ("  assign y = a | b;", "  assign y = ~(a | b);"),       # negation: +3 tokens, upper bound
     ("  assign y = ~a | b;", "  assign y = ~(a | b);"),      # paren_drop
-    ("  assign y = a;", "  assign y = a; // komentar panjang sekali di sini"),
+    ("  assign y = a;", "  assign y = a; // a very long comment right here"),
     ("  assign y = a == b || a == c || a == d;", "  assign y = a != e;"),  # shrinks
 ])
 def test_guard_allows_small_token_edits(old, new):

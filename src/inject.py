@@ -372,6 +372,8 @@ def _in_combinational(lines: list[str], i: int) -> bool:
     return _block_kind(lines, i) == "comb"
 
 
+# These descriptions/details are answer-key text stored in the hashed dataset;
+# keep them unchanged (see Documentation/FROZEN.md §4; the code freeze was lifted 2026-12-07).
 OPERATORS: dict[str, tuple[str, Operator]] = {
     "logic_invert": ("assign dibalik dengan operator NOT", op_logic_invert),
     "op_swap": ("operator bitwise/aritmetik/shift tertukar", op_op_swap),

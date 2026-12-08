@@ -67,10 +67,10 @@ def main() -> None:
     for r in rows:
         print(r)
     n = len(rows)
-    print(f"\n{n} pasangan: bug langsung menulis output gagal {sum(r['direct'] for r in rows)}/{n}; "
-          f"bug di kerucut {sum(r['in_cone'] for r in rows)}/{n}; "
-          f"median potongan di kerucut {st.median(r['cone'] for r in rows)} dari median {st.median(r['n_stmt'] for r in rows)}; "
-          f"median rasio baris kerucut {st.median(r['cone_frac'] for r in rows)}")
+    print(f"\n{n} pairs: the bug directly writes a failing output {sum(r['direct'] for r in rows)}/{n}; "
+          f"bug in the cone {sum(r['in_cone'] for r in rows)}/{n}; "
+          f"median chunks in the cone {st.median(r['cone'] for r in rows)} of median {st.median(r['n_stmt'] for r in rows)}; "
+          f"median cone line fraction {st.median(r['cone_frac'] for r in rows)}")
 
 
 if __name__ == "__main__":

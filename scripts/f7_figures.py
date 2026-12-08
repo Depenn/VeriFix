@@ -1,4 +1,4 @@
-"""F7 figures (Documentation/F7/Rencana.md, "Grafik"). Every number is read from result files;
+"""F7 figures (Documentation/F7/Plan.md, figures section). Every number is read from result files;
 nothing is typed in by hand.
 
   python scripts/f7_figures.py

@@ -1,9 +1,10 @@
 """F2 final judge completion criterion (Blueprint v3 §7 F2).
 
-1. Correct code vs correct code: SETARA or TAK-TAHU for 156 problems (0 BEDA), and
-   the fresh stimulus passes.
-2. 737 broken files: none may be SETARA. Any SETARA is printed so it can be checked
-   one by one (a bug in the tool, or a mutation that really does not change behaviour).
+1. Correct code vs correct code: EQUIVALENT or UNKNOWN for 156 problems (0 DIFFERENT),
+   and the fresh stimulus passes.
+2. 737 broken files: none may be EQUIVALENT. Any EQUIVALENT is printed so it can be
+   checked one by one (a bug in the tool, or a mutation that really does not change
+   behaviour).
 3. Same for Tier X400 (`data/stitched/X400`).
 Output: `results/f2_judge_selfcheck.json`.
 
@@ -23,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.final_judge import formal_equiv, fresh_stimulus  # noqa: E402
+from src.final_judge import VERDICT_EQUIVALENT, VERDICT_UNKNOWN, formal_equiv, fresh_stimulus  # noqa: E402
 from tools.stitch import parse_module  # noqa: E402
 
 
@@ -52,7 +53,7 @@ def main() -> None:
     r1 = list(pool.map(ref_self, texts.items()))
     c1 = Counter(v for _, v, _, _ in r1)
     out["ref_vs_ref"] = {"counts": dict(c1), "fresh_fail": [p for p, _, _, ok in r1 if not ok],
-                         "not_setara": {p: [v, d] for p, v, d, _ in r1 if v != "SETARA"}}
+                         "not_equivalent": {p: [v, d] for p, v, d, _ in r1 if v != VERDICT_EQUIVALENT}}
     print("ref vs ref:", dict(c1), "fresh fail:", out["ref_vs_ref"]["fresh_fail"], flush=True)
 
     if not args.skip_pairs:
@@ -69,10 +70,10 @@ def main() -> None:
         for _, op, v, _ in r2:
             by_op.setdefault(op, Counter())[v] += 1
         out["buggy_vs_ref"] = {"counts": dict(c2), "by_operator": {k: dict(v) for k, v in by_op.items()},
-                               "setara": [n for n, _, v, _ in r2 if v == "SETARA"],
-                               "tak_tahu": {n: d for n, _, v, d in r2 if v == "TAK-TAHU"}}
+                               "equivalent": [n for n, _, v, _ in r2 if v == VERDICT_EQUIVALENT],
+                               "unknown": {n: d for n, _, v, d in r2 if v == VERDICT_UNKNOWN}}
         print("buggy vs ref:", dict(c2), flush=True)
-        print("  SETARA:", out["buggy_vs_ref"]["setara"], flush=True)
+        print("  EQUIVALENT:", out["buggy_vs_ref"]["equivalent"], flush=True)
 
     xdirs = sorted(p for p in (ROOT / "data" / "stitched" / "X400").glob("*") if (p / "meta.json").exists())
 

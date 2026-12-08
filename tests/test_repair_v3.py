@@ -167,7 +167,7 @@ def test_original_lines_changed():
     assert original_lines_changed(a, "x\nz\n") == [2]
 
 
-# --- F4: K3v2 ladder (Documentation/F4/Rencana.md) ---------------------------------
+# --- F4: K3v2 ladder (Documentation/F4/Plan.md) ---------------------------------
 
 class _Frag:
     def __init__(self, first, last, candidate=True, score=1.0):

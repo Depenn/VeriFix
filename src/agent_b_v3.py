@@ -1,20 +1,21 @@
-"""Agent B v3: prompt dan pemanggil model untuk F1 (Blueprint v3 §4.3, §6.1).
+"""Agent B v3: prompt and model client for F1 (Blueprint v3 §4.3, §6.1).
 
-Kondisi:
-- K1 `tanpa-lok` : seluruh modul boleh diedit.
-- K4 `orakel`    : hanya potongan (assign/always) yang memuat baris bug boleh diedit.
-- K0 `regen`     : model menulis modul dari spec saja, tanpa melihat kode rusak.
+Conditions:
+- K1 `no-loc` : the whole module may be edited.
+- K4 `oracle` : only the fragment (assign/always) containing the bug line may be edited.
+- K0 `regen`  : the model writes the module from the spec alone, without seeing the broken code.
 
-K1 dan K4 memakai prompt yang SAMA (spec, listing bernomor seluruh modul, umpan
-balik simulator, percobaan yang ditolak). Bedanya hanya satu kalimat lokasi dan
-baris yang boleh diedit, jadi panjang prompt kedua kondisi praktis sama.
+K1 and K4 use the SAME prompt (spec, numbered listing of the whole module,
+simulator feedback, rejected attempts). The only difference is one location
+sentence and the lines that may be edited, so the prompt length is practically
+the same in both conditions.
 
-Yang tidak boleh masuk prompt (dijaga `tests/test_v3_no_leak.py`): kode benar,
-RefModule, nama operator, deskripsi bug, nomor baris bug (kecuali rentang potongan
-di K4), dan isi `meta.json`.
+What may not enter the prompt (enforced by `tests/test_v3_no_leak.py`): correct
+code, RefModule, operator name, bug description, bug line number (except the
+fragment range in K4), and the contents of `meta.json`.
 
-Semua jawaban model disimpan di `<results>/fix_<key>.json`, termasuk yang ditolak,
-supaya run bisa diputar ulang persis dari cache.
+Every model reply is stored in `<results>/fix_<key>.json`, including rejected
+ones, so a run can be replayed exactly from the cache.
 """
 
 from __future__ import annotations
@@ -64,9 +65,9 @@ def numbered(code: str) -> str:
 
 
 def k3_location(ranges: Optional[Sequence[Sequence[int]]]) -> str:
-    """Kalimat lokasi K3 (Agent A v3). `None` = anak tangga terakhir, seluruh modul.
+    """Location sentence for K3 (Agent A v3). `None` = last ladder step, whole module.
 
-    "most likely": lokasi dari Agent A tidak pasti, beda dengan K4 (orakel).
+    "most likely": the Agent A location is not certain, unlike K4 (oracle).
     """
     if ranges is None:
         return LOCATION["K1"]
@@ -127,11 +128,11 @@ class Reply:
 
 
 class ModelClient:
-    """Satu panggilan model = satu jawaban, disimpan apa pun isinya."""
+    """One model call = one reply, stored whatever it contains."""
 
     def __init__(self, results_dir: str, fixer: Optional[Fixer] = None, offline: bool = False):
-        """`offline=True`: replay murni. Jawaban yang tidak ada di cache -> gangguan layanan
-        (tidak memanggil model), sehingga replay yang tidak lengkap terlihat sebagai LIMIT."""
+        """`offline=True`: pure replay. A reply missing from the cache -> service failure
+        (no model call), so an incomplete replay shows up as LIMIT."""
         self.offline = offline
         self.results_dir = Path(results_dir)
         self.results_dir.mkdir(parents=True, exist_ok=True)
@@ -151,7 +152,7 @@ class ModelClient:
         t0 = time.time()
         try:
             text = f._call_api(messages)
-        except Exception as e:  # gangguan layanan: tidak disimpan, boleh diulang
+        except Exception as e:  # service failure: not stored, may be retried
             return Reply(None, False, key, round(time.time() - t0, 1), error=str(e), infra_error=True, timed_out=isinstance(e, ModelTimeout))
         secs = round(time.time() - t0, 1)
         rec = {

@@ -7,16 +7,16 @@ from typing import List, Optional
 
 from tools.parse_vcd import VCDParser
 
-# Baris ringkasan testbench VerilogEval: "Mismatches: 219 in 219 samples".
-# Ini SATU-SATUNYA dasar keputusan PASS (sama dengan tools/build_dataset.py).
-# Jangan mencocokkan "no mismatches": testbench multi-output mencetak
-# "Hint: Output 'x' has no mismatches." untuk output yang sehat walaupun
-# output lain salah (bug PASS palsu yang diperbaiki 2 Nov 2026).
+# VerilogEval testbench summary line: "Mismatches: 219 in 219 samples".
+# This is the ONLY basis for a PASS decision (same as tools/build_dataset.py).
+# Do not match "no mismatches": a multi-output testbench prints
+# "Hint: Output 'x' has no mismatches." for a healthy output even when another
+# output is wrong (the false-PASS bug fixed on 2 Nov 2026).
 SUMMARY = re.compile(r"^Mismatches:\s*(\d+)\s+in\s+(\d+)\s+samples", re.M)
 
-# Petunjuk per-output dari testbench, mis.
+# Per-output hints from the testbench, e.g.
 # "Hint: Output 'walk_right' has 40 mismatches. First mismatch occurred at time 1050."
-# Hanya dipakai sebagai FEEDBACK ke Agent B, tidak pernah untuk keputusan PASS.
+# Used only as FEEDBACK for Agent B, never for the PASS decision.
 HINT = re.compile(r"^Hint: Output .*$", re.M)
 
 ICARUS_DIR = Path(r"C:\msys64\ucrt64\bin")
@@ -25,7 +25,7 @@ TIMEOUT_SIM = 180
 
 
 def _tool(name: str) -> str:
-    """Path iverilog/vvp: dari PATH, kalau tidak ada pakai lokasi MSYS2 bawaan."""
+    """iverilog/vvp path: from PATH; if missing, use the built-in MSYS2 location."""
     found = shutil.which(name)
     if found:
         return found
@@ -34,7 +34,7 @@ def _tool(name: str) -> str:
 
 
 def _feedback(logtxt: str, mismatches: Optional[int], total: Optional[int], mismatch_time: Optional[int]) -> List[str]:
-    """Ringkasan hasil simulasi yang boleh dilihat Agent B (maks 10 baris)."""
+    """Simulation result summary that Agent B may see (max 10 lines)."""
     out = [h.strip() for h in HINT.findall(logtxt) if "Total mismatched" not in h]
     if mismatches is not None:
         out.append(f"Mismatches: {mismatches} in {total} samples")
@@ -54,10 +54,10 @@ class ValidationResult:
     compile_log: Optional[str] = None
     sim_log: Optional[str] = None
     reason: Optional[str] = None
-    # Mg6: dipakai Orchestrator untuk scoring/rollback.
+    # Mg6: used by the orchestrator for scoring/rollback.
     mismatches: Optional[int] = None
     first_divergence: Optional[int] = None
-    samples: Optional[int] = None  # v3: penyebut skor bergradasi
+    samples: Optional[int] = None  # v3: denominator of the graded score
 
     def __post_init__(self):
         if self.trace_lines is None:
@@ -71,10 +71,10 @@ def _run(cmd: List[str], cwd: Path, timeout: int = 60) -> subprocess.CompletedPr
 
 
 def graded_score(v: Optional["ValidationResult"]) -> float:
-    """Skor bergradasi v3 (skema AutoChip, Blueprint v3 §4.1 butir 3); makin besar makin baik.
+    """v3 graded score (AutoChip scheme, Blueprint v3 §4.1 item 3); larger is better.
 
-    Tidak ada kandidat -2, gagal compile / tak terukur -1, selain itu 1 - mismatch/sampel.
-    Hanya untuk metrik; keputusan rollback tetap memakai `orchestrator.score_result`.
+    No candidate -2, compile failure / unmeasurable -1, otherwise 1 - mismatch/sample.
+    For metrics only; the rollback decision still uses `orchestrator.score_result`.
     """
     if v is None:
         return -2.0
@@ -107,8 +107,8 @@ class Validator:
         vcd_local = run_dir / "wave.vcd"
         compile_log = run_dir / "iverilog.log"
         sim_log = run_dir / "vvp.log"
-        # Hapus artefak run sebelumnya: kalau run ini gagal sebelum menulis
-        # berkasnya, jangan sampai hasil kandidat lama yang terbaca.
+        # Delete artifacts from the previous run: if this run fails before writing
+        # its files, old candidate results must not be read.
         for stale in (vvp_out, vcd_local, compile_log, sim_log):
             if stale.exists():
                 stale.unlink()
@@ -124,7 +124,7 @@ class Validator:
         compile_log.write_text(compile_txt, encoding="utf-8", errors="ignore")
         if cp.returncode != 0 or not vvp_out.exists():
             errs = [l.strip() for l in ((cp.stdout or "") + "\n" + (cp.stderr or "")).splitlines() if l.strip()]
-            # path absolut tidak berguna untuk model; cukup nama berkas
+            # an absolute path is useless to the model; the file name is enough
             errs = [re.sub(r"^(?:[A-Za-z]:)?(?:[^\s:\\/]*[\\/])+", "", e) for e in errs]
             trace = ["compile error (iverilog):"] + errs[:9]
             return ValidationResult(status="FAIL", mismatch=True, reason="iverilog compile failed", trace_lines=trace, compile_log=str(compile_log), log_path=str(compile_log))
@@ -132,13 +132,13 @@ class Validator:
         try:
             sp = _run([_tool("vvp"), str(vvp_out)], cwd=run_dir, timeout=TIMEOUT_SIM)
         except subprocess.TimeoutExpired:
-            # mis. loop kombinasional dari kandidat AI: simulasi tak pernah selesai
+            # e.g. a combinational loop from an AI candidate: simulation never finishes
             return ValidationResult(status="FAIL", mismatch=True, reason="simulation timeout", trace_lines=[f"simulation did not finish within {TIMEOUT_SIM}s (possible combinational loop or missing clock edge)"], compile_log=str(compile_log))
         logtxt = (sp.stdout or "") + "\n" + (sp.stderr or "")
         sim_log.write_text((sp.stdout or "") + ("\n---STDERR---\n" + (sp.stderr or "")), encoding="utf-8", errors="ignore")
 
-        # Mg6: jumlah mismatch (log testbench) + titik divergensi pertama,
-        # dipakai Orchestrator untuk scoring / rollback.
+        # Mg6: mismatch count (testbench log) + first divergence point,
+        # used by the orchestrator for scoring / rollback.
         mismatches = total = None
         mm = SUMMARY.search(logtxt)
         if mm:
@@ -159,5 +159,5 @@ class Validator:
             trace = _feedback(logtxt, mismatches, total, mismatch_time)
             return ValidationResult(status="FAIL", mismatch=True, cycles=mismatch_time, trace_lines=trace, reason="mismatch", mismatches=mismatches, first_divergence=mismatch_time, samples=total, **common)
 
-        # Tidak ada baris ringkasan = testbench tidak selesai normal. Bukan bukti lolos.
+        # No summary line = the testbench did not finish normally. Not proof of a pass.
         return ValidationResult(status="FAIL", mismatch=True, trace_lines=["testbench produced no 'Mismatches: N in M samples' summary"], reason="no-summary", mismatches=None, **common)

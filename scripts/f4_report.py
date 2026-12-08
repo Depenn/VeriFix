@@ -1,6 +1,6 @@
-"""F4 ladder test report (Documentation/F4/Rencana.md, "What is reported" section).
+"""F4 ladder test report (Documentation/F4/Plan.md, "What is reported" section).
 
-Per stratum (`meleset`/`kena` from eval/f4_pairs.txt) and in total, for K3, K3v2, K1:
+Per stratum (`meleset` = miss / `kena` = hit in eval/f4_pairs.txt) and in total, for K3, K3v2, K1:
 passes, correct (final F2 judge), PASS on the first answer, PASS stage, answers used,
 rule triggers (a) and (b); exact McNemar K3v2 vs K3 and K3v2 vs K1 (passes and correct);
 then the v1/v2 decision rule applied as written.
@@ -81,12 +81,12 @@ def main() -> None:
                 report["tests"][f"{g}|{a}_vs_{b}|{m}"] = {"only_" + a: only_a, "only_" + b: only_b,
                                                           "mcnemar_p": mcnemar_exact(len(only_a), len(only_b))}
 
-    # Decision rule (Rencana.md), computed on the total, metric correct.
+    # Decision rule (Plan.md), computed on the total, metric correct.
     t = report["tests"]["total|K3v2_vs_K3|benar"]
     v2, v1 = len(t["only_K3v2"]), len(t["only_K3"])
     mel = report["groups"]["meleset"]
     if v2 >= 1 and v2 > v1:
-        decision = "v2 (benar-sendiri v2 lebih banyak)"
+        decision = "v2 (v2 has more correct-only pairs)"
     elif v2 == v1:
         decision = "v2 (tied; fewer replies in the miss stratum)" if mel["K3v2"]["calls"] < mel["K3"]["calls"] else "v1 (tied; no reply saving)"
     else:

@@ -1,6 +1,6 @@
-"""Format edit Agent B v3 + guard v2 (Blueprint v3 §4.3).
+"""Agent B v3 edit format + guard v2 (Blueprint v3 §4.3).
 
-Model tidak menulis ulang modul. Ia mengirim satu atau lebih blok:
+The model does not rewrite the module. It sends one or more blocks:
 
     EDIT 235-235
     OLD:
@@ -9,17 +9,18 @@ Model tidak menulis ulang modul. Ia mengirim satu atau lebih blok:
         if (n380) n463 <= n317;
     END
 
-- Nomor baris mengacu ke listing bernomor di prompt. OLD wajib sama dengan isi
-  baris itu (spasi di awal/akhir diabaikan), supaya salah nomor ketahuan dan
-  baris kembar (mis. label case ganda, Prob113) tidak ambigu.
-- NEW boleh lebih panjang (menambah statement diizinkan) atau kosong (hapus).
+- Line numbers refer to the numbered listing in the prompt. OLD must match the
+  contents of those lines (leading/trailing whitespace is ignored), so a wrong
+  number is caught and duplicate lines (e.g. duplicate case labels, Prob113) are
+  unambiguous.
+- NEW may be longer (adding statements is allowed) or empty (delete).
 
 Guard v2:
-- semua baris yang diedit harus di dalam `allowed` (K4: potongan yang memuat bug;
-  K1: seluruh modul);
-- total baris berubah maks `MAX_CHANGED_LINES` per percobaan;
-- blok tidak boleh bertumpuk, dan minimal satu blok harus benar-benar mengubah sesuatu.
-Selisih token tidak lagi jadi gerbang (dicatat sebagai metrik di tempat lain).
+- every edited line must be inside `allowed` (K4: the fragment containing the bug;
+  K1: the whole module);
+- at most `MAX_CHANGED_LINES` changed lines per attempt;
+- blocks must not overlap, and at least one block must actually change something.
+Token growth is no longer a gate (it is recorded as a metric elsewhere).
 """
 
 from __future__ import annotations
@@ -35,8 +36,8 @@ _BLOCK = re.compile(
     r"^[ \t]*EDIT[ \t]+(\d+)(?:[ \t]*-[ \t]*(\d+))?[ \t]*\r?\n"
     r"[ \t]*OLD:[ \t]*\r?\n(.*?)"
     r"^[ \t]*NEW:[ \t]*\r?\n(.*?)"
-    # END boleh hilang kalau blok berakhir di ujung jawaban atau sebelum EDIT
-    # berikutnya (uji coba 25 Nov: model lupa END di baris terakhir).
+    # END may be missing if the block ends at the end of the reply or before the
+    # next EDIT (25 Nov trial: the model forgot END on the last line).
     r"(?:^[ \t]*END[ \t]*$|(?=^[ \t]*EDIT[ \t]+\d)|\Z)",
     re.S | re.M,
 )
@@ -55,15 +56,15 @@ class Hunk:
 
     @property
     def size(self) -> int:
-        """Baris yang BENAR-BENAR berubah di dalam blok, bukan panjang blok.
+        """Lines that ACTUALLY change inside the block, not the block length.
 
-        Uji coba 25 Nov: model menyalin seluruh potongan 17-22 ke OLD/NEW tapi hanya
-        mengubah satu baris; menghitung panjang blok menolak perbaikan yang benar.
+        The 25 Nov trial: the model copied the whole 17-22 snippet into OLD/NEW but
+        changed only one line; counting block length rejected a correct fix.
         """
         return sum(max(i2 - i1, j2 - j1) for _t, i1, i2, j1, j2 in self._ops())
 
     def changed_lines(self) -> List[int]:
-        """Nomor baris asli yang diubah/dihapus, atau tempat baris disisipkan."""
+        """Original line numbers changed/deleted, or where a line is inserted."""
         out = set()
         for _t, i1, i2, _j1, _j2 in self._ops():
             out.update(range(self.first + i1, self.first + i2) if i2 > i1 else [self.first + max(0, i1 - 1)])
@@ -100,8 +101,8 @@ def _norm(s: str) -> str:
 
 
 def apply_edits(code: str, text: str, allowed: Iterable[int], max_changed: int = MAX_CHANGED_LINES) -> EditResult:
-    """Terapkan blok EDIT dari jawaban model ke `code`. Gagal -> `error` berisi alasan
-    yang bisa dikirim balik ke model (tanpa kunci jawaban)."""
+    """Apply EDIT blocks from the model reply to `code`. On failure, `error` holds a
+    reason that can be sent back to the model (without the answer key)."""
     allowed = set(allowed)
     lines = code.split("\n")
     trailing_nl = code.endswith("\n")
@@ -145,7 +146,7 @@ def format_edit(first: int, last: int, old: List[str], new: List[str]) -> str:
 
 
 def diff_as_edits(before: str, after: str) -> Tuple[str, List[Tuple[int, int]]]:
-    """Nyatakan perbedaan dua teks (jumlah baris sama) sebagai blok EDIT per baris."""
+    """Express the difference between two texts (equal line count) as per-line EDIT blocks."""
     a, b = before.split("\n"), after.split("\n")
     if len(a) != len(b):
         raise ValueError("diff_as_edits needs equal line counts")

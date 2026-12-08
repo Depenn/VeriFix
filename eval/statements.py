@@ -1,4 +1,4 @@
-"""Split Verilog code into statements, for the phase 8 analysis (Rencana.md, K4).
+"""Split Verilog code into statements, for the phase 8 analysis (Plan.md, K4).
 
 Only used during analysis, never by the pipeline, and it does not change
 Agent A output. The question: if the bug line is not in the top-10, does Agent A still

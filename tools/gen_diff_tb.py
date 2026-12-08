@@ -40,7 +40,7 @@ def gen_tb(st: Stitched, seed: int, cycles: int = DEFAULT_CYCLES) -> str:
     if st.has_clk:
         L.append("  initial forever #5 clk = ~clk;")
     else:
-        L.append("  initial forever #5 clk = ~clk;  // hanya penanda waktu sampel; DUT tidak memakai clk")
+        L.append("  initial forever #5 clk = ~clk;  // sample-time marker only; the DUT does not use clk")
     L.append(f"  integer sd = {int(seed)};")
     for p in ins:
         L.append(f"  reg {_rng(p)}{p.name};")

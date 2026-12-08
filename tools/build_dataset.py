@@ -77,17 +77,17 @@ def say(msg: str = "") -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Bangun dataset bug tervalidasi dari VerilogEval.")
-    ap.add_argument("--limit", type=int, default=0, help="maksimal jumlah soal (0 = semua)")
-    ap.add_argument("--operators", default="", help="pisah koma; kosong = semua")
-    ap.add_argument("--filter", action="append", default=[], help="substring nama soal (bisa diulang)")
-    ap.add_argument("--clean", action="store_true", help="hapus data/injected dulu (hasil lama invalid)")
+    ap = argparse.ArgumentParser(description="Build a validated bug dataset from VerilogEval.")
+    ap.add_argument("--limit", type=int, default=0, help="maximum number of problems (0 = all)")
+    ap.add_argument("--operators", default="", help="comma-separated; empty = all")
+    ap.add_argument("--filter", action="append", default=[], help="problem-name substring (repeatable)")
+    ap.add_argument("--clean", action="store_true", help="delete data/injected first (old results are invalid)")
     args = ap.parse_args()
 
     if args.clean:
         for f in OUT.glob("*.json"):
             f.unlink()
-        say(f"bersih: {OUT}")
+        say(f"cleaned: {OUT}")
 
     OUT.mkdir(parents=True, exist_ok=True)
     only = [s.strip() for s in args.operators.split(",") if s.strip()] or None
@@ -98,7 +98,7 @@ def main() -> None:
     if args.limit:
         problems = problems[: args.limit]
 
-    say(f"soal: {len(problems)}   operator: {', '.join(only or OPERATORS)}")
+    say(f"problems: {len(problems)}   operators: {', '.join(only or OPERATORS)}")
     say(f"keluaran: {OUT}\n")
 
     stats = {"pass_baseline": 0, "skip_baseline": 0, "kept": 0,
@@ -162,24 +162,24 @@ def main() -> None:
 
         el = time.time() - t0
         eta = el / n * (len(problems) - n)
-        say(f"[{n}/{len(problems)}] {prob:<26} {len(cands):>3} kandidat -> "
-            f"{kept_here} bug sah   (sisa ~{eta/60:.1f} menit)")
+        say(f"[{n}/{len(problems)}] {prob:<26} {len(cands):>3} candidates -> "
+            f"{kept_here} valid bugs   (~{eta/60:.1f} min left)")
 
     say("\n" + "=" * 62)
-    say(f"baseline LOLOS        : {stats['pass_baseline']}/{len(problems)}")
-    say(f"baseline dilewati     : {stats['skip_baseline']}")
-    say(f"pasangan bug disimpan : {stats['kept']}")
-    say(f"  dibuang (LOLOS)     : {stats['discard_pass']}   <- bukan bug nyata")
-    say(f"  dibuang (kompilasi) : {stats['discard_compile']}")
-    say(f"  dibuang (timeout)   : {stats['discard_timeout']}")
-    say(f"  dibuang (no result) : {stats['discard_no_result']}")
+    say(f"baseline PASSED       : {stats['pass_baseline']}/{len(problems)}")
+    say(f"baseline skipped      : {stats['skip_baseline']}")
+    say(f"bug pairs saved       : {stats['kept']}")
+    say(f"  discarded (PASS)    : {stats['discard_pass']}   <- not a real bug")
+    say(f"  discarded (compile) : {stats['discard_compile']}")
+    say(f"  discarded (timeout) : {stats['discard_timeout']}")
+    say(f"  discarded (no result): {stats['discard_no_result']}")
     say("\nper operator:")
     for k, v in sorted(per_op.items(), key=lambda x: -x[1]):
         say(f"  {k:<26} {v:>4}")
-    say(f"\nsoal TANPA kandidat mutasi ({len(zero)}):")
+    say(f"\nproblems WITHOUT mutation candidates ({len(zero)}):")
     say("  " + ", ".join(zero))
-    say(f"\nwaktu: {(time.time() - t0)/60:.1f} menit")
-    say(f"total berkas: {len(list(OUT.glob('*.json')))} di {OUT}")
+    say(f"\ntime: {(time.time() - t0)/60:.1f} min")
+    say(f"total files: {len(list(OUT.glob('*.json')))} in {OUT}")
 
     # The last line must be stable and short so it is easy to cut with tail.
     return stats["kept"]

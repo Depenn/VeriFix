@@ -93,15 +93,15 @@ def load_done_rows(csv_path: Path) -> list:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Jalankan VeriFix pipeline (A->B->C) pada pasangan bug")
-    ap.add_argument("--pair", action="append", default=[], help="nama pasangan spesifik (bisa diulang)")
-    ap.add_argument("--pairs", type=int, default=0, help="jumlah pasangan acak (ber-seed)")
-    ap.add_argument("--pairs-file", default="", help="berkas daftar pasangan (satu nama per baris)")
+    ap = argparse.ArgumentParser(description="Run the VeriFix pipeline (A->B->C) on bug pairs")
+    ap.add_argument("--pair", action="append", default=[], help="specific pair name (repeatable)")
+    ap.add_argument("--pairs", type=int, default=0, help="number of random pairs (seeded)")
+    ap.add_argument("--pairs-file", default="", help="pair-list file (one name per line)")
     ap.add_argument("--resume", action="store_true", help="skip pairs already final in batch_summary.csv")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default=str(ROOT / "results"))
     ap.add_argument("--work", default=str(ROOT / "work" / "orch"))
-    ap.add_argument("--no-agent-a", action="store_true", help="fase 9: semua baris kode jadi baris curiga, satu ronde")
+    ap.add_argument("--no-agent-a", action="store_true", help="phase 9: every code line becomes a suspect line, one round")
     args = ap.parse_args()
 
     all_pairs = sorted(p.name[:-5] for p in (ROOT / "data" / "injected").glob("*.json"))
@@ -125,7 +125,7 @@ def main() -> None:
     rows = load_done_rows(csv_path) if args.resume else []
     done = {r["pair"] for r in rows}
     if done:
-        print(f"--resume: {len(done)} pasangan sudah selesai, dilewati", flush=True)
+        print(f"--resume: {len(done)} pairs already finished, skipped", flush=True)
     for name in names:
         if name in done:
             continue

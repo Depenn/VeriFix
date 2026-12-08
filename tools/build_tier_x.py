@@ -179,7 +179,7 @@ def main() -> None:
     ap.add_argument("--pairs-file", required=True)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="")
-    ap.add_argument("--injected", default="data/injected", help="folder pasangan S (Tier O: data/injected_o)")
+    ap.add_argument("--injected", default="data/injected", help="Tier S pair folder (Tier O: data/injected_o)")
     args = ap.parse_args()
     global INJECTED
     INJECTED = ROOT / args.injected

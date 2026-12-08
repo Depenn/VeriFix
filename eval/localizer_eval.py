@@ -224,7 +224,7 @@ def main() -> None:
         lines.append(f"  {op:<26} n={mm['n']:<4} top1={mm['top1']:<4} top3={mm['top3']:<4} mrr={mm['mrr']:.3f}")
 
     lines.append("")
-    lines.append("aturan khusus-operator (dimatikan di varian di atas): " + ", ".join(
+    lines.append("operator-specific rules (disabled in the variant above): " + ", ".join(
         f"{k}->{v}" for k, v in TAILORED_RULES.items()))
 
     sump = OUT_DIR / "localizer_eval_summary.txt"

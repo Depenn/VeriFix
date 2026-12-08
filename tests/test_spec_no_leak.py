@@ -45,7 +45,7 @@ def test_prompt_to_agent_b_has_no_answer_key():
 
 def test_missing_spec_raises_instead_of_falling_back():
     with pytest.raises(FileNotFoundError):
-        load_spec("Prob999_tidak_ada")
+        load_spec("Prob999_missing")
 
 
 def test_no_script_feeds_bug_description_as_spec():

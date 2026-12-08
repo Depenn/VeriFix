@@ -115,18 +115,18 @@ def detail_rows(names: list, rows: dict, recs: dict, pairs: dict, quality: dict)
 def _metric_line(label: str, flags: list, by_problem: dict) -> str:
     n, k = len(flags), sum(flags)
     if not n:
-        return f"{label}: kosong"
+        return f"{label}: empty"
     lo, hi = g2.wilson(k, n)
     clo, chi = cluster_bootstrap(by_problem)
-    return f"{label}: {k}/{n} ({k / n:.1%}); selang 95% Wilson {lo:.1%}-{hi:.1%}, per soal {clo:.1%}-{chi:.1%}"
+    return f"{label}: {k}/{n} ({k / n:.1%}); Wilson 95% interval {lo:.1%}-{hi:.1%}, per problem {clo:.1%}-{chi:.1%}"
 
 
-def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8: sampel utama DENGAN Agent A (heldout)") -> str:
-    L = [title, "=" * 60, "Cek validitas run:"]
+def format_report(checks: list, details: list, pairs: dict, title: str = "Phase 8: main sample WITH Agent A (heldout)") -> str:
+    L = [title, "=" * 60, "Run validity checks:"]
     for cid, ok, note in checks:
-        L.append(f"[{'LULUS' if ok else 'GAGAL'}] V{cid[1:]}: {note}")
+        L.append(f"[{'PASS' if ok else 'FAIL'}] V{cid[1:]}: {note}")
     valid = all(c[1] for c in checks)
-    L.append(f"KEPUTUSAN: {'RUN VALID' if valid else 'RUN NOT VALID; the numbers below must not be quoted yet'}")
+    L.append(f"DECISION: {'RUN VALID' if valid else 'RUN NOT VALID; the numbers below must not be quoted yet'}")
 
     def by_problem(field):
         g = defaultdict(list)
@@ -134,18 +134,18 @@ def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8
             g[d["problem"]].append(bool(d[field]))
         return g
 
-    L += ["", "Metrik utama (bug sintetis, 8 jenis operator, modul kecil):", "-" * 60]
-    L.append(_metric_line("M1 PASS di ronde 1           ", [d["pass_round1"] for d in details], by_problem("pass_round1")))
-    L.append(_metric_line("M2 PASS ronde 1 + baris bug  ", [d["pass_round1_touching"] for d in details], by_problem("pass_round1_touching")))
+    L += ["", "Primary metrics (synthetic bugs, 8 operator types, small modules):", "-" * 60]
+    L.append(_metric_line("M1 PASS in round 1            ", [d["pass_round1"] for d in details], by_problem("pass_round1")))
+    L.append(_metric_line("M2 PASS round 1 + bug line   ", [d["pass_round1_touching"] for d in details], by_problem("pass_round1_touching")))
 
     passed = [d for d in details if d["status"] == "PASS"]
     L += ["", "Secondary metrics (not merged with the primary metric):"]
-    L.append(f"  PASS di ronde 2 (eskalasi)   : {sum(1 for d in passed if d['pass_round'] == 2)}/{len(details)}")
+    L.append(f"  PASS in round 2 (escalation) : {sum(1 for d in passed if d['pass_round'] == 2)}/{len(details)}")
     L.append(f"  PASS total                   : {len(passed)}/{len(details)}")
     if passed:
-        L.append(f"  PASS menyentuh baris bug     : {sum(d['touches_bug_line'] for d in passed)}/{len(passed)}")
-        L.append(f"  PASS sama persis kunci jawaban: {sum(d['exact'] for d in passed)}/{len(passed)}")
-        L.append(f"  PASS mengubah 1 baris        : {sum(d['lines_changed'] == 1 for d in passed)}/{len(passed)}")
+        L.append(f"  PASS touches the bug line    : {sum(d['touches_bug_line'] for d in passed)}/{len(passed)}")
+        L.append(f"  PASS exactly equals the key  : {sum(d['exact'] for d in passed)}/{len(passed)}")
+        L.append(f"  PASS changes 1 line          : {sum(d['lines_changed'] == 1 for d in passed)}/{len(passed)}")
 
     def table(title, keyf, order=None):
         g = defaultdict(lambda: [0, 0, 0])
@@ -160,31 +160,31 @@ def format_report(checks: list, details: list, pairs: dict, title: str = "Fase 8
                 L.append(f"  {key:<26} {g[key][0]} / {g[key][1]} / {g[key][2]}")
 
     table("Per operator", lambda d: d["operator"])
-    table("Per peringkat baris bug di Agent A", lambda d: g2.rank_bucket(d["bug_rank_A"]),
+    table("Per Agent A bug-line rank", lambda d: g2.rank_bucket(d["bug_rank_A"]),
           ["1", "2-3", "4-10", "not in top-10"])
-    table("Per jangkauan guard ronde 1", lambda d: "terjangkau" if d["in_guard_reach"] else "di luar jangkauan")
-    table("Statement bug ditunjuk Agent A (analisis sekunder K4)", lambda d: "ditunjuk" if d["statement_pointed"] else "tidak ditunjuk")
+    table("Per round-1 guard reach", lambda d: "in reach" if d["in_guard_reach"] else "out of reach")
+    table("Bug statement pointed to by Agent A (K4 secondary analysis)", lambda d: "pointed" if d["statement_pointed"] else "not pointed")
 
     if details:
         times = [d["elapsed"] for d in details]
         ending = Counter(f"{d['status']} ({d['reason']})" for d in details)
-        L += ["", "Biaya dan gangguan:"]
-        L.append(f"  panggilan AI : total {sum(d['api_calls'] for d in details)}, maks {max(d['api_calls'] for d in details)}")
-        L.append(f"  iterasi      : total {sum(d['iterations'] for d in details)}, rollback {sum(d['rollbacks'] for d in details)}")
-        L.append(f"  timeout      : ronde 1 {sum(d['timeouts_round1'] for d in details)}, ronde 2 {sum(d['timeouts_round2'] for d in details)}")
-        L.append(f"  eskalasi     : {sum(d['escalated'] for d in details)} pasangan")
-        L.append(f"  LIMIT sebelum ronde 2: {sum(1 for d in details if d['status'] == 'LIMIT' and not d['escalated'])} pasangan")
-        L.append(f"  waktu/pasang : median {statistics.median(times):.1f}s, maks {max(times):.1f}s, total {sum(times) / 60:.1f} menit")
-        L.append("  akhir run    : " + "; ".join(f"{k} = {v}" for k, v in sorted(ending.items())))
+        L += ["", "Cost and failures:"]
+        L.append(f"  AI calls     : total {sum(d['api_calls'] for d in details)}, max {max(d['api_calls'] for d in details)}")
+        L.append(f"  iterations   : total {sum(d['iterations'] for d in details)}, rollback {sum(d['rollbacks'] for d in details)}")
+        L.append(f"  timeouts     : round 1 {sum(d['timeouts_round1'] for d in details)}, round 2 {sum(d['timeouts_round2'] for d in details)}")
+        L.append(f"  escalation   : {sum(d['escalated'] for d in details)} pairs")
+        L.append(f"  LIMIT before round 2: {sum(1 for d in details if d['status'] == 'LIMIT' and not d['escalated'])} pairs")
+        L.append(f"  time/pair    : median {statistics.median(times):.1f}s, max {max(times):.1f}s, total {sum(times) / 60:.1f} minutes")
+        L.append("  end of run   : " + "; ".join(f"{k} = {v}" for k, v in sorted(ending.items())))
 
     odd = [d for d in passed if not d["touches_bug_line"]]
     if odd:
-        L += ["", "PERIKSA MANUAL, PASS tanpa menyentuh baris bug (jangan dihitung bukti, jangan langsung dibuang):"]
-        L += [f"  {d['pair']}: ronde {d['pass_round']}, bug L{d['bug_line']}" for d in odd]
+        L += ["", "MANUAL CHECK, PASS without touching the bug line (do not count as evidence, do not discard immediately):"]
+        L += [f"  {d['pair']}: round {d['pass_round']}, bug L{d['bug_line']}" for d in odd]
     not_exact = [d for d in passed if d["touches_bug_line"] and not d["exact"]]
     if not_exact:
-        L += ["", "PERIKSA MANUAL, PASS menyentuh baris bug tapi beda dari kunci jawaban:"]
-        L += [f"  {d['pair']}: ronde {d['pass_round']}, {d['lines_changed']} baris berubah" for d in not_exact]
+        L += ["", "MANUAL CHECK, PASS touches the bug line but differs from the answer key:"]
+        L += [f"  {d['pair']}: round {d['pass_round']}, {d['lines_changed']} lines changed" for d in not_exact]
     return "\n".join(L) + "\n"
 
 
@@ -200,7 +200,7 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--manifest", required=True)
     ap.add_argument("--replay", default="")
-    ap.add_argument("--title", default="Fase 8: sampel utama DENGAN Agent A (heldout)")
+    ap.add_argument("--title", default="Phase 8: main sample WITH Agent A (heldout)")
     args = ap.parse_args()
     out_dir = Path(args.out)
     names = g2.read_manifest(Path(args.manifest))

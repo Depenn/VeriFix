@@ -18,22 +18,22 @@ from dotenv import load_dotenv
 DEFAULT_BASE_URL = "https://opencode.ai/zen/v1"
 DEFAULT_MODEL = "opencode/big-pickle"
 DEFAULT_BACKEND = "cli_sandbox"
-# Model gratis Zen hanya boleh dipakai "dari dalam OpenCode" (agent kustom kena
-# 403 FreeTierError), jadi kedua jalur `opencode run` memakai agent bawaan `plan`.
-# - `cli_sandbox`: tool berbahaya ditutup lewat config di folder kosong per panggilan.
-# - `cli`: tanpa pembatasan. Model bisa membaca kunci jawaban dan mengakses internet
-#   (VERIFIX-FACTS.md 6d). Hanya untuk memutar ulang rekaman lama, bukan run baru.
+# The free Zen model may only be used "from inside OpenCode" (custom agents get
+# 403 FreeTierError), so both `opencode run` paths use the built-in `plan` agent.
+# - `cli_sandbox`: dangerous tools are closed via config in an empty folder per call.
+# - `cli`: no restrictions. The model can read answer keys and access the internet
+#   (VERIFIX-FACTS.md 6d). Only for replaying old recordings, not new runs.
 DEFAULT_AGENT = "plan"
-# Menutup SEMUA tool membuat layanan gratis menjawab 429 FreeUsageLimitError walau
-# kuota masih ada (7 Nov), jadi read/grep/glob tetap ada, tetapi hanya melihat folder
-# kosong karena external_directory ditolak.
+# Closing ALL tools makes the free service answer 429 FreeUsageLimitError even
+# when quota remains (7 Nov), so read/grep/glob stay available, but they only see
+# an empty folder because external_directory is denied.
 SANDBOX_DENIED = (
     "shell", "bash", "execute", "webfetch", "websearch", "codesearch", "task", "skill",
     "question", "external_directory", "edit", "write", "worktree", "session", "lsp",
 )
 SANDBOX_ALLOWED_TOOLS = frozenset({"read", "grep", "glob"})
-CLI_TIMEOUT = 300  # detik, per panggilan model
-HTTP_TIMEOUT = CLI_TIMEOUT  # batas yang sama untuk kedua jalur
+CLI_TIMEOUT = 300  # seconds, per model call
+HTTP_TIMEOUT = CLI_TIMEOUT  # same limit for both paths
 ROOT_DIR = Path(__file__).resolve().parent.parent
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
 
@@ -49,21 +49,22 @@ class FixResult:
     error: Optional[str] = None
     attempts: int = 0
     cache_key: str = ""
-    # True kalau panggilan AI tidak menghasilkan jawaban (timeout, kuota, tanpa
-    # teks). Orchestrator menanganinya terpisah dari jawaban yang salah.
+    # True if the AI call produced no reply (timeout, quota, no text).
+    # The orchestrator handles it separately from a wrong answer.
     infra_error: bool = False
-    # True kalau penyebabnya timeout. Timeout belum tentu berarti layanan mati:
-    # pada run stres GATE 2 semua timeout terjadi saat baris bug tidak ada di
-    # daftar curiga, sedangkan layanan tetap menjawab pasangan lain.
+    # True if the cause was a timeout. A timeout does not necessarily mean the
+    # service is down: in the GATE 2 stress run every timeout happened when the
+    # bug line was not in the suspect list, while the service still answered
+    # other pairs.
     timed_out: bool = False
 
 
 class ModelTimeout(RuntimeError):
-    """Model tidak menjawab dalam batas waktu satu panggilan."""
+    """The model did not reply within one call's time limit."""
 
 
 def make_sandbox_dir() -> Path:
-    """Folder baru di luar repo, hanya berisi config izin untuk satu panggilan."""
+    """New folder outside the repo, containing only the permission config for one call."""
     folder = Path(tempfile.mkdtemp(prefix="verifix_sandbox_"))
     config = {
         "$schema": "https://opencode.ai/config.json",
@@ -73,8 +74,8 @@ def make_sandbox_dir() -> Path:
     return folder
 
 
-# Daftar lebih panjang dari ini = eskalasi. Cuplikan per baris diganti satu
-# listing bernomor supaya prompt tidak membengkak (78 baris x 11 baris cuplikan).
+# A list longer than this = escalation. Per-line snippets are replaced by one
+# numbered listing so the prompt does not balloon (78 lines x 11 snippet lines).
 MAX_SNIPPET_SUSPECTS = 10
 
 
@@ -93,8 +94,8 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
         suspects_txt.append(f"- line {ln} (rule={rule}, confidence={conf:.2f}): {reason}\n{snippet}")
     numbered = "\n".join(f"{i:4d} | {l}" for i, l in enumerate(lines, 1))
     if neutral:
-        # Mode tanpa Agent A (fase 9): format sama untuk semua panjang modul, tanpa
-        # aturan, skor, atau petunjuk bahwa pernah ada daftar yang lebih sempit.
+        # Mode without Agent A (phase 9): same format for every module length, with
+        # no rules, score, or hint that a narrower list ever existed.
         suspects_txt = [f"The bug may be on any of these lines. Numbered listing of the current code:\n{numbered}"]
     elif len(suspects) > MAX_SNIPPET_SUSPECTS:
         suspects_txt = [
@@ -128,10 +129,10 @@ def build_messages(spec: str, code: str, suspects: List, trace_feedback: Optiona
     if trace_feedback:
         user_parts += ["", "## Simulator trace feedback (from previous validation)", "\n".join(trace_feedback[:10])]
     if history:
-        # Percobaan yang sudah ditolak Orchestrator pada kode yang SAMA. Selain
-        # memberi informasi ke model, bagian ini membuat prompt (dan kunci
-        # replay cache) berbeda di tiap iterasi, sehingga jawaban gagal tidak
-        # diputar ulang dari cache.
+        # Attempts already rejected by the orchestrator on the SAME code. Besides
+        # informing the model, this section makes the prompt (and replay cache
+        # key) different on every iteration, so failed answers are not replayed
+        # from the cache.
         user_parts += ["", "## Previous attempts on this code that did NOT fix the bug (do not repeat them)"]
         user_parts += [f"{k}. {h}" for k, h in enumerate(history, 1)]
     if guard_note:
@@ -155,16 +156,16 @@ def parse_code(text: str) -> str:
     return ""
 
 
-# Kata kunci yang memulai/menutup statement atau blok. Jumlahnya per baris
-# tidak boleh bertambah (lihat `_profile`).
+# Keywords that start/end a statement or block. Their count per line must not
+# increase (see `_profile`).
 _STMT_KW = re.compile(r"\b(if|else|case|casez|casex|endcase|for|while|repeat|forever|begin|end|assign|always|always_ff|always_comb|always_latch|initial|fork|join)\b")
 
 
-# Pertumbuhan token maksimum per baris. Kunci jawaban 737 pasangan: maks +2,
-# patch sah AI di GATE 2: maks +2, cukup ruang untuk negasi `~( )` (+3). Trik
-# penetralan: Prob069 +5 dan +13 (`1'b1 ? ... :` membuat baris bug jadi kode
-# mati), Prob144 +176. Aturan ini tidak menutup semua trik (pengaman sintaks
-# tidak bisa), karena itu analisis juga mencatat apakah patch menyentuh baris bug.
+# Maximum token growth per line. The 737-pair answer keys: max +2; valid AI
+# patches in GATE 2: max +2, enough room for `~( )` negation (+3). Neutralization
+# tricks: Prob069 +5 and +13 (`1'b1 ? ... :` turns the bug line into dead code),
+# Prob144 +176. This rule does not close every trick (a syntax guard cannot), so
+# the analysis also records whether a patch touches the bug line.
 MAX_LINE_TOKEN_GROWTH = 3
 _TOKEN = re.compile(r"\d*'[sS]?[a-zA-Z][0-9a-fA-FxXzZ_]+|[A-Za-z_$][\w$]*|\d+|<=|>=|==|!=|&&|\|\||<<|>>|\S")
 
@@ -180,10 +181,10 @@ def _token_count(line: str) -> int:
 
 
 def _profile(line: str) -> tuple:
-    """(jumlah ';' di luar kurung, jumlah kata kunci statement) satu baris.
+    """(number of ';' outside parentheses, number of statement keywords) in one line.
 
-    Komentar dan string diabaikan. ';' di dalam kurung (header `for (...;...;...)`)
-    tidak dihitung karena bukan statement terpisah.
+    Comments and strings are ignored. A ';' inside parentheses (a `for (...;...;...)`
+    header) is not counted because it is not a separate statement.
     """
     s = _code_only(line)
     depth = semis = 0
@@ -198,22 +199,22 @@ def _profile(line: str) -> tuple:
 
 
 def guard_check(original: str, candidate: str, suspect_lines: List[int], tol: int = 1):
-    """Pemeriksaan lengkap penjaga baris. Balik (changed, outside, structural).
+    """Full line-guard check. Returns (changed, outside, structural).
 
-    changed    : nomor baris asli yang berubah
-    outside    : baris berubah di luar `suspect_lines` (toleransi ±tol)
-    structural : [(baris, alasan)] perubahan yang MENAMBAH/MENGHAPUS kode:
-                 baris kode baru disisipkan, baris kode dihapus, atau satu baris
-                 mendapat statement/kata kunci tambahan.
+    changed    : original line numbers that changed
+    outside    : changed lines outside `suspect_lines` (tolerance ±tol)
+    structural : [(line, reason)] changes that ADD/REMOVE code:
+                 a new code line is inserted, a code line is deleted, or one line
+                 gets an extra statement/keyword.
 
-    Aturan struktural ditambahkan 5 Nov 2026. Sebelumnya model bisa lolos
-    dengan menjejalkan statement benar ke baris curiga untuk menetralkan baris
-    bug di LUAR daftar (Prob144: `begin q[..] <= ...; if (i==0)`). Semua bug di
-    dataset adalah mutasi satu token, jadi perbaikan sah cukup mengubah isi
-    baris yang ada.
+    The structural rule was added on 5 Nov 2026. Before that, the model could
+    pass by cramming a correct statement onto a suspect line to neutralize a bug
+    line OUTSIDE the list (Prob144: `begin q[..] <= ...; if (i==0)`). Every bug
+    in the dataset is a one-token mutation, so a valid fix only needs to change
+    the contents of an existing line.
 
-    Baris kosong (termasuk di awal/akhir berkas, artefak blok ```...```) dan
-    spasi ekor diabaikan.
+    Blank lines (including at the start/end of the file, artifacts of ```...```
+    blocks) and trailing whitespace are ignored.
     """
 
     def _trim(lines: List[str]):
@@ -232,7 +233,7 @@ def guard_check(original: str, candidate: str, suspect_lines: List[int], tol: in
 
     allowed = set()
     for ln in suspect_lines:
-        base = ln - o_lead  # nomor baris pada `o_core` (1-based)
+        base = ln - o_lead  # line number in `o_core` (1-based)
         for d in range(-tol, tol + 1):
             c = base + d
             if 1 <= c <= n:
@@ -251,7 +252,7 @@ def guard_check(original: str, candidate: str, suspect_lines: List[int], tol: in
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == "equal":
             continue
-        # baris kosong tidak dihitung sebagai kode
+        # blank lines do not count as code
         old = [(k + 1, o_core[k]) for k in range(i1, i2) if o_core[k].strip()]
         new = [c_core[k] for k in range(j1, j2) if c_core[k].strip()]
         if len(new) > len(old):
@@ -277,21 +278,21 @@ def guard_check(original: str, candidate: str, suspect_lines: List[int], tol: in
 
 
 def line_guard(original: str, candidate: str, suspect_lines: List[int], tol: int = 1):
-    """(ok, changed, violation). Ditolak kalau ada baris berubah di luar
-    `suspect_lines` (±tol) ATAU ada pelanggaran struktural (`guard_check`)."""
+    """(ok, changed, violation). Rejected if a changed line is outside
+    `suspect_lines` (±tol) OR there is a structural violation (`guard_check`)."""
     changed, outside, structural = guard_check(original, candidate, suspect_lines, tol)
     violation = sorted(set(outside) | {c for c, _ in structural})
     return (len(violation) == 0), changed, violation
 
 
 def run_with_hard_timeout(cmd: List[str], stdin_text: str, timeout: float, cwd: Optional[str] = None, env: Optional[dict] = None) -> subprocess.CompletedProcess:
-    """Seperti subprocess.run(timeout=...), tapi batas waktunya benar-benar keras.
+    """Like subprocess.run(timeout=...), but with a truly hard time limit.
 
-    `subprocess.run` hanya membunuh proses langsung (`cmd /c`), lalu menunggu
-    pipe ditutup. Proses `node` di bawahnya masih memegang pipe, jadi pemanggil
-    tetap menunggu sampai `node` selesai (GATE 2, Prob093: batas 300 s, nyatanya
-    524,8 s), dan bisa selamanya kalau `node` tidak pernah selesai. Karena itu
-    seluruh pohon proses dimatikan.
+    `subprocess.run` only kills the direct process (`cmd /c`), then waits for the
+    pipe to close. The `node` process underneath still holds the pipe, so the
+    caller keeps waiting until `node` finishes (GATE 2, Prob093: 300 s limit,
+    actually 524.8 s), and can wait forever if `node` never finishes. Therefore
+    the whole process tree is killed.
     """
     proc = subprocess.Popen(
         cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -306,24 +307,24 @@ def run_with_hard_timeout(cmd: List[str], stdin_text: str, timeout: float, cwd: 
         try:
             proc.communicate(timeout=5)
         except subprocess.TimeoutExpired:
-            pass  # proses yang lolos dari taskkill tidak boleh menahan batch
+            pass  # a process that escapes taskkill must not hold up the batch
         raise
     return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
 
 
 def run_with_deadline(fn, timeout: float):
-    """Jalankan `fn()` dengan batas waktu TOTAL; lewat batas -> TimeoutError.
+    """Run `fn()` with a TOTAL time limit; past the limit -> TimeoutError.
 
-    Timeout SDK/httpx hanya membatasi jeda antar-byte, jadi server yang terus
-    mengirim keep-alive bisa menahan panggilan melewati batas. Thread yang lewat
-    batas ditinggalkan (daemon) dan tidak menahan batch.
+    SDK/httpx timeouts only bound the gap between bytes, so a server that keeps
+    sending keep-alives can hold a call past the limit. A thread that exceeds the
+    limit is abandoned (daemon) and does not hold up the batch.
     """
     box = {}
 
     def target():
         try:
             box["value"] = fn()
-        except BaseException as e:  # diteruskan ke pemanggil di bawah
+        except BaseException as e:  # re-raised to the caller below
             box["error"] = e
 
     t = threading.Thread(target=target, daemon=True)
@@ -341,14 +342,14 @@ class Fixer:
         load_dotenv()
         self.neutral_suspects = neutral_suspects
         self.base_url = (base_url or os.environ.get("ZEN_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
-        # Kunci Zen di .env hanya boleh dikirim ke server Zen. Server lain (DGX,
-        # OpenRouter) memakai FIXER_API_KEY.
+        # The Zen key in .env may only be sent to the Zen server. Other servers
+        # (DGX, OpenRouter) use FIXER_API_KEY.
         zen_key = os.environ.get("ZEN_API_KEY", "") if self.base_url == DEFAULT_BASE_URL else ""
         self.api_key = os.environ.get("FIXER_API_KEY") or zen_key
         seed = os.environ.get("FIXER_SEED", "").strip()
         self.seed = int(seed) if seed else None
         self.provider = os.environ.get("FIXER_PROVIDER", "").strip() or None
-        # Mis. "none" untuk mematikan thinking di Ollama. Kosong = bawaan model.
+        # e.g. "none" to disable thinking on Ollama. Empty = model default.
         self.reasoning_effort = os.environ.get("FIXER_REASONING_EFFORT", "").strip() or None
         self._last_usage = None
         self._last_meta = {}
@@ -363,9 +364,9 @@ class Fixer:
 
     def _cache_key(self, messages: List[dict]) -> str:
         identity = {"backend": self.backend, "agent": self.agent, "model": self.model, "t": self.temperature, "messages": messages}
-        if self.backend == "http":  # kunci jalur cli tidak boleh berubah
+        if self.backend == "http":  # the cli path key must not change
             identity.update(seed=self.seed, provider=self.provider)
-            if self.reasoning_effort:  # hanya kalau diisi, supaya kunci cache lama tetap
+            if self.reasoning_effort:  # only when set, so old cache keys stay valid
                 identity["reasoning_effort"] = self.reasoning_effort
         blob = json.dumps(identity, sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]
@@ -401,7 +402,7 @@ class Fixer:
             raise RuntimeError("opencode CLI not found on PATH")
         cmd = [exe, "run", "--format", "json", "-m", self.model]
         if sandboxed:
-            # Tanpa service latar: mematikan proses saat timeout ikut menghentikan sesinya.
+            # No background service: killing the process on timeout also ends its session.
             cmd.append("--standalone")
         if self.agent:
             cmd += ["--agent", self.agent]
@@ -409,8 +410,8 @@ class Fixer:
             cmd = ["cmd", "/c"] + cmd
         env = {k: v for k, v in os.environ.items() if not k.startswith("OPENCODE")}
         if sandboxed:
-            # opencode mengutamakan PWD daripada cwd proses, jadi PWD berisi repo
-            # membuat sesi berjalan di repo.
+            # opencode prefers PWD over the process cwd, so a PWD pointing at the repo
+            # makes the session run in the repo.
             env.pop("PWD", None)
             env.pop("OLDPWD", None)
             scratch = make_sandbox_dir()
@@ -459,10 +460,10 @@ class Fixer:
             escaped = sorted({str(t["tool"]) for t in tools if t["status"] == "completed" and t["tool"] not in SANDBOX_ALLOWED_TOOLS})
             if escaped:
                 raise RuntimeError(f"sandbox violation: tool {escaped} ran in session {session_id}")
-        # Auto-cleanup: hapus session `opencode run` yang baru dibuat supaya
-        # riwayat OpenCode tidak menumpuk session Agent B. Dipanggil SETELAH
-        # semua teks respons selesai dibaca (jangan dijalankan lebih awal).
-        if session_id and not sandboxed:  # sesi cli_sandbox disimpan sebagai bukti audit
+        # Auto-cleanup: delete the newly created `opencode run` session so the
+        # OpenCode history does not pile up Agent B sessions. Called AFTER all
+        # response text has been read (do not run it earlier).
+        if session_id and not sandboxed:  # cli_sandbox sessions are kept as audit evidence
             self._cli_delete_session(exe, session_id)
         if not text:
             err = service_error or (cp.stderr or "")[-500:]
@@ -470,11 +471,11 @@ class Fixer:
         return text
 
     def _cli_delete_session(self, exe: str, session_id: str) -> None:
-        """Hapus session yang dibuat `opencode run` (auto-cleanup, best-effort).
+        """Delete a session created by `opencode run` (auto-cleanup, best-effort).
 
-        Semua kegagalan diabaikan; metodh ini hanya dipanggil setelah respons
-        selesai dibaca. Tambahan: bila proses di-timed-out (300 s) session
-        mungkin tertinggal — kasus langka dan tidak berbahaya.
+        All failures are ignored; this method is only called after the response
+        has been read. Note: if the process times out (300 s) the session may be
+        left behind — a rare and harmless case.
         """
         if not session_id:
             return
@@ -491,7 +492,7 @@ class Fixer:
         if not self.api_key:
             raise RuntimeError(f"no API key for {self.base_url}: set FIXER_API_KEY (ZEN_API_KEY is only sent to the Zen server)")
         from openai import APITimeoutError, OpenAI
-        # max_retries=0: ulangan diam-diam di SDK tidak terhitung di batas 15 panggilan.
+        # max_retries=0: silent SDK retries do not count toward the 15-call limit.
         client = OpenAI(api_key=self.api_key, base_url=self.base_url, timeout=HTTP_TIMEOUT, max_retries=0)
         request = {"model": self.model, "messages": messages, "temperature": self.temperature}
         if self.seed is not None:
@@ -499,7 +500,7 @@ class Fixer:
         if self.reasoning_effort:
             request["reasoning_effort"] = self.reasoning_effort
         if self.provider:
-            # Khusus OpenRouter: satu provider saja, tanpa pindah otomatis.
+            # OpenRouter only: a single provider, no automatic failover.
             request["extra_body"] = {"provider": {"only": [self.provider], "allow_fallbacks": False, "require_parameters": True}}
         try:
             resp = run_with_deadline(lambda: client.chat.completions.create(**request), HTTP_TIMEOUT)
@@ -514,8 +515,8 @@ class Fixer:
             raise RuntimeError("model server returned no choices")
         content = choices[0].message.content or ""
         finish_reason = choices[0].finish_reason
-        # Tidak ada teks = tidak ada jawaban untuk dinilai, jadi ini gangguan layanan
-        # (bisa di-resume), bukan jawaban salah (FAIL tidak boleh diulang).
+        # No text = no answer to grade, so this is a service failure (can be
+        # resumed), not a wrong answer (FAIL must not be retried).
         if not content.strip():
             raise RuntimeError(f"model server returned empty content (finish_reason={finish_reason})")
         usage = None
@@ -546,9 +547,9 @@ class Fixer:
                 ok, changed, viol = line_guard(code, candidate, sus_lines)
                 if ok and changed:
                     return FixResult(candidate=candidate, changed_lines=changed, guard_ok=True, guard_violation=[], cached=True, raw_response=cached.get("response", ""), cache_key=key, attempts=0)
-                # Rekaman lama yang tidak lolos guard versi sekarang (mis. dibuat
-                # sebelum aturan struktural 5 Nov) tidak boleh dipakai: panggil
-                # model lagi (rekaman ditimpa kalau jawaban baru lolos).
+                # An old recording that does not pass the current guard (e.g. made
+                # before the 5 Nov structural rule) must not be used: call the
+                # model again (the recording is overwritten if the new answer passes).
             else:
                 self._cache_save(key, {**cached, "parse_failed": True})
 
@@ -583,8 +584,8 @@ class Fixer:
                 })
                 return FixResult(candidate=candidate, changed_lines=changed, guard_ok=True, guard_violation=[], cached=False, raw_response=text, attempts=attempt, cache_key=key)
             if ok and not changed:
-                # Model mengembalikan berkas tanpa perubahan apa pun (no-op):
-                # bug pasti masih ada, jadi ini bukan perbaikan yang sah.
+                # The model returned the file without any change (no-op): the bug
+                # is certainly still there, so this is not a valid fix.
                 error = "model returned the file unchanged (no-op)"
                 if attempt <= self.max_retries:
                     messages = messages + [

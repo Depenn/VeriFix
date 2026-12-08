@@ -1,22 +1,22 @@
-"""Perakit Tier X (Blueprint v3 §5.2, versi "nama netral + campur", keputusan user 25 Nov).
+"""Tier X assembler (Blueprint v3 §5.2, "neutral names + shuffle" version, user decision 25 Nov).
 
-Satu pasangan bug (kode rusak + kode benar) ditanam di antara modul referensi dari
-soal lain, lalu semuanya diratakan menjadi SATU modul `TopModule`:
+One bug pair (broken code + correct code) is planted among reference modules from
+other problems, then everything is flattened into ONE `TopModule`:
 
-- semua nama sinyal diganti nama netral (`n###`) yang tidak menunjukkan asal
-  sub-modulnya; hanya `clk` yang dipakai bersama;
-- semua deklarasi dikumpulkan di atas, lalu statement (assign/always/initial)
-  dari sub-modul berbeda dicampur urutannya (urutan di dalam satu sub-modul tetap);
-- sebagian input disambung ke output sub-modul lain yang lebarnya sama
-  ("rangkai"), sehingga kerucut output saling tumpang-tindih;
-- `RefModule` dirakit dengan rencana yang sama dari kode benar, jadi bedanya
-  hanya baris bug.
+- every signal name is replaced by a neutral name (`n###`) that does not reveal
+  its sub-module of origin; only `clk` is shared;
+- all declarations are collected at the top, then statements (assign/always/initial)
+  from different sub-modules are shuffled (the order inside one sub-module stays);
+- some inputs are wired to another sub-module's output of the same width
+  ("chaining"), so output cones overlap;
+- `RefModule` is assembled with the same plan from the correct code, so the only
+  difference is the bug line.
 
-Alasan: dengan awalan per sub-modul (`u07_...`), petunjuk "Output 'u07_out' has
-N mismatches" dari Agent C langsung menunjuk blok bug-nya di SEMUA kondisi,
-sehingga K1 mendapat lokalisasi gratis (lihat FACTS §7, F1).
+Rationale: with a per-sub-module prefix (`u07_...`), Agent C's hint
+"Output 'u07_out' has N mismatches" points straight at the bug block in EVERY
+condition, giving K1 free localization (see FACTS §7, F1).
 
-Fungsi utama: `stitch(...)` -> `Stitched`. Testbench: `tools/gen_diff_tb.py`.
+Main function: `stitch(...)` -> `Stitched`. Testbench: `tools/gen_diff_tb.py`.
 """
 
 from __future__ import annotations
@@ -49,11 +49,11 @@ _TOKEN = re.compile(
 
 
 class StitchError(ValueError):
-    """Modul tidak bisa dirakit (konstruksi tidak didukung)."""
+    """The module cannot be assembled (unsupported construct)."""
 
 
 def strip_comments(text: str) -> str:
-    """Hapus komentar; jumlah baris tetap sama."""
+    """Remove comments; the line count stays the same."""
     out, i, n = [], 0, len(text)
     while i < n:
         if text.startswith("/*", i):
@@ -76,7 +76,7 @@ def strip_comments(text: str) -> str:
 
 
 def tokens(text: str) -> List[Tuple[str, str, int]]:
-    """(jenis, teks, nomor baris 1-based)."""
+    """(kind, text, 1-based line number)."""
     out = []
     for m in _TOKEN.finditer(text):
         kind = m.lastgroup
@@ -93,7 +93,7 @@ def rename_text(text: str, mapping: Dict[str, str]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Parsing satu modul
+# Parsing one module
 # ---------------------------------------------------------------------------
 
 
@@ -102,7 +102,7 @@ class Port:
     direction: str  # input / output / inout
     kind: str  # "", wire, reg, logic
     signed: bool
-    range_text: str  # "" atau "[7:0]"
+    range_text: str  # "" or "[7:0]"
     name: str
 
     @property
@@ -115,8 +115,8 @@ class Port:
 
 @dataclass
 class Chunk:
-    kind: str  # "decl" atau "stmt"
-    first: int  # baris pertama (nomor baris di teks modul, 1-based)
+    kind: str  # "decl" or "stmt"
+    first: int  # first line (line number in the module text, 1-based)
     last: int
 
 
@@ -125,8 +125,8 @@ class Module:
     name: str
     ports: List[Port]
     chunks: List[Chunk]
-    lines: List[str]  # teks modul tanpa komentar, per baris
-    identifiers: List[str]  # urutan kemunculan, tanpa duplikat
+    lines: List[str]  # module text without comments, per line
+    identifiers: List[str]  # order of appearance, no duplicates
 
     def chunk_text(self, c: Chunk) -> List[str]:
         return [l.rstrip() for l in self.lines[c.first - 1:c.last]]
@@ -283,7 +283,7 @@ def parse_module(text: str) -> Module:
             q = _skip_to_semicolon(body, p)
             kind = "decl"
             if w == "typedef":
-                typedefs.add(body[q - 2][1])  # `typedef ... Nama;`
+                typedefs.add(body[q - 2][1])  # `typedef ... Name;`
         elif w == "assign":
             q = _skip_to_semicolon(body, p)
             kind = "stmt"
@@ -298,7 +298,7 @@ def parse_module(text: str) -> Module:
             raise StitchError(f"unsupported module item starting with '{w}' (line {body[p][2]})")
         chunks.append(Chunk(kind, body[p][2], body[q - 1][2]))
         p = q
-    # Dua item di baris yang sama digabung jadi satu potongan.
+    # Two items on the same line are merged into one chunk.
     merged: List[Chunk] = []
     for c in chunks:
         if merged and c.first <= merged[-1].last:
@@ -317,7 +317,7 @@ def parse_module(text: str) -> Module:
 
 
 # ---------------------------------------------------------------------------
-# Perakitan
+# Assembly
 # ---------------------------------------------------------------------------
 
 
@@ -326,25 +326,25 @@ class SubInfo:
     problem: str
     role: str  # "target" / "filler"
     rename: Dict[str, str]
-    chained_inputs: Dict[str, str]  # nama input asli -> nama output produsen (baru)
+    chained_inputs: Dict[str, str]  # original input name -> producer output name (new)
     ports: List[Port]
 
 
 @dataclass
 class Stitched:
-    top: str  # TopModule (kode rusak)
-    ref: str  # RefModule (kode benar), kunci jawaban
-    bug_lines: List[int]  # nomor baris di `top` yang berbeda dari `ref`
-    fragment: Tuple[int, int]  # potongan (assign/always) yang memuat bug, di `top`
-    top_inputs: List[Port]  # port input `top` (nama baru), tanpa clk
+    top: str  # TopModule (broken code)
+    ref: str  # RefModule (correct code), answer key
+    bug_lines: List[int]  # line numbers in `top` that differ from `ref`
+    fragment: Tuple[int, int]  # chunk (assign/always) containing the bug, in `top`
+    top_inputs: List[Port]  # `top` input ports (new names), without clk
     top_outputs: List[Port]
     has_clk: bool
-    resets: Dict[str, int]  # nama baru -> level aktif
+    resets: Dict[str, int]  # new name -> active level
     subs: List[SubInfo]
-    chains: List[Tuple[int, str, int, str]]  # (produsen, output, konsumen, input), nama asli
-    downstream_outputs: List[str]  # output (nama baru) yang bisa terpengaruh bug
-    code_lines: int  # baris kode tidak kosong di `top`
-    spec_sections: List[Tuple[int, str]] = field(default_factory=list)  # (indeks sub, teks)
+    chains: List[Tuple[int, str, int, str]]  # (producer, output, consumer, input), original names
+    downstream_outputs: List[str]  # outputs (new names) that the bug can affect
+    code_lines: int  # non-blank code lines in `top`
+    spec_sections: List[Tuple[int, str]] = field(default_factory=list)  # (sub index, text)
 
 
 def _decl(p: Port, name: str) -> str:
@@ -360,7 +360,7 @@ def _decl(p: Port, name: str) -> str:
 
 
 def _merge(rng: random.Random, seqs: List[List]) -> List:
-    """Gabung acak beberapa daftar; urutan di dalam tiap daftar tetap."""
+    """Randomly merge several lists; the order inside each list stays."""
     seqs = [list(s) for s in seqs if s]
     out = []
     while seqs:
@@ -377,7 +377,7 @@ def _merge(rng: random.Random, seqs: List[List]) -> List:
 
 def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_problem: str,
            fillers: List[Tuple[str, str]], seed: int, chain_prob: float = 0.5) -> Stitched:
-    """`fillers`: [(problem, teks RefModule)]."""
+    """`fillers`: [(problem, RefModule text)]."""
     rng = random.Random(seed)
     mb, mf = parse_module(target_buggy), parse_module(target_fixed)
     if [(c.kind, c.first, c.last) for c in mb.chunks] != [(c.kind, c.first, c.last) for c in mf.chunks]:
@@ -390,7 +390,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
 
     mods = [(target_problem, "target", mb, mf)] + [(p, "filler", parse_module(t), None) for p, t in fillers]
 
-    # Nama netral, unik di seluruh modul.
+    # Neutral names, unique across the whole module.
     n_ids = sum(len(set(m[2].identifiers) | set(m[3].identifiers if m[3] else [])) for m in mods)
     pool = [f"n{k:03d}" for k in range(1, max(999, 2 * n_ids) + 1)]
     rng.shuffle(pool)
@@ -404,7 +404,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
             ren[nm] = "clk" if is_clk else next(pool_it)
         subs.append(SubInfo(prob, role, ren, {}, m.ports))
 
-    # Rangkai: input konsumen diambil dari output produsen yang lebih awal (DAG).
+    # Chaining: a consumer input is taken from an earlier producer output (DAG).
     order = list(range(len(mods)))
     rng.shuffle(order)
     pos = {s: k for k, s in enumerate(order)}
@@ -427,7 +427,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
         for orig, src in s.chained_inputs.items():
             s.rename[orig] = src
 
-    # Header TopModule/RefModule.
+    # TopModule/RefModule header.
     has_clk = any(p.name == "clk" and p.direction == "input" for s in subs for p in s.ports)
     hdr_inputs, hdr_outputs, resets = [], [], {}
     for s in subs:
@@ -444,7 +444,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
     rng.shuffle(hdr)
     if has_clk:
         hdr.insert(0, Port("input", "", False, "", "clk"))
-    # Input yang disambung butuh deklarasi? Tidak: namanya diganti nama output produsen.
+    # Do chained inputs need a declaration? No: the name is replaced by the producer output name.
 
     def body_chunks(version: str):
         decls, stmts = [], []
@@ -459,7 +459,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
             stmts.append(st)
         return decls, stmts
 
-    # Urutan dicampur SEKALI dan dipakai untuk kedua versi.
+    # The order is shuffled ONCE and used for both versions.
     decls_b, stmts_b = body_chunks("buggy")
     decls_f, stmts_f = body_chunks("fixed")
     order_d = _merge(rng, [[(it[0], it[1]) for it in d] for d in decls_b])
@@ -477,7 +477,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
         where = {}
         dl, sl = lookup(decls), lookup(stmts)
         for key in order_d:
-            where[key] = len(lines) + 1  # bug bisa di deklarasi (mis. nilai parameter)
+            where[key] = len(lines) + 1  # the bug may be in a declaration (e.g. a parameter value)
             for t in dl[key]:
                 lines.append("  " + t.strip() if t.strip() else "")
         lines.append("")
@@ -503,7 +503,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
     if not bug_lines or not all(fragment[0] <= b <= fragment[1] for b in bug_lines):
         raise StitchError(f"bug lines {bug_lines} outside fragment {fragment}")
 
-    # Output yang bisa terpengaruh: target + semua sub yang (lewat rangkai) bergantung padanya.
+    # Outputs that can be affected: the target + every sub that (through chaining) depends on it.
     affected = {0}
     changed = True
     while changed:
@@ -525,7 +525,7 @@ def stitch(target_buggy: str, target_fixed: str, target_bug_line: int, target_pr
 
 
 # ---------------------------------------------------------------------------
-# Spec gabungan
+# Combined spec
 # ---------------------------------------------------------------------------
 
 _INTRO = re.compile(r"I would like you to implement a module named TopModule with the following\s+interface\.", re.S)

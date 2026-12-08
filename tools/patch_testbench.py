@@ -85,10 +85,10 @@ def main() -> None:
     for r in sorted(SRC.glob("*_ref.sv")):
         (DST / r.name).write_text(r.read_text(encoding="utf-8", errors="replace"), encoding="utf-8")
 
-    print(f"ditulis : {done} berkas test.sv")
-    print(f"  perlu patch : {done - skipped}")
-    print(f"  sudah pas   : {skipped}")
-    print(f"tujuan  : {DST}")
+    print(f"written : {done} test.sv files")
+    print(f"  need patch  : {done - skipped}")
+    print(f"  already ok  : {skipped}")
+    print(f"target  : {DST}")
     if skipped:
         print("\nCHECK manually — files that are 'already patched' have no $dumpvars pattern:")
         for t in tests:

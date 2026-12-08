@@ -1,22 +1,25 @@
-"""Hakim akhir v3 (Blueprint v3 §4.1 butir 4). HANYA untuk evaluasi, tidak pernah
-jadi umpan balik ke Agent B.
+"""v3 final judge (Blueprint v3 §4.1 item 4). For evaluation ONLY, never used as
+feedback to Agent B.
 
-Dua lapis:
-1. Ekuivalensi formal (Yosys 0.66): kandidat `TopModule` vs referensi `RefModule`.
-   - `clk2fflogic`: clock jadi input biasa, jadi beda posedge/negedge dan reset
-     asinkron ikut terlihat (tanpa ini, mutasi `posedge_to_negedge` dinilai setara).
-   - Register tanpa `initial` mulai dari X (`-set-init-undef -enable_undef`), dan
-     X di referensi cocok dengan apa pun (`miter -ignore_gold_x`). Ini sama dengan
-     aturan testbench VerilogEval. Dengan `-set-init-zero`, mutasi `initial_value`
-     dinilai setara (dicoba 25 Nov, Prob104), jadi opsi itu tidak dipakai.
-   - `sat -tempinduct`: SETARA kalau induksi terbukti, BEDA kalau ada contoh dari
-     keadaan awal, TAK-TAHU kalau sampai `maxsteps` tidak ada contoh tapi induksi
-     belum terbukti, atau Yosys kehabisan waktu / error.
-2. Stimulus baru: testbench diferensial acak (`tools/gen_diff_tb.py`) dengan seed
-   yang tidak pernah dipakai selama perbaikan.
+Two layers:
+1. Formal equivalence (Yosys 0.66): candidate `TopModule` vs reference `RefModule`.
+   - `clk2fflogic`: the clock becomes an ordinary input, so posedge/negedge
+     differences and asynchronous reset are visible (without this, the
+     `posedge_to_negedge` mutation is judged equivalent).
+   - Registers without `initial` start at X (`-set-init-undef -enable_undef`), and
+     X in the reference matches anything (`miter -ignore_gold_x`). This matches
+     the VerilogEval testbench rules. With `-set-init-zero`, the `initial_value`
+     mutation is judged equivalent (tried 25 Nov, Prob104), so that option is not
+     used.
+   - `sat -tempinduct`: `EQUIVALENT` if induction is proven, `DIFFERENT` if there
+     is a counterexample from the initial state, `UNKNOWN` if `maxsteps` is reached
+     with no counterexample but induction is unproven, or Yosys runs out of time /
+     errors.
+2. Fresh stimulus: random differential testbench (`tools/gen_diff_tb.py`) with
+   seeds never used during repair.
 
-Istilah laporan: lolos = PASS testbench umpan balik; benar = lolos + stimulus baru
-PASS + formal bukan BEDA. Jumlah TAK-TAHU selalu dilaporkan.
+Report terms: passed = PASS on the feedback testbench; correct = passed + fresh
+stimulus PASS + formal is not `DIFFERENT`. The `UNKNOWN` count is always reported.
 """
 
 from __future__ import annotations
@@ -37,7 +40,21 @@ from tools.stitch import RESET_NAMES, parse_module
 YOSYS = Path(r"C:\msys64\ucrt64\bin\yosys.exe")
 FORMAL_TIMEOUT = 300
 MAX_STEPS = 24
-FRESH_SEEDS = (7001, 7002, 7003)  # tidak dipakai di mana pun selama perbaikan
+FRESH_SEEDS = (7001, 7002, 7003)  # never used anywhere during repair
+
+VERDICT_EQUIVALENT = "EQUIVALENT"
+VERDICT_DIFFERENT = "DIFFERENT"
+VERDICT_UNKNOWN = "UNKNOWN"
+VERDICTS = (VERDICT_EQUIVALENT, VERDICT_DIFFERENT, VERDICT_UNKNOWN)
+# Historical result files use the Indonesian labels; map them on read.
+LEGACY_VERDICTS = {"SETARA": VERDICT_EQUIVALENT, "BEDA": VERDICT_DIFFERENT, "TAK-TAHU": VERDICT_UNKNOWN}
+
+
+def normalize_verdict(value: Optional[str]) -> Optional[str]:
+    """Map historical Indonesian verdict labels to English; pass other values through."""
+    if value is None:
+        return None
+    return LEGACY_VERDICTS.get(value, value)
 
 
 def _yosys() -> str:
@@ -47,7 +64,7 @@ def _yosys() -> str:
 
 @dataclass
 class FormalResult:
-    verdict: str  # SETARA / BEDA / TAK-TAHU
+    verdict: str  # EQUIVALENT / DIFFERENT / UNKNOWN
     detail: str = ""
     seconds: float = 0.0
 
@@ -56,12 +73,12 @@ _ALWAYS_COMB = re.compile(r"(?<![A-Za-z0-9_$])always_comb(?![A-Za-z0-9_$])")
 
 
 def _for_formal(text: str) -> str:
-    """`always_comb` -> `always @*` untuk Yosys saja.
+    """`always_comb` -> `always @*` for Yosys only.
 
-    Yosys menolak `always_comb` yang membentuk latch (mis. `next` FSM tanpa nilai
-    bawaan) dengan ERROR, sehingga 82 pasangan jadi TAK-TAHU. Untuk simulasi dan
-    sintesis artinya sama; latch-nya dimodelkan `clk2fflogic`. Teks kandidat yang
-    dinilai simulator tidak diubah.
+    Yosys rejects an `always_comb` that forms a latch (e.g. an FSM `next` without a
+    default value) with ERROR, turning 82 pairs into UNKNOWN. For simulation and
+    synthesis the meaning is the same; the latch is modeled by `clk2fflogic`. The
+    candidate text graded by the simulator is not changed.
     """
     return _ALWAYS_COMB.sub("always @*", text)
 
@@ -72,8 +89,8 @@ def formal_equiv(ref_text: str, cand_text: str, timeout: int = FORMAL_TIMEOUT, m
     with tempfile.TemporaryDirectory(prefix="verifix_eq_") as d:
         Path(d, "ref.sv").write_text(_for_formal(ref_text), encoding="utf-8", newline="\n")
         Path(d, "cand.sv").write_text(_for_formal(cand_text), encoding="utf-8", newline="\n")
-        # proc -norom: tanpa ini, `case` jadi ROM ($meminit) yang tidak punya model
-        # SAT ("No SAT model available", 72 pasangan TAK-TAHU pada uji 25 Nov).
+        # proc -norom: without this, `case` becomes a ROM ($meminit) with no SAT
+        # model ("No SAT model available", 72 UNKNOWN pairs in the 25 Nov test).
         script = (
             "read_verilog -sv ref.sv; read_verilog -sv cand.sv; proc -norom; opt_clean; clk2fflogic; "
             "miter -equiv -flatten -make_outputs -ignore_gold_x RefModule TopModule miter; hierarchy -top miter; "
@@ -82,22 +99,22 @@ def formal_equiv(ref_text: str, cand_text: str, timeout: int = FORMAL_TIMEOUT, m
         try:
             p = subprocess.run([_yosys(), "-p", script], cwd=d, capture_output=True, text=True, errors="ignore", timeout=timeout)
         except subprocess.TimeoutExpired:
-            return FormalResult("TAK-TAHU", f"yosys timeout {timeout}s", round(time.time() - t0, 1))
+            return FormalResult(VERDICT_UNKNOWN, f"yosys timeout {timeout}s", round(time.time() - t0, 1))
     out = (p.stdout or "") + (p.stderr or "")
     secs = round(time.time() - t0, 1)
     if "Induction step proven: SUCCESS" in out:
-        return FormalResult("SETARA", "induction proven", secs)
+        return FormalResult(VERDICT_EQUIVALENT, "induction proven", secs)
     if "model found for base case: FAIL" in out:
         m = re.findall(r"\[base case (\d+)\]", out)
-        return FormalResult("BEDA", f"counterexample at step {m[-1] if m else '?'}", secs)
+        return FormalResult(VERDICT_DIFFERENT, f"counterexample at step {m[-1] if m else '?'}", secs)
     if "Reached maximum number of time steps" in out:
-        return FormalResult("TAK-TAHU", f"no counterexample within {max_steps} steps, induction not proven", secs)
+        return FormalResult(VERDICT_UNKNOWN, f"no counterexample within {max_steps} steps, induction not proven", secs)
     err = next((l.strip() for l in out.splitlines() if l.startswith("ERROR")), "unknown yosys outcome")
-    return FormalResult("TAK-TAHU", err[:200], secs)
+    return FormalResult(VERDICT_UNKNOWN, err[:200], secs)
 
 
 def single_module_ports(ref_text: str) -> SimpleNamespace:
-    """Bentuk yang dipakai `gen_tb` untuk satu modul (Tier S)."""
+    """Shape used by `gen_tb` for a single module (Tier S)."""
     m = parse_module(ref_text)
     ins = [p for p in m.ports if p.direction == "input" and p.name != "clk"]
     return SimpleNamespace(
@@ -108,7 +125,7 @@ def single_module_ports(ref_text: str) -> SimpleNamespace:
 
 
 def fresh_stimulus(ref_text: str, cand_text: str, work: Path, seeds: Sequence[int] = FRESH_SEEDS, ports=None) -> dict:
-    """PASS di semua seed baru? `ports`: Stitched (Tier X) atau None (dibaca dari ref)."""
+    """PASS on every fresh seed? `ports`: Stitched (Tier X) or None (read from ref)."""
     ports = ports or single_module_ports(ref_text)
     v = Validator(workdir=work / "_v")
     out = {}
@@ -126,7 +143,7 @@ def fresh_stimulus(ref_text: str, cand_text: str, work: Path, seeds: Sequence[in
 def judge(ref_text: str, cand_text: str, lolos: bool, work: Path, ports=None, formal: bool = True) -> dict:
     fresh = fresh_stimulus(ref_text, cand_text, work, ports=ports)
     fr: Optional[FormalResult] = formal_equiv(ref_text, cand_text) if formal else None
-    benar = bool(lolos and fresh["ok"] and (fr is None or fr.verdict != "BEDA"))
+    benar = bool(lolos and fresh["ok"] and (fr is None or fr.verdict != VERDICT_DIFFERENT))
     return {
         "lolos": lolos, "fresh_ok": fresh["ok"], "fresh": fresh["seeds"],
         "formal": fr.verdict if fr else None, "formal_detail": fr.detail if fr else None,

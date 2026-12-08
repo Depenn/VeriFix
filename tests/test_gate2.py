@@ -35,7 +35,7 @@ def test_main_sample_is_30_distinct_dev_problems_covering_all_operators():
     assert len(chosen) == 30
     assert len({r["problem"] for r in chosen}) == 30
     assert {r["operator"] for r in chosen} == {r["operator"] for r in rows}
-    assert all(int(r["problem"][4:7]) <= 127 for r in chosen), "heldout harus tetap utuh"
+    assert all(int(r["problem"][4:7]) <= 127 for r in chosen), "heldout must stay intact"
 
 
 def test_allocation_sums_to_n():
@@ -47,7 +47,7 @@ def test_allocation_sums_to_n():
 
 def test_manifest_ignores_comments_and_blank_lines(tmp_path):
     p = tmp_path / "m.txt"
-    p.write_text("# judul\n\nA\nB  # catatan\n", encoding="utf-8")
+    p.write_text("# title\n\nA\nB  # note\n", encoding="utf-8")
     assert rp.read_manifest(p) == ["A", "B"]
 
 
@@ -62,12 +62,12 @@ def test_resume_retries_errors_and_outages_but_keeps_final_results(tmp_path):
     p = tmp_path / "s.csv"
     _write(p, [
         {"pair": "ok", "status": "PASS", "reason": "ok", "passed": True},
-        {"pair": "gagal", "status": "FAIL", "reason": "max_iters", "passed": False},
+        {"pair": "failed", "status": "FAIL", "reason": "max_iters", "passed": False},
         {"pair": "crash", "status": "ERROR", "reason": "x", "passed": False},
-        {"pair": "mati", "status": "LIMIT", "reason": "api_unavailable", "passed": False},
+        {"pair": "dead", "status": "LIMIT", "reason": "api_unavailable", "passed": False},
     ])
     done = rp.load_done_rows(p)
-    assert [r["pair"] for r in done] == ["ok", "gagal"]
+    assert [r["pair"] for r in done] == ["ok", "failed"]
     assert done[0]["passed"] is True and done[1]["passed"] is False
 
 
@@ -108,11 +108,11 @@ def test_outage_stops_batch_and_resume_finishes_it(monkeypatch, tmp_path):
     with pytest.raises(SystemExit) as e:
         _run_main(monkeypatch, tmp_path, names)
     assert e.value.code == 3
-    assert FakeOrch.ran == names[:2], "pasangan sesudah layanan mati tidak boleh dijalankan"
+    assert FakeOrch.ran == names[:2], "pairs after the service dies must not run"
 
     FakeOrch.ran, FakeOrch.down = [], set()
     _run_main(monkeypatch, tmp_path, names, "--resume")
-    assert FakeOrch.ran == names[1:], "yang sudah PASS dilewati, yang kena gangguan diulang"
+    assert FakeOrch.ran == names[1:], "pairs that already PASS are skipped, interrupted pairs are retried"
     rows = list(csv.DictReader((tmp_path / "out" / "batch_summary.csv").open(encoding="utf-8")))
     assert sorted(r["pair"] for r in rows) == sorted(names)
     assert all(r["status"] == "PASS" for r in rows)
@@ -177,7 +177,7 @@ def test_tampering_fails_g2(tmp_path):
 
 def test_replay_requires_zero_api_calls(tmp_path):
     out = _fake_run(tmp_path, _pair()["fixed"])
-    assert _checks(out)["G5"][1] is False, "replay yang belum dijalankan tidak boleh lulus"
+    assert _checks(out)["G5"][1] is False, "a replay that has not run must not pass"
     rep = tmp_path / "rep"
     rep.mkdir()
     _write(rep / "batch_summary.csv", [{"pair": PAIR, "status": "PASS", "api_calls": 2}])

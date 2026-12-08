@@ -209,14 +209,14 @@ def test_rejected_attempt_is_not_replayed_from_cache(tmp_path):
     val = StubValidator([fail(5)] + [fail(9)] * 10)
     rec = mk_orch(tmp_path, fixer, val, max_iters=3, max_api_calls=10).run(BUGGY, "tb.sv", key="t_cache")
     assert rec["status"] == "FAIL"
-    assert len(calls) == 3, f"model hanya dipanggil {len(calls)}x dalam 3 iterasi"
+    assert len(calls) == 3, f"model was called only {len(calls)}x in 3 iterations"
     assert rec["api_calls"] == 3
     assert all(not it["cached"] for it in rec["iterations"][1:])
 
 
 def test_suspects_are_recorded_per_iteration(tmp_path):
     rec = mk_orch(tmp_path, StubFixer([cand("a")]), StubValidator([fail(3), PASS])).run(BUGGY, "tb.sv", key="t_sus")
-    assert rec["iterations"][1]["suspects"], "baris curiga Agent A harus terekam untuk analisis fase 8-9"
+    assert rec["iterations"][1]["suspects"], "Agent A suspect lines must be recorded for phase 8-9 analysis"
 
 
 # ---------------------------------------------------------------------------
@@ -265,7 +265,7 @@ def test_real_call_count_never_exceeds_hard_limit(tmp_path):
 
     def always_unparseable(self, messages):
         calls.append(1)
-        return "maaf, saya tidak bisa"
+        return "sorry, I cannot do that"
 
     fixer = Fixer(results_dir=str(tmp_path / "results"), max_retries=1)
     fixer._call_api = always_unparseable.__get__(fixer)

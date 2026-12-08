@@ -199,7 +199,7 @@ def test_keep_alive_bytes_cannot_extend_the_deadline(tmp_path, serve, monkeypatc
 @pytest.mark.parametrize("content,extra", [
     ("", {}),
     ("   \n", {}),
-    (None, {"reasoning_content": "model hanya berpikir, tanpa jawaban"}),
+    (None, {"reasoning_content": "model only thinks, no answer"}),
 ])
 def test_empty_content_is_a_service_error_not_a_wrong_answer(tmp_path, serve, content, extra):
     s = serve(lambda h: send_json(h, completion(content, **extra)))
@@ -251,7 +251,7 @@ def test_unreachable_server_is_a_service_error(tmp_path, serve):
 
 
 def test_real_wrong_answers_are_not_service_errors(tmp_path, serve):
-    s = serve(lambda h: send_json(h, completion("maaf, saya tidak bisa")))
+    s = serve(lambda h: send_json(h, completion("sorry, I cannot do that")))
     r = fix(http_fixer(tmp_path, s))
     assert r.infra_error is False and r.error == "no valid Verilog code in response"
     assert len(s.requests) == 2  # 1 + a retry that counts toward attempts

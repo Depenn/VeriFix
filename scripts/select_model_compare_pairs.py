@@ -58,10 +58,10 @@ def main() -> None:
                 chosen.append(r["pair"])
                 taken += 1
         if taken != seats[op]:
-            raise SystemExit(f"tidak cukup soal untuk operator {op}")
+            raise SystemExit(f"not enough problems for operator {op}")
 
     MANIFEST.write_text("\n".join(sorted(chosen)) + "\n", encoding="utf-8", newline="\n")
-    print(f"pool {len(pool)} pasangan, {len({r['problem'] for r in pool})} soal; kursi {seats}")
+    print(f"pool {len(pool)} pairs, {len({r['problem'] for r in pool})} problems; seats {seats}")
     print(Counter(p.split("__")[1] for p in chosen))
     print("\n".join(sorted(chosen)))
 

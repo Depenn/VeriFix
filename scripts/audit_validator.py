@@ -63,11 +63,11 @@ def main() -> None:
     n = len(rows)
     old_pass = [r for r in rows if r["old_verdict"] == "PASS"]
     new_pass = [r for r in rows if r["new_verdict"] == "PASS"]
-    print(f"kode rusak             : {n}")
-    print(f"PASS palsu aturan lama : {len(old_pass)} ({len(old_pass) / n * 100:.1f}%)")
-    print(f"PASS palsu aturan baru : {len(new_pass)}")
+    print(f"broken code            : {n}")
+    print(f"false PASS, old rule   : {len(old_pass)} ({len(old_pass) / n * 100:.1f}%)")
+    print(f"false PASS, new rule   : {len(new_pass)}")
     probs = sorted({r['pair'].split('__')[0] for r in old_pass})
-    print(f"soal terdampak         : {len(probs)}")
+    print(f"affected problems      : {len(probs)}")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,9 @@
-"""Select pairs for the F4 ladder test (Documentation/F4/Rencana.md). Deterministic.
+"""Select pairs for the F4 ladder test (Documentation/F4/Plan.md). Deterministic.
 
 - Source: `data/stitched/X400_tune` (dev, Prob001-127), only those that pass 4 checks.
 - Never used before for repair (F1, F1 extension, reserve, K3 dev).
 - Two strata based on frozen Agent A v3 Top-1 in `eval/agent_a_v3_tune_eval.json`:
-  `meleset` (rank-1 fragment does not contain the bug) and `kena`. The stratum is set with
+  `meleset` (miss: rank-1 fragment does not contain the bug) and `kena` (hit). The stratum is set with
   `bug_line` (answer key) ONLY for selection; it never enters the prompt.
 - 20 per stratum, at most 2 pairs per problem across the whole sample, seed 20261126.
 
@@ -47,8 +47,8 @@ def main() -> None:
             per_problem[prob] += 1
             out.append((name, r))
             k += 1
-    print(f"# F4 tangga: {len(out)} pasangan X400_tune dev, seed {SEED}, {PER_STRATUM}/lapis, maks {PER_PROBLEM}/soal")
-    print(f"# kandidat: meleset {len(strata['meleset'])}, kena {len(strata['kena'])} (setelah buang {len(used)} yang sudah dipakai)")
+    print(f"# F4 ladder: {len(out)} X400_tune dev pairs, seed {SEED}, {PER_STRATUM}/stratum, max {PER_PROBLEM}/problem")
+    print(f"# candidates: meleset {len(strata['meleset'])}, kena {len(strata['kena'])} (after dropping {len(used)} already used)")
     for name, r in out:
         print(f"{r['pair']}  # {name} {r['operator']}")
 

@@ -228,7 +228,7 @@ class Localizer:
                 else:
                     sm = SENS_SINGLE.search(l)
                     if sm:
-                        add(i, "SENS1", f"always @({sm.group(1)}) - mungkin harus @(*)", s)
+                        add(i, "SENS1", f"always @({sm.group(1)}) - probably should be @(*)", s)
                     elif "@" in l:
                         add(i, "SENS", "multi-signal sensitivity list without '*'", s)
 
@@ -252,7 +252,7 @@ class Localizer:
             # --- assign -----------------------------------------------------
             if re.match(r"^\s*assign\b", l):
                 if re.search(r"=\s*~", l):
-                    add(i, "NEG_RHS", "assign dengan RHS dinegasi (~...)", s)
+                    add(i, "NEG_RHS", "assign with a negated RHS (~...)", s)
                 add(i, "ASSIGN", "assign line", s)
 
             # --- comparison -------------------------------------------------
@@ -271,7 +271,7 @@ class Localizer:
 
             # --- case / initial ---------------------------------------------
             if re.search(r"\bcase[zx]?\b", l):
-                add(i, "A5", "pernyataan case", s)
+                add(i, "A5", "case statement", s)
             if CASE_ITEM.match(l):
                 add(i, "A5v", "case label value", s)
             if re.search(r"\binitial\b", l):
@@ -343,7 +343,7 @@ def unique_by_line(ranked: List[Suspect]) -> List[Suspect]:
     out = []
     for ln, s in first.items():
         if ln in extra:
-            s = Suspect(line=s.line, signal=s.signal, reason=f"{s.reason} (juga cocok: {', '.join(extra[ln])})",
+            s = Suspect(line=s.line, signal=s.signal, reason=f"{s.reason} (also matches: {', '.join(extra[ln])})",
                         confidence=s.confidence, rule=s.rule, evidence=s.evidence)
         out.append(s)
     return out

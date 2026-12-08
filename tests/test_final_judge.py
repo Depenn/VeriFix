@@ -9,7 +9,16 @@ import pytest
 
 from src.agent_c_validator import ValidationResult, Validator, graded_score
 from src.evidence import build_evidence, render_evidence
-from src.final_judge import YOSYS, formal_equiv, fresh_stimulus, judge
+from src.final_judge import (
+    VERDICT_DIFFERENT,
+    VERDICT_EQUIVALENT,
+    VERDICT_UNKNOWN,
+    YOSYS,
+    formal_equiv,
+    fresh_stimulus,
+    judge,
+    normalize_verdict,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 HAS_YOSYS = shutil.which("yosys") is not None or YOSYS.exists()
@@ -33,15 +42,23 @@ def pair(name):
 ])
 def test_formal_judge_separates_fixed_from_buggy(name):
     d, ref = pair(name)
-    assert formal_equiv(ref, d["fixed"]).verdict == "SETARA"
-    assert formal_equiv(ref, d["buggy"]).verdict == "BEDA"
+    assert formal_equiv(ref, d["fixed"]).verdict == VERDICT_EQUIVALENT
+    assert formal_equiv(ref, d["buggy"]).verdict == VERDICT_DIFFERENT
 
 
 @pytest.mark.skipif(not HAS_YOSYS, reason="yosys is not available")
-def test_rewritten_but_equivalent_code_is_setara():
+def test_rewritten_but_equivalent_code_is_equivalent():
     _, ref = pair("Prob012_xnorgate__logic_invert__L8")
     cand = "module TopModule(input a, input b, output out);\n  assign out = (a == b);\nendmodule\n"
-    assert formal_equiv(ref, cand).verdict == "SETARA"
+    assert formal_equiv(ref, cand).verdict == VERDICT_EQUIVALENT
+
+
+def test_legacy_verdicts_are_normalized():
+    assert normalize_verdict("SETARA") == VERDICT_EQUIVALENT
+    assert normalize_verdict("BEDA") == VERDICT_DIFFERENT
+    assert normalize_verdict("TAK-TAHU") == VERDICT_UNKNOWN
+    assert normalize_verdict(VERDICT_EQUIVALENT) == VERDICT_EQUIVALENT
+    assert normalize_verdict(None) is None
 
 
 def test_fresh_stimulus_and_judge(tmp_path):

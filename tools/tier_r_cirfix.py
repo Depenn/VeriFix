@@ -1,4 +1,4 @@
-"""Feasibility test of Tier R from CirFix (F5, `Documentation/F5/Rencana.md` §6). 4-hour limit.
+"""Feasibility test of Tier R from CirFix (F5, `Documentation/F5/Plan.md` §6). 4-hour limit.
 
 CirFix (Ahmad et al., ASPLOS 2022; github.com/hammad-a/verilog_repair, MIT licence):
 bugs were planted by three hardware experts (files `*_wadden_*`, `*_kgoliya_*`, `*_ssscrazy_*`).

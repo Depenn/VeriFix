@@ -24,7 +24,7 @@ def build(problem: str) -> tuple[bool, str]:
     ref = DATASET / f"{problem}_ref.sv"
     test = DATASET / f"{problem}_test.sv"
     if not ref.exists() or not test.exists():
-        return False, f"berkas soal tidak ditemukan: {ref.name} / {test.name}"
+        return False, f"problem files not found: {ref.name} / {test.name}"
 
     out_dir = WORK / problem
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -50,7 +50,7 @@ def build(problem: str) -> tuple[bool, str]:
         text=True,
     )
     if comp.returncode != 0 or not exe.exists():
-        return False, "KOMPILE GAGAL\n" + comp.stdout + comp.stderr
+        return False, "COMPILE FAILED\n" + comp.stdout + comp.stderr
 
     run = subprocess.run(
         [str(ICARUS / "vvp.exe"), str(exe)],
@@ -68,7 +68,7 @@ def main() -> None:
     print("=" * 50)
 
     vcd = WORK / PROBLEM / "wave.vcd"
-    print(f"VCD terbentuk : {'YA' if vcd.exists() else 'TIDAK'}")
+    print(f"VCD created   : {'YES' if vcd.exists() else 'NO'}")
 
     m = re.search(r"Mismatches:\s*(\d+)\s+in\s+(\d+)", output)
     if not m:
@@ -77,9 +77,9 @@ def main() -> None:
 
     bad, total = int(m.group(1)), int(m.group(2))
     if bad == 0 and total > 0:
-        print(f"HASIL: LOLOS — {total} sampel, 0 mismatch")
+        print(f"RESULT: PASS — {total} samples, 0 mismatches")
         sys.exit(0)
-    print(f"HASIL: GAGAL — {bad} mismatch dari {total} sampel")
+    print(f"RESULT: FAIL — {bad} mismatches out of {total} samples")
     sys.exit(1)
 
 

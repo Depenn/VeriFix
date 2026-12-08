@@ -65,14 +65,14 @@ def run_sim(ref: Path, dut_src: str, test: Path, tag: str) -> tuple[str, int]:
 
 
 def main() -> None:
-    print(f"{'soal':<24}{'ref':<14}{'disuntik':<14}kesimpulan")
+    print(f"{'problem':<24}{'ref':<14}{'injected':<14}conclusion")
     print("-" * 66)
     ok = bad = 0
 
     for p in PROBLEMS:
         ref, test = DATA / f"{p}_ref.sv", DATA / f"{p}_test.sv"
         if not ref.exists() or not test.exists():
-            print(f"{p:<24}{'-':<14}{'-':<14}berkas tidak ada")
+            print(f"{p:<24}{'-':<14}{'-':<14}files not found")
             bad += 1
             continue
 
@@ -85,10 +85,10 @@ def main() -> None:
 
         good = (v_base == "PASS" and v_mut == "FAIL")
         ok, bad = ok + good, bad + (not good)
-        print(f"{p:<24}{v_base:<14}{v_mut:<14}{'OK' if good else 'PERIKSA'}  (n={n_base})")
+        print(f"{p:<24}{v_base:<14}{v_mut:<14}{'OK' if good else 'CHECK'}  (n={n_base})")
 
     print("-" * 66)
-    print(f"lolos {ok}/{len(PROBLEMS)}, perlu diperiksa {bad}")
+    print(f"passed {ok}/{len(PROBLEMS)}, need checking {bad}")
     sys.exit(0 if bad == 0 else 1)
 
 

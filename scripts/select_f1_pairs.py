@@ -76,8 +76,8 @@ def main() -> None:
     rng.shuffle(reserve)
     MAIN.write_text("\n".join(main_pairs) + "\n", encoding="utf-8", newline="\n")
     RESERVE.write_text("\n".join(reserve) + "\n", encoding="utf-8", newline="\n")
-    print(f"pool {len(pool)} pasangan, {len({r['problem'] for r in pool})} soal")
-    print("utama", len(main_pairs), Counter(p.split("__")[1] for p in main_pairs))
+    print(f"pool {len(pool)} pairs, {len({r['problem'] for r in pool})} problems")
+    print("main", len(main_pairs), Counter(p.split("__")[1] for p in main_pairs))
     print("cadangan", len(reserve), Counter(p.split("__")[1] for p in reserve))
 
 

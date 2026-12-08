@@ -1,24 +1,24 @@
-"""Loop perbaikan v3 untuk F1 (Blueprint v3 §4.4, §6.2).
+"""v3 repair loop for F1 (Blueprint v3 §4.4, §6.2).
 
-Per pasangan x kondisi:
-  baseline Agent C -> umpan balik
-  ulangi sampai PASS atau anggaran habis:
-      Agent B (K0/K1/K4) -> jawaban
-      K1/K4: terapkan blok EDIT (guard v2); K0: ambil modul utuh
-      Agent C -> skor; lebih baik -> terima, tidak -> rollback + masuk riwayat
+Per pair x condition:
+  Agent C baseline -> feedback
+  repeat until PASS or the budget runs out:
+      Agent B (K0/K1/K4) -> reply
+      K1/K4: apply EDIT blocks (guard v2); K0: take the whole module
+      Agent C -> score; better -> accept, otherwise -> rollback + add to history
 
-Aturan hitung (ditulis sebelum run F1):
-- Anggaran = `max_calls` jawaban model per pasangan x kondisi. Jawaban dari cache
-  ikut dihitung, supaya replay sama persis dengan run aslinya.
-- Gangguan layanan (error HTTP, jawaban kosong) TIDAK memakai anggaran; 3 kali
-  berturut-turut -> `LIMIT api_unavailable` (boleh di-resume).
-- Timeout 300 s juga tidak memakai anggaran; `max_timeouts` kali -> `LIMIT timeout`,
-  dilaporkan terpisah dari FAIL.
-- Jawaban yang tidak bisa dipakai (format salah, edit di luar baris yang boleh,
-  terlalu besar) memakai anggaran dan masuk riwayat: itu kegagalan model.
-- Tanpa batas waktu per pasangan selain batas per panggilan (selisih kecepatan DGX
-  bukan sifat kondisi).
-- Hash testbench dan referensi dicek sebelum, sesudah tiap panggilan, dan di akhir.
+Counting rules (written before the F1 run):
+- Budget = `max_calls` model replies per pair x condition. Cached replies count
+  too, so a replay matches the original run exactly.
+- Service failures (HTTP error, empty reply) do NOT use the budget; 3 in a row
+  -> `LIMIT api_unavailable` (may be resumed).
+- A 300 s timeout also does not use the budget; `max_timeouts` of them -> `LIMIT
+  timeout`, reported separately from FAIL.
+- Unusable replies (wrong format, edit outside the allowed lines, too large) use
+  the budget and enter history: that is a model failure.
+- No per-pair wall-clock limit other than the per-call limit (DGX speed
+  differences are not a property of the condition).
+- Testbench and reference hashes are checked before, after every call, and at the end.
 """
 
 from __future__ import annotations
@@ -38,18 +38,19 @@ from src.orchestrator import describe_attempt, score_result
 
 MAX_INFRA_STREAK = 3
 
-# K3: anak tangga menurut jumlah jawaban yang sudah dipakai (aturan di
-# Documentation/F3/K3-Rencana.md): jawaban 1-2 fragmen ke-1, 3 tiga teratas,
-# 4 seluruh kerucut, 5 seluruh modul.
+# K3: ladder by the number of replies already used (rules in
+# Documentation/F3/Plan.md): reply 1-2 first fragment, 3 top three,
+# 4 whole cone, 5 whole module.
 K3_STAGE_BY_CALLS = (1, 1, 2, 3, 4)
 
-# K3v2 (F4, aturan di Documentation/F4/Rencana.md, ditulis sebelum run): tangga v1 +
-#  (a) edit di luar wilayah yang seluruh barisnya jatuh di fragmen kandidat (kerucut
-#      output gagal) -> fragmen itu ditambahkan ke wilayah dan jawaban yang SAMA
-#      diterapkan ulang (tanpa panggilan baru);
-#  (b) jawaban yang hunk-nya sama persis dengan percobaan yang sudah ditolak pada kode
-#      terbaik yang sama -> sisa jadwal naik satu anak tangga (offset +1).
-# Anggaran dan cara hitung sama dengan K3. Prompt dibangun persis seperti K3.
+# K3v2 (F4, rules in Documentation/F4/Plan.md, written before the run): v1 ladder +
+#  (a) an edit outside the region whose lines all fall in a candidate fragment (cone
+#      of a failing output) -> that fragment is added to the region and the SAME
+#      reply is applied again (without a new call);
+#  (b) a reply whose hunks are exactly the same as an attempt already rejected on
+#      the same best code -> the rest of the schedule moves up one ladder step
+#      (offset +1).
+# Budget and counting are the same as K3. The prompt is built exactly like K3.
 K3_CONDS = ("K3", "K3v2")
 
 
@@ -64,7 +65,7 @@ def merge_ranges(ranges):
 
 
 def reply_signature(text: Optional[str]):
-    """Hunk ternormalisasi; None kalau tidak ada blok EDIT (tidak dianggap 'mengulang')."""
+    """Normalized hunk; None if there is no EDIT block (not considered a 'repeat')."""
     hs = parse_edits(text or "")
     if not hs:
         return None
@@ -73,7 +74,7 @@ def reply_signature(text: Optional[str]):
 
 
 def expand_to_cone(ranked, hunks, allowed) -> Optional[List[List[int]]]:
-    """Fragmen kandidat yang menutup SEMUA baris hunk di luar `allowed`, atau None."""
+    """Candidate fragments that cover ALL hunk lines outside `allowed`, or None."""
     out_lines = {ln for h in hunks for ln in range(h.first, h.last + 1) if ln not in allowed}
     if not out_lines:
         return None
@@ -85,7 +86,7 @@ def expand_to_cone(ranked, hunks, allowed) -> Optional[List[List[int]]]:
 
 
 def k3_regions(ranked, stage: int):
-    """Rentang [lo, hi] yang boleh diedit di anak tangga `stage`; None = seluruh modul."""
+    """Range [lo, hi] editable at ladder step `stage`; None = the whole module."""
     if stage >= 4:
         return None
     if stage == 1:
@@ -119,11 +120,11 @@ class Step:
     accepted: bool = False
     changed_lines: List[int] = field(default_factory=list)
     reply_key: str = ""
-    stage: Optional[int] = None  # K3: anak tangga (1 fragmen ke-1, 2 tiga teratas, 3 kerucut, 4 modul)
-    ranges: Optional[List[List[int]]] = None  # K3: rentang baris yang boleh diedit
-    top1_ties: Optional[int] = None  # K3: jumlah fragmen seri di peringkat 1
-    expanded: Optional[List[List[int]]] = None  # K3v2 (a): rentang yang ditambahkan ke wilayah
-    repeat: bool = False  # K3v2 (b): jawaban mengulang percobaan yang sudah ditolak
+    stage: Optional[int] = None  # K3: ladder step (1 first fragment, 2 top three, 3 cone, 4 module)
+    ranges: Optional[List[List[int]]] = None  # K3: editable line ranges
+    top1_ties: Optional[int] = None  # K3: number of tied fragments at rank 1
+    expanded: Optional[List[List[int]]] = None  # K3v2 (a): ranges added to the region
+    repeat: bool = False  # K3v2 (b): reply repeats an already rejected attempt
 
 
 def _sha(p: str) -> str:
@@ -131,7 +132,7 @@ def _sha(p: str) -> str:
 
 
 def original_lines_changed(original: str, candidate: str) -> List[int]:
-    """Nomor baris di `original` yang diubah/dihapus, atau tempat baris baru disisipkan."""
+    """Line numbers in `original` that changed/were deleted, or where a new line is inserted."""
     a, b = original.split("\n"), candidate.split("\n")
     out = set()
     for tag, i1, i2, _j1, _j2 in difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes():
@@ -146,7 +147,7 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
            bug_lines: Sequence[int] = (), max_calls: int = 5, max_timeouts: int = 3,
            validator: Optional[Validator] = None,
            localizer: Optional[Callable[[str, str], list]] = None) -> dict:
-    """`localizer(code, sim_log)` -> fragmen berperingkat (K3 saja, Agent A v3)."""
+    """`localizer(code, sim_log)` -> ranked fragments (K3 only, Agent A v3)."""
     if cond in K3_CONDS and localizer is None:
         raise ValueError("K3 needs a localizer")
     work = Path(work_dir) / key
@@ -163,11 +164,11 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
     base.write_text(buggy, encoding="utf-8", newline="\n")
     vb = v.validate(str(base), tb_path, ref_v_path=ref_path)
     best_text, best_score, trace = buggy, score_result(vb), vb.trace_lines[:10]
-    best_log = _log_text(vb)  # K3: log lengkap kode terbaik (masukan Agent A)
+    best_log = _log_text(vb)  # K3: full log of the best code (Agent A input)
     ranked = localizer(best_text, best_log) if cond in K3_CONDS else None
     offset = 0  # K3v2 (b)
-    extra: List[List[int]] = []  # K3v2 (a): wilayah tambahan, dibuang saat relokalisasi
-    rejected_sigs: set = set()  # K3v2 (b): percobaan ditolak pada kode terbaik saat ini
+    extra: List[List[int]] = []  # K3v2 (a): extra region, dropped on relocalization
+    rejected_sigs: set = set()  # K3v2 (b): attempts rejected on the current best code
 
     def note_rejected(st: "Step", sig) -> None:
         nonlocal offset
@@ -178,13 +179,14 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
             offset += 1
         rejected_sigs.add(sig)
     if cond == "K0":
-        # K0 tidak pernah melihat kode rusak, jadi kandidat pertamanya (walau gagal
-        # compile) harus jadi "modul terbaiknya sendiri" dan error-nya jadi umpan
-        # balik. Sebelum 25 Nov malam, skor awal = skor kode rusak, sehingga modul
-        # yang gagal compile tidak pernah diterima dan model mencoba ulang tanpa
-        # melihat error-nya (8/8 kegagalan K0 di run F1 pertama).
+        # K0 never sees the broken code, so its first candidate (even a compile
+        # failure) must become "its own best module" and the error must become
+        # feedback. Before the evening of 25 Nov, the initial score was the broken
+        # code's score, so a module that failed to compile was never accepted and
+        # the model retried without seeing the error (8/8 K0 failures in the first
+        # F1 run).
         best_score = (3, 0, 0)
-    best_regen: Optional[str] = None  # K0: kandidat terbaik milik model sendiri
+    best_regen: Optional[str] = None  # K0: the model's own best candidate
     history: List[str] = []
     calls = infra = timeouts = streak = 0
     status, reason = "FAIL", "max_calls"
@@ -281,7 +283,7 @@ def run_v3(client: ModelClient, cond: str, buggy: str, spec: str, tb_path: str, 
             else:
                 best_text = cand
             if cond in K3_CONDS and vc.status != "PASS":
-                best_log = _log_text(vc)  # kode berubah -> Agent A dihitung ulang
+                best_log = _log_text(vc)  # code changed -> Agent A is recomputed
                 ranked = localizer(best_text, best_log)
                 extra = []
             if vc.status == "PASS":

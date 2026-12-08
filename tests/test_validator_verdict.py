@@ -69,7 +69,7 @@ def test_compile_error_is_fail_with_message(tmp_path):
     assert r.status == "FAIL" and r.mismatches is None
     assert r.reason == "iverilog compile failed"
     assert r.trace_lines and "compile error" in r.trace_lines[0]
-    assert not any(":/" in t or ":\\" in t for t in r.trace_lines), "path absolut tidak perlu dikirim ke model"
+    assert not any(":/" in t or ":\\" in t for t in r.trace_lines), "absolute paths need not be sent to the model"
 
 
 def test_simulation_timeout_is_fail_not_crash(tmp_path, monkeypatch):

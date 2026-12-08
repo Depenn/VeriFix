@@ -1,8 +1,14 @@
 {
+  "status": "unfrozen 2026-12-07",
   "commit": "50072b9c9b0194efb965703aef2112c9942084f2",
   "date": "2026-11-25",
+  "translated": "2026-12-07",
   "weights": {"ochiai": 1.0, "distance": 1.0, "lint": 0.0},
   "use_intersection": true,
-  "tuned_on": "data/stitched/X400_tune (386 pasangan dev, eval/agent_a_v3_tune.json)",
-  "rule": "Setelah file ini di-commit, src/agent_a_v3.py tidak boleh diubah. Heldout dijalankan satu kali."
+  "tuned_on": "data/stitched/X400_tune (386 dev pairs, eval/agent_a_v3_tune.json)",
+  "sha256": {
+    "src/agent_a_v3.py": "eb2d03aeb4c83f6ed818e502de174fde26f27b6209774d0d2442be80bb3533de",
+    "tools/stitch.py": "d7fe26559a4c2eece4694681504f734d419a8d49b0a879bd738bff9bd6ca8b1d"
+  },
+  "rule": "Historical record only. The file was unfrozen on 2026-12-07; the SHA-256 values describe the translated code from that date and are no longer enforced. F3/F6 numbers were measured on the pre-translation code."
 }

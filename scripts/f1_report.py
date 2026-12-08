@@ -1,10 +1,10 @@
-"""F1 report from the result files (Documentation/F1/Rencana.md, Metrics section).
+"""F1 report from the result files (Documentation/F1/Plan.md, Metrics section).
 
 - PASS per condition x tier + 95% Wilson interval;
 - PASS on the first answer, PASS that touches the bug line;
 - answers rejected by format/guard, LIMIT, tokens, seconds;
 - exact McNemar (binomial on discordant pairs) K4 vs K1 per tier;
-- final F2 judge for each passing candidate: correct = passes + fresh stimulus + not BEDA.
+- final F2 judge for each passing candidate: correct = passes + fresh stimulus + not DIFFERENT.
 
   python scripts/f1_report.py --out results/v3/f1 [--no-judge]
 Output: <out>/report.json and <out>/report.md
@@ -27,7 +27,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from src.final_judge import judge, single_module_ports  # noqa: E402
+from src.final_judge import VERDICTS, judge, single_module_ports  # noqa: E402
 from tools.stitch import RESET_NAMES  # noqa: E402
 
 # Reset schedule is read from the feedback tb.sv (gen_diff_tb), so the fresh stimulus of the
@@ -117,7 +117,7 @@ def main() -> None:
             "pass_first_call": sum(r["pass_first_call"] == "True" for r in rs),
             "pass_touched_bug": sum(r["passed"] == "True" and r["touched_bug"] == "True" for r in rs),
             "limit": sum(r["status"] == "LIMIT" for r in rs),
-            "formal": {v: sum(1 for r in rs if judged.get((tier, cond, r["pair"]), {}).get("formal") == v) for v in ("SETARA", "BEDA", "TAK-TAHU")} if judged else None,
+            "formal": {v: sum(1 for r in rs if judged.get((tier, cond, r["pair"]), {}).get("formal") == v) for v in VERDICTS} if judged else None,
             "fresh_fail": sum(1 for r in rs if judged.get((tier, cond, r["pair"])) and not judged[(tier, cond, r["pair"])]["fresh_ok"]) if judged else None,
             "replies": replies, "rejected_replies": rejected,
             "median_prompt_tokens_per_reply": st.median(int(r["prompt_tokens"]) / max(1, int(r["calls"])) for r in rs),

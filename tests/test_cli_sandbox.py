@@ -45,7 +45,7 @@ def fixer(tmp_path, monkeypatch):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(ab, "load_dotenv", lambda: None)
     monkeypatch.setattr(ab.shutil, "which", lambda _: "opencode")
-    monkeypatch.setattr(Fixer, "_cli_delete_session", lambda *a: pytest.fail("sesi tidak boleh dihapus"))
+    monkeypatch.setattr(Fixer, "_cli_delete_session", lambda *a: pytest.fail("session must not be deleted"))
     return Fixer(results_dir=str(tmp_path / "out"))
 
 
@@ -83,7 +83,7 @@ def test_config_denies_every_way_out(fixer, monkeypatch):
     assert not set(denied) & ab.SANDBOX_ALLOWED_TOOLS
 
 
-@pytest.mark.parametrize("tool", ["execute", "webfetch", "shell", "alat_baru"])
+@pytest.mark.parametrize("tool", ["execute", "webfetch", "shell", "new_tool"])
 def test_answer_rejected_when_forbidden_tool_ran(fixer, monkeypatch, tool):
     use(monkeypatch, events(tool_event(tool), text_event()))
     r = fixer.fix(CODE, [2])
@@ -93,11 +93,11 @@ def test_answer_rejected_when_forbidden_tool_ran(fixer, monkeypatch, tool):
 
 
 def test_denied_tool_attempt_is_logged_but_answer_kept(fixer, monkeypatch):
-    use(monkeypatch, events({"type": "step_start", "sessionID": "ses_1"}, tool_event("read", "error", "../kunci.sv"), text_event()))
+    use(monkeypatch, events({"type": "step_start", "sessionID": "ses_1"}, tool_event("read", "error", "../answer_key.sv"), text_event()))
     r = fixer.fix(CODE, [2])
     assert r.guard_ok
     log = [json.loads(l) for l in (fixer.results_dir / "sandbox_tools.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert log == [{"session": "ses_1", "tool": "read", "status": "error", "input": {"path": "../kunci.sv"}}]
+    assert log == [{"session": "ses_1", "tool": "read", "status": "error", "input": {"path": "../answer_key.sv"}}]
     record = json.loads(next(fixer.results_dir.glob("fix_*.json")).read_text(encoding="utf-8"))
     assert record["backend"] == "cli_sandbox" and record["agent"] == "plan"
     assert record["tool_calls"] == 1 and record["session_id"] == "ses_1"

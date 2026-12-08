@@ -7,8 +7,9 @@ Subcommands:
   eval        per-tier metrics for v3 (+ablation), v1, random, "direct writer"
   tune        weight grid, DEV split ONLY (S dev + X400_tune)
 
-Heldout (`--split heldout`) is rejected until `eval/agent_a_v3_freeze.json` holds a freeze
-commit that exists in the git history (Blueprint v3 §8 rule 1).
+Heldout (`--split heldout`) requires the historical `eval/agent_a_v3_freeze.json`
+record and its commit in git history. The code freeze was lifted on 2026-12-07; this
+check preserves the original heldout protocol (Blueprint v3 §8 rule 1).
 
   python eval/agent_a_v3_eval.py cache --tier S
   python eval/agent_a_v3_eval.py cache --tier X400_tune
@@ -213,12 +214,12 @@ def summarize(rows, methods=None):
     return out
 
 
-def require_freeze():
+def require_freeze_record():
     if not FREEZE.exists():
-        raise SystemExit("heldout refused: eval/agent_a_v3_freeze.json is missing (freeze Agent A v3 first)")
+        raise SystemExit("heldout refused: historical freeze record is missing (the original heldout protocol required it)")
     commit = json.loads(FREEZE.read_text(encoding="utf-8"))["commit"]
     if subprocess.run(["git", "cat-file", "-e", commit + "^{commit}"], cwd=ROOT).returncode != 0:
-        raise SystemExit(f"heldout ditolak: commit pembekuan {commit} tidak ada di git")
+        raise SystemExit(f"heldout refused: historical freeze commit {commit} is not in git")
     return commit
 
 
@@ -278,7 +279,7 @@ def main():
         cmd_tune(args.out)
     else:
         if args.split != "dev":
-            require_freeze()
+            require_freeze_record()
         w = json.loads(args.weights) if args.weights else json.loads(FREEZE.read_text(encoding="utf-8"))["weights"] if FREEZE.exists() else {}
         rows = evaluate(args.tier, args.split, w)
         s = summarize(rows)

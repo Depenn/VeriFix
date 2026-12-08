@@ -1,13 +1,13 @@
-"""Spesifikasi soal yang boleh dilihat Agent B.
+"""Problem specification that Agent B may see.
 
-Agent B hanya boleh menerima spesifikasi asli VerilogEval
-(`Dataset/Verilog-eval/<problem>_prompt.txt`), yaitu deskripsi rangkaian
-dalam bahasa manusia. Field `description`/`detail` di `data/injected/*.json`
-ditulis oleh mesin suntik bug ("kondisi if dibalik") dan merupakan **kunci
-jawaban**, jadi tidak boleh dikirim ke AI.
+Agent B may only receive the original VerilogEval specification
+(`Dataset/Verilog-eval/<problem>_prompt.txt`), i.e. a human-language circuit
+description. The `description`/`detail` fields in `data/injected/*.json` are
+written by the bug injector ("if condition inverted") and are **answer keys**,
+so they must never be sent to the AI.
 
-Sengaja tidak ada fallback: kalau file spec tidak ada, lebih baik error
-daripada diam-diam mengirim sesuatu yang lain.
+There is deliberately no fallback: if the spec file is missing, an error is
+better than silently sending something else.
 """
 
 from __future__ import annotations
@@ -23,8 +23,8 @@ def spec_path(problem: str) -> Path:
 
 
 def load_spec(problem: str) -> str:
-    """Isi `<problem>_prompt.txt`. FileNotFoundError kalau tidak ada."""
+    """Contents of `<problem>_prompt.txt`. FileNotFoundError if it is missing."""
     p = spec_path(problem)
     if not p.exists():
-        raise FileNotFoundError(f"spesifikasi asli tidak ditemukan: {p}")
+        raise FileNotFoundError(f"original specification not found: {p}")
     return p.read_text(encoding="utf-8").strip()
